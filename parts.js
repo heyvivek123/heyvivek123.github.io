@@ -506,6 +506,8 @@ return {
     for (const one of place.children) whenSeen(one, (now) => now && one.classList.add("seen"), .5); // each drawing draws itself once
   },
   lock: padlock,
+  /** One small ball for each look, with its name. */
+  balls(place, looks, named) { place.append(...looks.map((look, i) => el("li", {}, ball(5 + i * 7.3, look, place, true).node, named(look)))); },
   /** The page is closed: its balls are gone. */
   end() { for (const one of [...Orb.all]) if (one.remove) one.remove(); Orb.all = []; },
 };

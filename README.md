@@ -5,3 +5,5 @@ The portfolio of Vivek. Plain HTML, CSS and JavaScript: open `index.html` throug
 `app/` is the window of Rybbon as it runs on [rybbon.app](https://rybbon.app), copied from `docs/` of [sidestep](https://github.com/heyvivek123/sidestep).
 
 `parts.js` holds what can be tried on the page of Rybbon, from the same website.
+
+`system.js` and `system.css` show the design system of Rybbon, with the names and values of its Figma file.
