@@ -175,7 +175,7 @@ ol, ul { list-style: none; } h1, h2, h3 { font-weight: 400; } img { display: blo
 .hello h2 { grid-area: 2 / 1 / auto / span 4; margin: 1em 0 0 var(--step); width: min-content; font-size: min(8vh, 5vw); color: var(--grey); }
 .hello p { grid-area: 1 / 5 / span 2 / span 3; max-width: 15em; color: var(--grey); text-transform: none; line-height: 1.1; letter-spacing: -.004em; }
 /* The projects as large figures, one over the other */
-.nums { grid-area: 1 / 9 / span 2 / span 4; font-size: min(13.4vw, 12.5vh); } .nums a { display: flex; align-items: last baseline; height: .76em; line-height: .75; letter-spacing: -.0045em; } .nums a + a { color: var(--grey); }
+.nums { grid-area: 1 / 9 / span 2 / span 4; font-size: min(13.4vw, 12.5vh); } .nums a { display: flex; align-items: last baseline; height: .76em; line-height: .75; letter-spacing: -.0045em; } .nums .dim { color: var(--grey); }
 .nums i { font-size: .4em; font-style: normal; width: .56em; } .nums b { font-weight: 400; } .nums span { font-size: max(11px, .6875rem); line-height: 1; letter-spacing: var(--wide); margin-left: .5em; }
 @media (hover: hover) { .nums:hover a { color: var(--grey); } .nums a:hover { color: var(--paper); } }
 /* The pictures of the projects, in a row that goes sideways */

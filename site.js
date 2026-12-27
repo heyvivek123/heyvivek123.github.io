@@ -226,6 +226,7 @@ function tell() {
   const n = here ? NAMES.indexOf(here) + 1 : at, kinds = n ? WORK[NAMES[n - 1]].kinds : ["Motion", "Visual", "Product"];
   [...list.querySelectorAll("li")].forEach((li, i) => li.setAttribute("aria-current", i + 1 === n));
   turn(n);
+  document.querySelectorAll(".nums a").forEach((a, i) => { a.classList.toggle("dim", !!n && i + 1 !== n); if (i + 1 === n) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current"); }); // the menu marks the same one
   for (const k of document.querySelectorAll(".kinds li")) k.classList.toggle("on", kinds.includes(k.textContent));
   find(".big").textContent = n || TOTAL;
   find(".what").textContent = n ? "Project" : "Projects";
