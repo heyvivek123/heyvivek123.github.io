@@ -1,10 +1,14 @@
 "use strict";
 {
-const shot = (name, about) => `<figure><img src="w/${name}.webp" alt="${about}"></figure>`;
+// A picture that opens large when it is pressed.
+const large = (img) => `<button class="large" aria-haspopup="dialog">${img}</button>`;
+const shot = (name, about) => `<figure>${large(`<img src="w/${name}.webp" alt="${about}">`)}</figure>`;
+const ARROW = '<svg viewBox="0 0 82.3 72" fill="none" stroke="currentColor" aria-hidden="true"><path d="M.5 30.6h61.2L40.1 9l7.3-7.3L81.7 36 47.4 70.3 40.1 63l21.6-21.6H.5z"/></svg>';
 // A chapter of a project's page.
 const part = (name, about) => `<div class="part"><h2>${name}</h2><p>${about}</p></div>`;
+const HINT = '<p class="hint">Press a picture to see it larger</p>'; // on a phone, where they are small
 // One long page, cut into pieces that load as you come to them.
-const long = (from, wide, pieces) => `<div class="long">${pieces.map(([about, high], i) => `<img src="${from}/${i}.webp" width="${wide}" height="${high}" loading="lazy" decoding="async" alt="${about}">`).join("")}</div>`;
+const long = (from, wide, pieces) => `<div class="long">${pieces.map(([about, high], i) => large(`<img src="${from}/${i}.webp" width="${wide}" height="${high}" loading="lazy" decoding="async" alt="${about}">`)).join("")}</div>`;
 // The pages of Rybbon that one can go through, and what is said about each.
 const TOUR = {
   desk: "Place each screen as it stands on your desk. Move the laptop to the other side, and the cursor crosses there.",
@@ -14,7 +18,7 @@ const TOUR = {
   scenes: "Set where sound and the microphone go for calls, work and films, in one press.",
 };
 const WORK = {
-  rybbon: { name: "Rybbon", kinds: ["Motion", "Visual", "Product"], short: "One mouse and keyboard for your Mac and PC. Sound, camera and files cross over too.", about: "One mouse and keyboard for your Mac and PC. Sound, camera, files and whole screens cross over too.", link: '<a href="https://rybbon.app" target="_blank" rel="noopener">rybbon.app</a>', shots: [
+  rybbon: { name: "Rybbon", facts: { Role: "Idea, design, motion and website", Year: "2026" }, kinds: ["Motion", "Visual", "Product"], short: "One mouse and keyboard for your Mac and PC. Sound, camera and files cross over too.", about: "One mouse and keyboard for your Mac and PC. Sound, camera, files and whole screens cross over too.", link: '<a href="https://rybbon.app" target="_blank" rel="noopener">rybbon.app</a>', shots: [
     part("Try the app", TOUR.desk),
     `<div class="tour"><div class="tabs">${Object.keys(TOUR).map((page) => `<button data-page="${page}" aria-pressed="${page === "desk"}">${page}</button>`).join("")}</div><div class="window"></div></div>`,
     part("Send files", "Drop a file or a whole folder on the other computer and it arrives in Downloads. It goes straight across your own network, so nothing is uploaded, and either computer can pause or stop it. Drag an orb into the ring to send it, or press it."), '<div class="stage" data-part="send"></div>',
@@ -27,10 +31,10 @@ const WORK = {
     part("On a phone", "The website has its own form there, with the same orbs to press."),
     `<div class="phones">${["The website on a phone", "Sending files, on a phone", "Sharing sound, on a phone"].map((about, i) => `<div class="phone"><img src="w/phone-${i}.webp" alt="${about}"></div>`).join("")}</div>`,
     part("Design system", "The app and the website are made from one set of colours, text, space and parts, kept in Figma. This is that set."), '<div class="system" data-part="system"></div>'] },
-  amplify: { name: "Amplify", kinds: ["Motion", "Visual"], short: "A trend forecast magazine for spring and summer 2027, about dressing loud.", about: "A trend forecast magazine for spring and summer 2027, about dressing loud. Drag or press a page to turn it, or scroll down to see them all.", shots: ['<div class="mag"></div>', ...["Cover and contents", "Creative imagination", "Floral frenzy", "Botanical garden silhouettes", "Texture garden", "Fabric finds", "Hyper color pop", "Color riot", "Chromatic sculptures", "Tactile chromatics", "Fabrics for hyper color pop", "Dreamform exaggerations", "Abstract prints", "Abstracted contours", "Surreal fabric and unreal surfaces", "Jungle chaos", "Wild silhouettes", "Jungle fabric and untamed textures"]
-    .map((about, i) => `<figure class="sheet"><img src="a/${i}.webp" width="2400" height="1697" loading="lazy" decoding="async" alt="${about}"></figure>`)] },
-  inkmation: { name: "Inkmation", kinds: ["Visual"], short: "Branding for a creative event about illustration, animation and visual storytelling.", about: "Inkmation is a creative event centered around illustration, animation, and visual storytelling. The branding was built around the idea that every great story begins with a single stroke of ink and comes alive through imagination.", shots: [shot("../k/cover", "The Inkmation logo over a wall of drawings"), long("k", 2400, [["Logos and colours", 900], ["Colour palette", 1692], ["The Armfight typeface", 702], ["The logo in a burst of yellow and orange", 858], ["The characters Zizi and Chrome", 1314], ["Three large posters", 1176], ["Eight smaller posters", 1260], ["Stickers", 1440], ["The event banner", 1104], ["Pictures from the event", 1782]])] },
-  rove: { name: "Rove", kinds: ["Product"], short: "A transit app for quick and easy planning, paying and riding across Delhi.", about: "Rove is a Delhi metro and bus app concept that brings planning, ticketing and live updates into one clear, accessible user experience.", shots: [long("t", 1920, [["The Rove logo behind the app’s home screen", 1507], ["A transit app for quick and easy planning, paying and riding across Delhi", 2020], ["Simplifying metro and bus travel across Delhi: plan and pay", 1236], ["The steps from understanding the task to the prototype, above the home screen", 3290], ["Problem understanding and hypothesis", 1052], ["The logo and the app’s navigation bar", 1309], ["Colours and typefaces: Poppins and DM Sans", 956], ["Four opportunity areas", 948], ["The home screen on a phone", 948], ["Solutions, with the route results and the ticket screen", 2430], ["Wire framing: the layout skeleton of the key screens", 368], ["A wall of wireframes", 1328], ["Eighteen icons", 1029], ["The dark splash screen", 1248], ["Splash, log in, home and search", 2704], ["The route results on a phone", 1079], ["Journey and booking in five steps, from planning the trip to the QR ticket", 3244], ["Commuting Delhi made easy, with the journey details", 1079], ["Wallet, travel alerts, station details, active trip and profile", 3244], ["The ticket with its QR code", 1440]])] },
+  amplify: { name: "Amplify", facts: { Role: "Concept, trends, layouts and cover", Year: "November 2025" }, kinds: ["Motion", "Visual"], short: "A trend forecast magazine for spring and summer 2027, about dressing loud.", about: "A trend forecast magazine for spring and summer 2027, about dressing loud. Drag or press a page to turn it, or scroll down to see them all.", shots: ['<div class="mag"></div>', HINT, ...["Cover and contents", "Creative imagination", "Floral frenzy", "Botanical garden silhouettes", "Texture garden", "Fabric finds", "Hyper color pop", "Color riot", "Chromatic sculptures", "Tactile chromatics", "Fabrics for hyper color pop", "Dreamform exaggerations", "Abstract prints", "Abstracted contours", "Surreal fabric and unreal surfaces", "Jungle chaos", "Wild silhouettes", "Jungle fabric and untamed textures"]
+    .map((about, i) => `<figure class="sheet">${large(`<img src="a/${i}.webp" width="2400" height="1697" loading="lazy" decoding="async" alt="${about}">`)}</figure>`)] },
+  inkmation: { name: "Inkmation", facts: { Role: "Visual designer", With: "Tetrix", Year: "2026" }, kinds: ["Visual"], short: "Branding for a creative event about illustration, animation and visual storytelling.", about: "Inkmation is a creative event centered around illustration, animation, and visual storytelling. The branding was built around the idea that every great story begins with a single stroke of ink and comes alive through imagination.", shots: [HINT, shot("../k/cover", "The Inkmation logo over a wall of drawings"), long("k", 2400, [["Logos and colours", 900], ["Colour palette", 1692], ["The Armfight typeface", 702], ["The logo in a burst of yellow and orange", 858], ["The characters Zizi and Chrome", 1314], ["Three large posters", 1176], ["Eight smaller posters", 1260], ["Stickers", 1440], ["The event banner", 1104], ["Pictures from the event", 1782]])] },
+  rove: { name: "Rove", facts: { Role: "From wireframes to finished screens", Kind: "Personal project" }, kinds: ["Product"], short: "A transit app for quick and easy planning, paying and riding across Delhi.", about: "Rove is a Delhi metro and bus app concept that brings planning, ticketing and live updates into one clear, accessible user experience.", shots: [HINT, long("t", 1920, [["The Rove logo behind the app’s home screen", 1507], ["A transit app for quick and easy planning, paying and riding across Delhi", 2020], ["Simplifying metro and bus travel across Delhi: plan and pay", 1236], ["The steps from understanding the task to the prototype, above the home screen", 3290], ["Problem understanding and hypothesis", 1052], ["The logo and the app’s navigation bar", 1309], ["Colours and typefaces: Poppins and DM Sans", 956], ["Four opportunity areas", 948], ["The home screen on a phone", 948], ["Solutions, with the route results and the ticket screen", 2430], ["Wire framing: the layout skeleton of the key screens", 368], ["A wall of wireframes", 1328], ["Eighteen icons", 1029], ["The dark splash screen", 1248], ["Splash, log in, home and search", 2704], ["The route results on a phone", 1079], ["Journey and booking in five steps, from planning the trip to the QR ticket", 3244], ["Commuting Delhi made easy, with the journey details", 1079], ["Wallet, travel alerts, station details, active trip and profile", 3244], ["The ticket with its QR code", 1440]])] },
 };
 // The magazine's pages, front and back of each sheet. Two are plain red.
 const PAGES = Array.from({ length: 38 }, (_, i) => (i === 1 || i === 37 ? null : `m/${i}.webp`));
@@ -38,7 +42,7 @@ const PAGES = Array.from({ length: 38 }, (_, i) => (i === 1 || i === 37 ? null :
 // The pages by the colour of their paper. A pile never has the same one twice.
 const COLOURS = { white: [2, 3, 4, 5, 7, 10, 11, 14, 15, 17, 20, 21, 22, 25, 27, 32, 33, 35, 36], blue: [6, 18, 23, 28, 29, 34], red: [8, 13, 26, 30], yellow: [9, 19, 24, 31] };
 
-const NAMES = Object.keys(WORK), TOTAL = NAMES.length;
+const NAMES = Object.keys(WORK), TOTAL = NAMES.length, MAIL = document.querySelector(".cells [href^=mailto]").href;
 // A phone on its side in a small film: pieces of the app one by one, its logo, then the app itself. Each piece has its second, place and size.
 const PIECES = [["map", .1, 112, 318, 262, 96], ["ticket", .4, 178, 402, 192, 281], ["train", .5, 16, 292, 222, 67], ["route", .8, 128, 470, 246, 85], ["delay", 1.2, 34, 388, 186, 79], ["diverted", 1.4, 52, 540, 190, 80]];
 const picture = (name, x, y, wide, high) => `<image href="t/${name}.webp" x="${x}" y="${y}" width="${wide}" height="${high}"/>`;
@@ -72,7 +76,7 @@ slides.innerHTML = '<section class="slide hero"><div><h1 class="tagline">Designe
 const all = [...slides.children], pile = find(".pile"), piled = [...slides.children].indexOf(pile.closest(".slide"));
 find(".list ol").innerHTML = NAMES.map((n, i) => `<li><a href="#${n}"><span>0${i + 1}</span>${WORK[n].name}</a></li>`).join("");
 find(".kinds").innerHTML = ["Motion", "Visual", "Product"].map((k) => `<li>${k}</li>`).join("");
-menu.innerHTML = `<div class="hello"><a class="go" href="#rybbon"><span>See my work</span><svg viewBox="0 0 82.3 72" fill="none" stroke="currentColor" aria-hidden="true"><path d="M.5 30.6h61.2L40.1 9l7.3-7.3L81.7 36 47.4 70.3 40.1 63l21.6-21.6H.5z"/></svg></a><h2>Motion Visual Product</h2><p>I’m Vivek. I work on how things move, how they look and how they are built. Rybbon is mine from the first idea to the app that people install.</p>
+menu.innerHTML = `<div class="hello"><a class="go" href="#rybbon"><span>See my work</span>${ARROW}</a><h2>Motion Visual Product</h2><p>I’m Vivek. I work on how things move, how they look and how they are built. Rybbon is mine from the first idea to the app that people install.</p>
   <div class="nums">${NAMES.map((n, i) => `<a href="#${n}"><i>0</i><b>${i + 1}</b><span>/${WORK[n].name}</span></a>`).join("")}</div></div>
   <div class="three"><a href="#rybbon">See how Rybbon looks<img src="w/desk-dark.webp" alt=""></a><a href="#amplify">Leaf through Amplify<img src="a/1.webp" alt=""></a><a href="#inkmation">Step into Inkmation<img src="k/cover.webp" alt=""></a></div>
   <div class="low">${find(".cells").innerHTML.replace(/^(.*?<\/a>){2}/s, "")}</div>`;
@@ -225,6 +229,7 @@ function slide(to, way = to > at ? 1 : -1) {
 /** Open a project. The address says which one, so that Back works and a project can be sent to somebody. */
 function open(part, first = false) {
   const change = () => {
+    if (viewer.open) viewer.close();
     magazine?.remove();
     if (here) Parts.end();
     running?.();
@@ -236,10 +241,13 @@ function open(part, first = false) {
     body.classList.toggle("home", !part);
     piece.hidden = !part;
     piece.replaceChildren();
+    find(".title .words").textContent = part ? "Vivek Sagar" : "Design portfolio"; // a link to one project says whose it is
+    title.setAttribute("aria-label", part ? "Vivek Sagar, menu" : "Design portfolio, menu");
     document.title = part ? `${WORK[part].name}, Vivek Sagar` : "Vivek Sagar, designer";
     if (part) {
-      const { name, kinds, about, link = "", shots } = WORK[part];
-      piece.innerHTML = `<header><h1>${name}</h1><div class="facts"><p>${about}</p><ul>${kinds.map((k) => `<li>${k}</li>`).join("")}</ul>${link}</div></header><div class="shots">${shots.join("")}</div>`;
+      const { name, kinds, about, facts, link = "", shots } = WORK[part], next = NAMES[(NAMES.indexOf(part) + 1) % TOTAL];
+      piece.innerHTML = `<header><h1>${name}</h1><div class="facts"><p>${about}</p>${link}<dl>${Object.entries({ Work: kinds.join(", "), ...facts }).map(([what, value]) => `<div><dt>${what}</dt><dd>${value}</dd></div>`).join("")}</dl></div></header><div class="shots">${shots.join("")}</div>
+        <footer class="end"><a class="next" href="#${next}"><small>Next project</small><span>${WORK[next].name}${ARROW}</span></a><p>Do you have a project or a job in mind? <a href="${MAIL}">Write to me</a></p></footer>`;
       const pages = piece.querySelector(".mag");
       for (const place of piece.querySelectorAll("[data-part]")) Parts[place.dataset.part](place);
       const app = piece.querySelector(".window");
@@ -253,6 +261,22 @@ function open(part, first = false) {
   document.documentElement.classList.toggle("back", !part || (!!here && NAMES.indexOf(here) - NAMES.indexOf(part) === 1));
   if (document.startViewTransition && !quiet.matches && !body.classList.contains("open")) document.startViewTransition(change).ready.catch(() => {}); else change(); // a quicker press skips it
 }
+
+/** A picture at a size where its words can be read, to be moved about. It opens at the place that was pressed. */
+const viewer = find(".viewer"), sheet = viewer.querySelector(".sheet");
+function enlarge(button, e) {
+  const from = button.querySelector("img"), box = from.getBoundingClientRect();
+  const x = e.detail ? (e.clientX - box.left) / box.width : .5, y = e.detail ? (e.clientY - box.top) / box.height : 0;
+  sheet.innerHTML = `<img src="${from.src}" alt="${from.alt}">`;
+  viewer.showModal();
+  // Three times as wide as on a phone, and never past what the picture holds
+  const wide = Math.min(from.naturalWidth || 2400, Math.max(sheet.clientWidth, Math.min(2400, box.width * 3)));
+  Object.assign(sheet.firstChild.style, { width: `${wide}px`, height: `${wide * box.height / box.width}px` });
+  sheet.scrollTo(x * wide - sheet.clientWidth / 2, y * wide * box.height / box.width - sheet.clientHeight / 2);
+}
+piece.addEventListener("click", (e) => { const button = e.target.closest(".large"); if (button) enlarge(button, e); });
+viewer.addEventListener("click", (e) => { if (e.target.closest("img, button")) viewer.close(); });
+viewer.addEventListener("close", () => sheet.replaceChildren());
 
 /** Slow, fast, slow: the curve of "ease-in-out". */
 function ease(t) {
@@ -281,8 +305,8 @@ document.addEventListener("click", (e) => {
   if (link.closest(".list") && !here) { e.preventDefault(); stop(); slide(index); return; } // the first press shows its slide
   if (!to) {
     e.preventDefault();
-    const first = !link.matches("[data-work]"); // home is the first page, work is where one was
-    if (here) { history.pushState(null, "", location.pathname); open("", first); } else if (first) { stop(); slide(0); }
+    const first = !link.matches("[data-work]"); // home is the first page, work is where one was, or the first project
+    if (here) { history.pushState(null, "", location.pathname); open("", first); } else if (first || !at) { stop(); slide(first ? 0 : 1); }
     show(false, true);
   } else if (to === here) { show(false, true); scrollTo(0, 0); }
   else if (body.classList.contains("open")) { location.hash = to; setTimeout(show, 60, false, true); }
@@ -328,6 +352,7 @@ addEventListener("pointerup", (e) => {
 });
 addEventListener("pointercancel", () => { held = null; });
 addEventListener("keydown", (e) => {
+  if (viewer.open) return;
   if (e.key === "Escape") { if (body.classList.contains("open")) { show(false); title.focus(); } else if (here) { history.pushState(null, "", location.pathname); open(""); } }
   if (here || body.classList.contains("open") || e.metaKey || e.ctrlKey || e.altKey) return;
   const way = { ArrowDown: 1, ArrowRight: 1, PageDown: 1, ArrowUp: -1, ArrowLeft: -1, PageUp: -1 }[e.key];

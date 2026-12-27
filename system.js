@@ -22,13 +22,7 @@ const choose = (kind, names, draw) => `<div class="${kind}" data-choose>${each(n
 return (place) => {
   place.innerHTML = `<div class="sign"><svg viewBox="0 0 257 98" role="img" aria-label="rybbon">${each(LOGO, (d) => `<path d="${d}" pathLength="1"/>`)}</svg></div>`
     + chapter("Colour", "One set of names with two modes. Switch the mode, and all of this section follows.", `<div class="modes" data-modes><button type="button" aria-pressed="true">Dark</button><button type="button" aria-pressed="false">Light</button></div><ul class="colours">${each(COLOURS, ([name]) => `<li><i></i><b>${name}</b><small></small></li>`)}</ul>`)
-    + chapter("Gradients", "Sixteen. Each stands for one computer or scene. White words only, no shadow behind them and nothing else on top.", `<ul class="gradients">${each(GRADIENTS, (name) => `<li class="${name}">${upper(name)}</li>`)}</ul>`)
     + chapter("Orbs", "Each gradient as a ball that drifts slowly. It ripples when it is pressed or when sound goes through it.", '<ul class="orbs"></ul>')
-    + chapter("Text", "Urbanist. Regular for reading and titles, Medium for names and buttons, SemiBold only for the brand.", `<div class="sizes">${sizes("App", APP)}${sizes("Website", WEB)}</div>`)
-    + chapter("Icons", "In a box of 24 px, with a line of 1.5 and round ends. 16 px in buttons and rows.", `<div class="icons">${each(Object.keys(ICONS), icon)}</div>`)
-    + chapter("Space", "Ten steps, all of them times 4.", `<ul class="steps">${each([4, 8, 12, 16, 20, 24, 32, 48, 64, 96], (size) => `<li><i style="width: ${size}px; height: ${size}px"></i><small>${size}</small></li>`)}</ul>`)
-    + chapter("Corners", "Round, and rounder the larger a thing is.", `<ul class="corners">${each([["Keys", 8], ["In a card", 18], ["Gradients", 25], ["Cards", 33], ["Buttons", 999]], ([name, size]) => `<li><i style="border-radius: ${size}px"></i><b>${name}</b><small>${size === 999 ? "full" : size}</small></li>`)}</ul>`)
-    + chapter("Shadows", "Only for what floats. Never behind words.", '<ul class="shadows"><li>Small</li><li>Large</li></ul>')
     + chapter("Components", "The parts the app is made of. Switches, rows and tabs can be tried.", `<ul class="parts">${
       one("Button", "40 px high. One main button per page.", '<div class="row"><button type="button" class="strong">Send</button><button type="button" class="white">Cancel</button><button type="button" class="danger">Remove</button></div>')
       + one("Tab", "Only the selected page is in ink.", choose("tabs-row", ["Desk", "Files", "Sound"], (name) => name))
@@ -43,7 +37,15 @@ return (place) => {
       + one("Confirmation", "Names the thing. The button says what it does.", '<div class="confirm"><b>Remove MacBook?</b><p>To use it again, add it with a new code.</p><div class="row"><button type="button" class="strong">Remove</button><button type="button" class="white">Cancel</button></div></div>')
       + one("Progress", "Lime again, as it is under way.", '<div class="progress"><i></i></div>')}</ul>`)
     + chapter("Motion", "Two ways to move. Press one to see it.", `<div class="moves"><button type="button"><i></i><b>Spring, .7 s</b><small>What is pressed or switched</small></button><button type="button" class="glide"><i></i><b>Glide, .5 s</b><small>What appears or moves</small></button></div>`)
-    + chapter("Rules", "What keeps new pages in line with the old ones.", `<ol class="rules">${each(RULES, (rule) => `<li>${rule}</li>`)}</ol>`);
+    + '<button type="button" class="whole" aria-expanded="false">Show all of it</button><div class="rest" hidden>'
+    + chapter("Gradients", "Sixteen. Each stands for one computer or scene. White words only, no shadow behind them and nothing else on top.", `<ul class="gradients">${each(GRADIENTS, (name) => `<li class="${name}">${upper(name)}</li>`)}</ul>`)
+    + chapter("Text", "Urbanist. Regular for reading and titles, Medium for names and buttons, SemiBold only for the brand.", `<div class="sizes">${sizes("App", APP)}${sizes("Website", WEB)}</div>`)
+    + chapter("Icons", "In a box of 24 px, with a line of 1.5 and round ends. 16 px in buttons and rows.", `<div class="icons">${each(Object.keys(ICONS), icon)}</div>`)
+    + chapter("Space", "Ten steps, all of them times 4.", `<ul class="steps">${each([4, 8, 12, 16, 20, 24, 32, 48, 64, 96], (size) => `<li><i style="width: ${size}px; height: ${size}px"></i><small>${size}</small></li>`)}</ul>`)
+    + chapter("Corners", "Round, and rounder the larger a thing is.", `<ul class="corners">${each([["Keys", 8], ["In a card", 18], ["Gradients", 25], ["Cards", 33], ["Buttons", 999]], ([name, size]) => `<li><i style="border-radius: ${size}px"></i><b>${name}</b><small>${size === 999 ? "full" : size}</small></li>`)}</ul>`)
+    + chapter("Shadows", "Only for what floats. Never behind words.", '<ul class="shadows"><li>Small</li><li>Large</li></ul>')
+    + chapter("Rules", "What keeps new pages in line with the old ones.", `<ol class="rules">${each(RULES, (rule) => `<li>${rule}</li>`)}</ol>`)
+    + "</div>";
 
   const all = (what) => place.querySelectorAll(what);
   // A press on a ball sends a wave through it, as in the app.
@@ -62,6 +64,12 @@ return (place) => {
     if (group) for (const other of group.children) other.setAttribute("aria-pressed", other === button);
     if (group?.hasAttribute("data-modes")) mode(button === group.lastElementChild);
     if (button?.closest(".moves")) button.classList.toggle("there");
+    if (button?.matches(".whole")) { // the finer parts stay folded until they are asked for
+      const rest = button.nextElementSibling, open = rest.hidden;
+      rest.hidden = !open;
+      button.setAttribute("aria-expanded", open);
+      button.textContent = open ? "Show less" : "Show all of it";
+    }
   };
   place.oninput = ({ target }) => { if (target.type === "range") target.style.setProperty("--at", `${target.value}%`); };
   // The logo draws itself once.
