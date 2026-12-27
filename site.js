@@ -9,13 +9,13 @@ const WORK = {
   look: { name: "Icon", kinds: ["Visual"], about: "One rounded stroke makes the first letter of Rybbon.", first: '<div class="plate" style="background:#ff6b3d"><img src="w/icon.png" alt="Rybbon’s icon"></div>', more: ['<div class="plate" style="background:#a9ccff"><img src="w/icon.png" alt=""></div>'] },
 };
 // Which work each picture in c/ shows. Three times these 21 make the ring of 63.
-const SHOWS = ["app","orbs","files","site","app","orbs","files","site","app","orbs","look","app","orbs","app","site","orbs","app","look","files","app","orbs"];
+const SHOWS = ["app","orbs","files","site","app","orbs","files","site","app","orbs","look","app","orbs","app","site","orbs","app","look","files","site","orbs"];
 const stage = document.querySelector(".stage"), ring = document.querySelector(".ring"), preview = document.querySelector(".preview"), piece = document.querySelector(".piece");
 const links = [...document.querySelectorAll("[data-go]")], filters = [...document.querySelectorAll("[data-kind]")], quiet = matchMedia("(prefers-reduced-motion: reduce)");
 const COUNT = 63, SPIN = 720, SPIN_TIME = 2000;
 // Where the eye is, counted in its own distance from the ring, how it moves with the pointer, and sizes in pixels for a window 900 high.
 const EYE = { high: .408, far: .914, lean: .096, back: .045, turn: 2.72 }, AWAY = Math.hypot(EYE.high, EYE.far), RADIUS = 351.2, SEEN = 891;
-let turn = 0, goal = 0, started = 0, here = "", kind = null, held = null, drawn = "";
+let turn = 0, goal = 0, started = 0, room = 1, here = "", kind = null, held = null, drawn = "";
 const eye = { x: 0, y: 0 }, pointer = { x: 0, y: 0 };
 
 const cards = Array.from({ length: COUNT }, (_, i) => {
@@ -33,11 +33,17 @@ function show(card, i) {
   card.src = `c/${n}.webp`;
 }
 
+/** Put a card in its place. Its picture is turned over on the right half, so words never read backwards. */
+function stand(card, i) {
+  card.style.transform = `rotateY(${(i * 360) / COUNT}deg) translateZ(${RADIUS * room}px) rotateY(90deg) scale(${card.right ? -.6 : .6}, .6)`;
+}
+
 /** The ring grows with the height of the window, as far as the width allows. */
 function settle() {
   const unit = Math.min(innerHeight / 900, (stage.clientWidth * .938) / SEEN);
   stage.style.setProperty("--unit", unit);
-  cards.forEach((card, i) => { card.style.transform = `rotateY(${(i * 360) / COUNT}deg) translateZ(${RADIUS * unit}px) rotateY(90deg)`; });
+  room = unit;
+  cards.forEach(stand);
 }
 
 /** The small picture in the corner. */
@@ -65,8 +71,14 @@ function frame(now) {
   for (const side of ["x", "y"]) eye[side] += (pointer[side] - eye[side]) * (1 - .92 ** frames);
   const left = started ? SPIN * (1 - ease(Math.min(1, (now - started) / SPIN_TIME))) : 0;
   const high = EYE.high + EYE.lean * eye.y, far = EYE.far + EYE.back * Math.abs(eye.x);
-  const place = `scale3d(${Array(3).fill((AWAY / Math.hypot(high, far)).toFixed(5))}) rotateX(${((-Math.atan2(high, far) * 180) / Math.PI).toFixed(3)}deg) rotateY(${(turn + left + EYE.turn * eye.x).toFixed(3)}deg)`;
-  if (place !== drawn) ring.style.transform = drawn = place;
+  const round = turn + left + EYE.turn * eye.x;
+  const place = `scale3d(${Array(3).fill((AWAY / Math.hypot(high, far)).toFixed(5))}) rotateX(${((-Math.atan2(high, far) * 180) / Math.PI).toFixed(3)}deg) rotateY(${round.toFixed(3)}deg)`;
+  if (place === drawn) return;
+  ring.style.transform = drawn = place;
+  cards.forEach((card, i) => { // a card changes halves when only its edge is seen
+    const is = Math.sin(((round + (i * 360) / COUNT) * Math.PI) / 180) > 0;
+    if (card.right !== is) { card.right = is; stand(card, i); }
+  });
 }
 const spin = () => { if (!quiet.matches) started = performance.now(); };
 
