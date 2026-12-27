@@ -3,16 +3,20 @@
 const shot = (name, about) => `<figure><img src="w/${name}.webp" alt="${about}"></figure>`;
 // A chapter of a project's page.
 const part = (name, about) => `<div class="part"><h2>${name}</h2><p>${about}</p></div>`;
+// One long page, cut into pieces that load as you come to them.
+const long = (from, wide, pieces) => `<div class="long">${pieces.map(([about, high], i) => `<img src="${from}/${i}.webp" width="${wide}" height="${high}" loading="lazy" decoding="async" alt="${about}">`).join("")}</div>`;
 const WORK = {
-  rybbon: { name: "Rybbon", kinds: ["Motion", "Visual", "Product"], about: "One mouse and keyboard for your Mac and PC. Sound, camera, files and whole screens cross over too.", link: '<a href="https://rybbon.app" target="_blank" rel="noopener">rybbon.app</a>', shots: [
+  rybbon: { name: "Rybbon", kinds: ["Motion", "Visual", "Product"], short: "One mouse and keyboard for your Mac and PC. Sound, camera and files cross over too.", about: "One mouse and keyboard for your Mac and PC. Sound, camera, files and whole screens cross over too.", link: '<a href="https://rybbon.app" target="_blank" rel="noopener">rybbon.app</a>', shots: [
     shot("desk-dark", "Rybbon’s Desk page"), shot("camera-dark", "The Camera page"), shot("second-screen-dark", "A second screen on the Desk page"),
     part("Moving orbs", "Every computer is a ball of colour. It never stands still and never looks the same twice."), '<div class="live" role="img" aria-label="Balls of colour drifting around"></div>', shot("sound-dark", "The Sound page"), shot("scenes-dark", "Orbs stand for scenes"),
     part("Sending files", "Drop a file and it becomes a ball that flies into the ring of the other computer, with its progress around it."), shot("files-dark", "The Files page"),
     part("Website", "rybbon.app shows each feature by letting you use it: a tray that turns, a ring you scroll and computers you can move."), shot("website-dark", "The first screen of rybbon.app"), shot("website-parts-dark", "Four parts of the website"),
     `<div class="phones">${["The website on a phone", "Sending files, on a phone", "Sharing sound, on a phone"].map((about, i) => `<div class="phone"><img src="w/phone-${i}.webp" alt="${about}"></div>`).join("")}</div>`,
     part("Icon", "The name is the icon: six round letters in one thick line."), '<div class="plate"><img src="w/icon.webp" alt="Rybbon’s icon"></div>'] },
-  amplify: { name: "Amplify", kinds: ["Motion", "Visual"], about: "A trend forecast magazine for spring and summer 2027, about dressing loud. Drag or press a page to turn it, or scroll down to see them all.", shots: ['<div class="mag"></div>', ...["Cover and contents", "Creative imagination", "Floral frenzy", "Botanical garden silhouettes", "Texture garden", "Fabric finds", "Hyper color pop", "Color riot", "Chromatic sculptures", "Tactile chromatics", "Fabrics for hyper color pop", "Dreamform exaggerations", "Abstract prints", "Abstracted contours", "Surreal fabric and unreal surfaces", "Jungle chaos", "Wild silhouettes", "Jungle fabric and untamed textures"]
+  amplify: { name: "Amplify", kinds: ["Motion", "Visual"], short: "A trend forecast magazine for spring and summer 2027, about dressing loud.", about: "A trend forecast magazine for spring and summer 2027, about dressing loud. Drag or press a page to turn it, or scroll down to see them all.", shots: ['<div class="mag"></div>', ...["Cover and contents", "Creative imagination", "Floral frenzy", "Botanical garden silhouettes", "Texture garden", "Fabric finds", "Hyper color pop", "Color riot", "Chromatic sculptures", "Tactile chromatics", "Fabrics for hyper color pop", "Dreamform exaggerations", "Abstract prints", "Abstracted contours", "Surreal fabric and unreal surfaces", "Jungle chaos", "Wild silhouettes", "Jungle fabric and untamed textures"]
     .map((about, i) => `<figure class="sheet"><img src="a/${i}.webp" width="2400" height="1697" loading="lazy" decoding="async" alt="${about}"></figure>`)] },
+  inkmation: { name: "Inkmation", kinds: ["Visual"], short: "Branding for a creative event about illustration, animation and visual storytelling.", about: "Inkmation is a creative event centered around illustration, animation, and visual storytelling. The branding was built around the idea that every great story begins with a single stroke of ink and comes alive through imagination.", shots: [shot("../k/cover", "The Inkmation logo over a wall of drawings"), long("k", 2400, [["Logos and colours", 900], ["Colour palette", 1692], ["The Armfight typeface", 702], ["The logo in a burst of yellow and orange", 858], ["The characters Zizi and Chrome", 1314], ["Three large posters", 1176], ["Eight smaller posters", 1260], ["Stickers", 1440], ["The event banner", 1104], ["Pictures from the event", 1782]])] },
+  rove: { name: "Rove", kinds: ["Product"], short: "A transit app for quick and easy planning, paying and riding across Delhi.", about: "Rove is a Delhi metro and bus app concept that brings planning, ticketing and live updates into one clear, accessible user experience.", shots: [long("t", 1920, [["The Rove logo behind the app’s home screen", 1507], ["A transit app for quick and easy planning, paying and riding across Delhi", 2020], ["Simplifying metro and bus travel across Delhi: plan and pay", 1236], ["The steps from understanding the task to the prototype, above the home screen", 3290], ["Problem understanding and hypothesis", 1052], ["The logo and the app’s navigation bar", 1309], ["Colours and typefaces: Poppins and DM Sans", 956], ["Four opportunity areas", 948], ["The home screen on a phone", 948], ["Solutions, with the route results and the ticket screen", 2430], ["Wire framing: the layout skeleton of the key screens", 368], ["A wall of wireframes", 1328], ["Eighteen icons", 1029], ["The dark splash screen", 1248], ["Splash, log in, home and search", 2704], ["The route results on a phone", 1079], ["Journey and booking in five steps, from planning the trip to the QR ticket", 3244], ["Commuting Delhi made easy, with the journey details", 1079], ["Wallet, travel alerts, station details, active trip and profile", 3244], ["The ticket with its QR code", 1440]])] },
 };
 // The magazine's pages, front and back of each sheet. Two are plain red.
 const PAGES = Array.from({ length: 38 }, (_, i) => (i === 1 || i === 37 ? null : `m/${i}.webp`));
@@ -21,21 +25,43 @@ const PAGES = Array.from({ length: 38 }, (_, i) => (i === 1 || i === 37 ? null :
 const COLOURS = { white: [2, 3, 4, 5, 7, 10, 11, 14, 15, 17, 20, 21, 22, 25, 27, 32, 33, 35, 36], blue: [6, 18, 23, 28, 29, 34], red: [8, 13, 26, 30], yellow: [9, 19, 24, 31] };
 
 const NAMES = Object.keys(WORK), TOTAL = NAMES.length;
+// A phone on its side in a small film: pieces of the app one by one, its logo, then the app itself. Each piece has its second, place and size.
+const PIECES = [["map", .1, 112, 318, 262, 96], ["ticket", .4, 178, 402, 192, 281], ["train", .5, 16, 292, 222, 67], ["route", .8, 128, 470, 246, 85], ["delay", 1.2, 34, 388, 186, 79], ["diverted", 1.4, 52, 540, 190, 80]];
+const picture = (name, x, y, wide, high) => `<image href="t/${name}.webp" x="${x}" y="${y}" width="${wide}" height="${high}"/>`;
+const PHONE = `<div class="main hand"><svg viewBox="0 0 512 1054" aria-hidden="true">
+  <defs><linearGradient id="metal"><stop stop-color="#7d9cc0"/><stop offset=".012" stop-color="#4f7fb0"/><stop offset=".988" stop-color="#4f7fb0"/><stop offset="1" stop-color="#7d9cc0"/></linearGradient><clipPath id="glass"><rect width="390" height="844" rx="44"/></clipPath></defs>
+  <path d="M-5 216q0-3 3-3h6v37h-6q-3 0-3-3zM-5 292q0-3 3-3h6v74h-6q-3 0-3-3zM-5 391q0-3 3-3h6v75h-6q-3 0-3-3zM517 317q0-3-3-3h-6v127h6q3 0 3-3z" fill="#8fa6c4"/>
+  <rect width="512" height="1054" rx="78" fill="url(#metal)"/><rect x="6" y="6" width="500" height="1042" rx="72"/>
+  <g transform="translate(24 25) scale(1.19)"><g clip-path="url(#glass)">${PIECES.map(([name, , ...place]) => picture(name, ...place)).join("")}
+    <g class="splash"><rect width="390" height="844" fill="#171d16"/>${picture("logo", 93, 361, 204, 68)}</g>
+    <g class="app"><rect width="390" height="844" fill="#fff"/>${picture("home", 0, 40, 390, 884)}</g></g></g>
+  <path d="M154 20h204v5q-6 0-6 6v10a24 24 0 0 1-24 24H184a24 24 0 0 1-24-24V31q0-6-6-6z"/><rect x="215" y="11" width="82" height="5" rx="2.5" fill="#1b1b1d"/><circle cx="186" cy="40" r="7" fill="#101820"/><circle cx="186" cy="40" r="2.5" fill="#34566e"/></svg></div>`;
 // The one thing on each slide: the project's main screen, or the magazine's pages in a pile.
-const MAIN = { rybbon: '<img class="main" src="w/desk-dark.webp" alt="">', amplify: '<div class="pile"></div>' };
+/* A laptop with the app on it, which comes together part by part: each part has its second, then its place in the picture of the app. */
+const PARTS = [[.55, 455, 290, 271, 285], [.9, 726, 290, 284, 285], [1.25, 140, 95, 290, 210], [1.6, 1035, 95, 345, 760], [1.95, 140, 760, 890, 95], [2.3, 0, 0, 140, 875], [2.3, 140, 0, 900, 95], [2.65, 0, 0, 1400, 875]];
+const LAPTOP = `<div class="main lap"><svg viewBox="-150 0 2300 1345" aria-hidden="true">
+  <defs><linearGradient id="silver" x2="0" y2="1"><stop stop-color="#d5d9df"/><stop offset=".25" stop-color="#a5abb4"/><stop offset="1" stop-color="#4e535b"/></linearGradient><clipPath id="glass-wide"><rect x="40" y="46" width="1920" height="1200" rx="26"/></clipPath></defs>
+  <rect width="2000" height="1300" rx="66" fill="#a9afb8"/><rect x="6" y="6" width="1988" height="1294" rx="60"/><circle cx="1000" cy="26" r="6" fill="#26303a"/>
+  <g clip-path="url(#glass-wide)"><image data-at=".2" href="w/desk-empty.webp" x="40" y="46" width="1920" height="1200"/>${PARTS.map(([second, x, y, wide, high]) => `<g data-at="${second}"><svg x="${40 + x * 48 / 35}" y="${46 + y * 48 / 35}" width="${wide * 48 / 35}" height="${high * 48 / 35}" viewBox="${x} ${y} ${wide} ${high}"><image href="w/desk-dark.webp" width="1400" height="875"/></svg></g>`).join("")}</g>
+  <path d="M-150 1284h2300v10q0 46-56 46H-94q-56 0-56-46z" fill="url(#silver)"/><path d="M850 1284h300q0 20-24 20H874q-24 0-24-20z" fill="#6d737c"/></svg></div>`;
+/* Stickers that land one by one: place of the middle and turn, first on a wide slide, then on a high one, and the size of each. */
+const STICKERS = [["desk", 80, 35, 56, 9, 74, 27, 66], ["eye", 24, 23, 46, -11, 27, 22, 54], ["busy", 47, 47, 62, -5, 44, 48, 86], ["tetrix", 84, 74, 44, 8, 80, 68, 52], ["ears", 15, 58, 37, -9, 17, 68, 42], ["club", 63, 81, 38, 12, 80, 87, 38], ["drawer", 41, 83, 35, -8, 47, 72, 40]];
+const GOODS = `<div class="main goods">${STICKERS.map(([name, x, y, wide, turn, x2, y2, wide2], i) => `<img src="k/${name}.webp" alt="" data-at="${.1 + i * .45}" style="--x:${x}%;--y:${y}%;--w:${wide}cqmin;--x2:${x2}%;--y2:${y2}%;--w2:${wide2}cqmin;--r:${turn}deg;--far:${.5 + i * .4}">`).join("")}</div>`;
+const MAIN = { rybbon: LAPTOP, amplify: '<div class="pile"></div>', inkmation: GOODS, rove: PHONE };
 const quiet = matchMedia("(prefers-reduced-motion: reduce)"), body = document.body;
 const find = (what) => document.querySelector(what);
 const slides = find(".slides"), piece = find(".piece"), menu = find(".menu"), list = find(".list"), cta = find(".cta"), title = find(".title");
 let at = 0, here = "", magazine = null, drifting = null, playing = 0; // which slide is in front, and which project is open
 
 slides.innerHTML = '<section class="slide hero"><div><h1 class="tagline">Designer</h1></div></section>'
-  + NAMES.map((n) => `<section class="slide" aria-label="${WORK[n].name}"><div>${MAIN[n]}<h2>${WORK[n].name}</h2></div></section>`).join("");
+  + NAMES.map((n) => `<section class="slide" aria-label="${WORK[n].name}"><div>${MAIN[n]}<div class="intro"><h2>${WORK[n].name}</h2><p>${WORK[n].short}<br><a href="#${n}">View project <svg viewBox="0 0 11 8" fill="none" stroke="currentColor" aria-hidden="true"><path d="M0 4h10M7 1l3 3-3 3"/></svg></a></p></div></div></section>`).join("");
 const all = [...slides.children], pile = find(".pile"), piled = [...slides.children].indexOf(pile.closest(".slide"));
 find(".list ol").innerHTML = NAMES.map((n, i) => `<li><a href="#${n}"><span>0${i + 1}</span>${WORK[n].name}</a></li>`).join("");
 find(".kinds").innerHTML = ["Motion", "Visual", "Product"].map((k) => `<li>${k}</li>`).join("");
-menu.innerHTML = `<div class="hello"><a href="#rybbon">See my work<svg viewBox="0 0 48 40" fill="none" stroke="currentColor" aria-hidden="true"><path d="M1 15h28V2l18 18-18 18V25H1z"/></svg></a><h2>Designer</h2><div><p>I’m Vivek. I work on how things move, how they look and how they are built.</p><p>Rybbon is mine from the first idea to the app that people install.</p></div></div>
-  <div class="three"><a href="#rybbon">See how Rybbon looks<img src="w/desk-dark.webp" alt=""></a><a href="#amplify">Leaf through Amplify<img src="a/1.webp" alt=""></a><a href="https://rybbon.app" target="_blank" rel="noopener">Visit rybbon.app<img src="w/website-dark.webp" alt=""></a></div>
-  <div class="low">${find(".cells").innerHTML.replace(/^.*<\/button>/s, "")}</div>`;
+menu.innerHTML = `<div class="hello"><a class="go" href="#rybbon"><span>See my work</span><svg viewBox="0 0 82.3 72" fill="none" stroke="currentColor" aria-hidden="true"><path d="M.5 30.6h61.2L40.1 9l7.3-7.3L81.7 36 47.4 70.3 40.1 63l21.6-21.6H.5z"/></svg></a><h2>Motion Visual Product</h2><p>I’m Vivek. I work on how things move, how they look and how they are built. Rybbon is mine from the first idea to the app that people install.</p>
+  <div class="nums">${NAMES.map((n, i) => `<a href="#${n}"><i>0</i><b>${i + 1}</b><span>/${WORK[n].name}</span></a>`).join("")}</div></div>
+  <div class="three"><a href="#rybbon">See how Rybbon looks<img src="w/desk-dark.webp" alt=""></a><a href="#amplify">Leaf through Amplify<img src="a/1.webp" alt=""></a><a href="#inkmation">Step into Inkmation<img src="k/cover.webp" alt=""></a></div>
+  <div class="low">${find(".cells").innerHTML.replace(/^.*?<\/a>/s, "")}</div>`;
 
 
 let leaves = [], fresh = false; // how each page of the pile lands, and whether they still wait
@@ -60,13 +86,32 @@ function deal() {
 }
 // A single picture rises from below while its slide comes closer.
 const rises = all.map((s) => {
-  const rise = s.querySelector(".main")?.animate([{ transform: "translateY(66.6%)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 1500, easing: "cubic-bezier(.3333, 1, .6667, 1)", fill: "both" });
+  const rise = s.querySelector(".main:not(.goods)")?.animate([{ transform: "translateY(66.6%)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 1500, easing: "cubic-bezier(.3333, 1, .6667, 1)", fill: "both" });
   rise?.pause();
   return rise;
 });
+// Parts that come one after another, each in its place at once and quickly there.
+const comes = all.map((s) => [...s.querySelectorAll("[data-at]")].map((node) => {
+  const come = node.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 250, delay: node.dataset.at * 1000, easing: "ease-in-out", fill: "both" });
+  come.pause();
+  return come;
+}));
+// The film on the phone: how much each part shows, and at which second. A piece is there from one moment to the next.
+const film = find(".hand"), filmed = all.indexOf(film.closest(".slide")), LONG = 6.8;
+const reel = [...[...film.querySelectorAll("g > g > image")].slice(0, PIECES.length).map((node, i) => [node, [[0, 0], [PIECES[i][1], 0], [PIECES[i][1], 1], [2.25, 1], [2.25, 0], [LONG, 0]]]),
+  [film.querySelector(".splash"), [[0, 0], [2.25, 0], [2.7, 1], [LONG, 1]]], [film.querySelector(".splash image"), [[0, 1], [3.3, 1], [3.45, 0], [LONG, 0]]],
+  [film.querySelector(".app"), [[0, 0], [3.4, 0], [3.85, 1], [LONG, 1]]]]
+  .map(([node, marks]) => {
+    const part = node.animate(marks.map(([second, opacity]) => ({ opacity, offset: second / LONG })), { duration: LONG * 1000, iterations: Infinity });
+    part.pause();
+    if (quiet.matches) part.cancel();
+    return part;
+  });
 /** What is on a slide comes in, or goes the way it came. */
 function enter(index, on) {
   if (index === piled) { heap(on); return; }
+  if (index === filmed && !quiet.matches) for (const part of reel) { if (on) { part.currentTime = 0; part.play(); } else part.pause(); }
+  if (on) for (const come of comes[index]) { come.currentTime = 0; if (quiet.matches) come.finish(); else come.play(); }
   const rise = rises[index];
   if (!rise) return;
   if (!on) { rise.reverse(); return; }
@@ -204,6 +249,7 @@ function open(part) {
     scrollTo(0, 0);
     tell();
   };
+  document.documentElement.classList.toggle("back", !part || (!!here && NAMES.indexOf(here) - NAMES.indexOf(part) === 1));
   if (document.startViewTransition && !quiet.matches && !body.classList.contains("open")) document.startViewTransition(change).ready.catch(() => {}); else change(); // a quicker press skips it
 }
 
@@ -214,9 +260,10 @@ function ease(t) {
   return 3 * u * u * (1 - u) + u ** 3;
 }
 
-function show(on) {
+function show(on, fast = false) {
   if (on === body.classList.contains("open")) return;
   if (on) { menu.hidden = false; menu.offsetWidth; }
+  menu.classList.toggle("fast", fast);
   menu.classList.toggle("up", !on);
   body.classList.toggle("open", on);
   body.classList.toggle("still", on);
@@ -235,17 +282,17 @@ document.addEventListener("click", (e) => {
     e.preventDefault();
     if (here) { history.pushState(null, "", location.pathname); open(""); }
     if (link.matches(".logo") || !link.matches("[data-work]")) { stop(); slide(0); }
-    show(false);
-  } else if (to === here) { show(false); scrollTo(0, 0); }
-  else if (body.classList.contains("open")) { location.hash = to; setTimeout(show, 60, false); }
+    show(false, true);
+  } else if (to === here) { show(false, true); scrollTo(0, 0); }
+  else if (body.classList.contains("open")) { location.hash = to; setTimeout(show, 60, false, true); }
 });
 cta.onclick = () => {
   if (here) location.hash = NAMES[(NAMES.indexOf(here) + 1) % TOTAL];
   else if (at) location.hash = NAMES[at - 1];
   else step(1);
 };
-title.onclick = find("[data-about]").onclick = () => show(!body.classList.contains("open"));
-const read = () => { const to = location.hash.slice(1), part = WORK[to] ? to : ""; if (part !== here) { stop(); open(part); show(false); } };
+title.onclick = () => show(!body.classList.contains("open"));
+const read = () => { const to = location.hash.slice(1), part = WORK[to] ? to : ""; if (part !== here) { stop(); open(part); show(false, true); } };
 addEventListener("hashchange", read);
 addEventListener("popstate", read);
 
