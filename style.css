@@ -35,7 +35,7 @@ ol, ul { list-style: none; } h1, h2, h3 { font-weight: 400; } img { display: blo
 .cells > :is(:active, :focus-visible) { background: var(--paper); color: var(--ink); }
 @media (hover: hover) { .cells > :hover { background: var(--paper); color: var(--ink); } }
 .logo { position: fixed; z-index: 6; top: 4.5vw; left: 50%; transform: translateX(-50%); font-size: 1.75rem; line-height: 1; -webkit-text-stroke: .01em; letter-spacing: -.045em; text-transform: uppercase; }
-.logo:hover { color: var(--moss); } .page .logo { display: none; }
+.logo:hover { color: var(--moss); } .logo { transition: opacity .4s, visibility .4s; } .logo.off { opacity: 0; visibility: hidden; } .page .logo { display: none; }
 
 /* The projects, always at hand */
 .side { position: fixed; z-index: 4; top: calc(var(--frame) + var(--bar)); right: var(--frame); bottom: var(--frame); width: var(--side); display: flex; flex-direction: column; border-left: var(--hair); background: var(--ink); font-size: var(--label); line-height: 1; letter-spacing: var(--wide); text-transform: uppercase; user-select: none; -webkit-user-select: none; }
@@ -65,7 +65,6 @@ ol, ul { list-style: none; } h1, h2, h3 { font-weight: 400; } img { display: blo
 .slide > div { position: absolute; inset: 0; perspective: max(100vw - 60px, 100vh); opacity: 0; transition: opacity var(--slow) ease; } .slide.on > div { opacity: 1; } /* faded twice, so that the old one is gone before the new one is there */
 .slide.on { opacity: 1; visibility: visible; transition-delay: 0s; }
 .slide.now, .slide.now > div { transition: none; }
-.tagline { position: absolute; left: var(--step); bottom: var(--step); font-size: 15cqw; line-height: .8; letter-spacing: 0; text-indent: -.07em; text-transform: uppercase; pointer-events: none; }
 .intro { position: absolute; z-index: 1; left: var(--step); bottom: var(--step); pointer-events: none; }
 .intro p { margin-top: 15px; max-width: 15em; font-size: .9375rem; line-height: 1.1; letter-spacing: -.01em; }
 .intro a { display: block; width: fit-content; position: relative; margin-top: 15px; color: var(--grey); pointer-events: auto; } .intro a::after { content: ""; position: absolute; inset: -15px; } /* easier to press than it looks */ .intro svg { height: .55em; margin-left: .1em; }
@@ -211,7 +210,6 @@ ol, ul { list-style: none; } h1, h2, h3 { font-weight: 400; } img { display: blo
   .count { order: 2; width: 84px; margin: 0; display: grid; place-items: center; } .kinds { display: none; } .number { padding: 0; } .big { font-size: 3.375rem; } .of { font-size: 1.6875rem; } .what { display: none; }
   .slides { inset: var(--frame) var(--frame) calc(var(--frame) + var(--foot)); }
   .goods { top: 34px; }
-  .tagline { bottom: 25px; font-size: 19.6cqw; }
   .slide h2 { font-size: 2.5rem; }
   .piece { margin: calc(var(--frame) + var(--bar)) var(--frame) calc(var(--frame) + var(--foot)); } .piece > header { grid-template-columns: 1fr; gap: 24px; padding: 40px 0 40px; } .piece h1 { font-size: 52px; } .hint { display: block; } .facts dl { margin-top: 30px; gap: 18px 30px; } .next span { font-size: 16cqw; } .facts { border-left: 0; border-top: var(--thin); padding: 14px 0 0; }
   .part { grid-template-columns: 1fr; gap: 16px; padding: 90px 0 26px; } .part:first-child { padding-top: 0; } .part h2 { font-size: 48px; } .part p { padding: 0; }

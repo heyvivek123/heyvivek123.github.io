@@ -71,7 +71,7 @@ const find = (what) => document.querySelector(what);
 const slides = find(".slides"), piece = find(".piece"), menu = find(".menu"), list = find(".list"), cta = find(".cta"), title = find(".title");
 let at = 0, here = "", magazine = null, running = null, playing = 0; // which slide is in front, and which project is open
 
-slides.innerHTML = '<section class="slide hero"><div><h1 class="tagline">Designer</h1></div></section>'
+slides.innerHTML = '<section class="slide hero"><div><h1 class="said">Vivek Sagar, design portfolio</h1></div></section>'
   + NAMES.map((n) => `<section class="slide" aria-label="${WORK[n].name}"><div>${MAIN[n]}<div class="intro"><h2>${WORK[n].name}</h2><p>${WORK[n].short} <a href="#${n}">View project <svg viewBox="0 0 11 8" fill="none" stroke="currentColor" aria-hidden="true"><path d="M0 4h10M7 1l3 3-3 3"/></svg></a></p></div></div></section>`).join("");
 const all = [...slides.children], pile = find(".pile"), piled = [...slides.children].indexOf(pile.closest(".slide"));
 find(".list ol").innerHTML = NAMES.map((n, i) => `<li><a href="#${n}"><span>0${i + 1}</span>${WORK[n].name}</a></li>`).join("");
@@ -228,6 +228,7 @@ function tell() {
   turn(n);
   document.querySelectorAll(".nums a").forEach((a, i) => { a.classList.toggle("dim", !!n && i + 1 !== n); if (i + 1 === n) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current"); }); // the menu marks the same one
   for (const k of document.querySelectorAll(".kinds li")) k.classList.toggle("on", kinds.includes(k.textContent));
+  find(".logo").classList.toggle("off", !n); // the first page is empty for now
   find(".big").textContent = n || TOTAL;
   find(".what").textContent = n ? "Project" : "Projects";
   find(".of").textContent = n ? `/${TOTAL}` : "";
