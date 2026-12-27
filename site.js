@@ -8,77 +8,79 @@ const WORK = {
   site: { name: "Website", kinds: ["Motion", "Visual", "Product"], about: "rybbon.app shows each feature by letting you use it: a tray that turns, a ring you scroll and computers you can move.", first: shot("website-dark", "The first screen of rybbon.app"), more: [shot("website-parts", "Four parts of the website"), shot("website-phone", "The website on phones")] },
   look: { name: "Icon", kinds: ["Visual"], about: "One rounded stroke makes the first letter of Rybbon.", first: '<div class="plate" style="background:#ff6b3d"><img src="w/icon.png" alt="Rybbon’s icon"></div>', more: ['<div class="plate" style="background:#a9ccff"><img src="w/icon.png" alt=""></div>'] },
 };
-const KINDS = ["app","orbs","files","site","app","orbs","files","site","app","orbs","look","app","orbs","app","site","orbs","app","look","files","app","orbs","site","app","app"];
-const stage = document.querySelector(".stage"), ring = document.querySelector(".ring"), caption = document.querySelector(".about-it"), piece = document.querySelector(".piece");
+// Which work each picture in c/ shows. Three times these 21 make the ring of 63.
+const SHOWS = ["app","orbs","files","site","app","orbs","files","site","app","orbs","look","app","orbs","app","site","orbs","app","look","files","app","orbs"];
+const stage = document.querySelector(".stage"), ring = document.querySelector(".ring"), preview = document.querySelector(".preview"), piece = document.querySelector(".piece");
 const links = [...document.querySelectorAll("[data-go]")], filters = [...document.querySelectorAll("[data-kind]")], quiet = matchMedia("(prefers-reduced-motion: reduce)");
-const TILT = -19, REST = .055; // how far it leans, and degrees each frame when nobody touches it
-let spin = 0, speed = REST, up = null, here = "", kind = null, held = null;
+const COUNT = 63, SPIN = 720, SPIN_TIME = 2000;
+// Where the eye is, counted in its own distance from the ring, how it moves with the pointer, and sizes in pixels for a window 900 high.
+const EYE = { high: .408, far: .914, lean: .096, back: .045, turn: 2.72 }, AWAY = Math.hypot(EYE.high, EYE.far), RADIUS = 351.2, SEEN = 891;
+let turn = 0, goal = 0, started = 0, here = "", kind = null, held = null, drawn = "";
+const eye = { x: 0, y: 0 }, pointer = { x: 0, y: 0 };
 
-const cards = [...KINDS, ...KINDS].map((part, i) => {
-  const face = Object.assign(new Image(), { className: "face", src: `c/${i % KINDS.length}.webp`, alt: "", draggable: false });
-  const card = { part, node: document.createElement("div"), face, at: 0, out: false };
-  card.node.className = "card";
-  card.node.append(face);
-  card.node.onpointerenter = (e) => { if (!held && e.pointerType === "mouse") raise(card); };
-  ring.append(card.node);
+const cards = Array.from({ length: COUNT }, (_, i) => {
+  const card = Object.assign(new Image(), { className: "card", alt: "", draggable: false });
+  ring.append(card);
+  show(card, i);
+  card.onpointerenter = (e) => { if (!held && e.pointerType === "mouse") look(card.part, card.src); };
+  card.onpointerleave = () => look(null);
   return card;
 });
+/** Give a card the next picture of the kind of work that is chosen. */
+function show(card, i) {
+  const fit = SHOWS.map((_, n) => n).filter((n) => !kind || WORK[SHOWS[n]].kinds.includes(kind)), n = fit[i % fit.length];
+  card.part = SHOWS[n];
+  card.src = `c/${n}.webp`;
+}
 
-/** Give those that are shown an equal place in the ring. */
+/** The ring grows with the height of the window, as far as the width allows. */
 function settle() {
-  const wide = stage.clientWidth, small = wide < 700;
-  ring.style.setProperty("--far", Math.min(wide * (small ? .36 : .345), innerHeight * .60) + "px");
-  ring.style.setProperty("--w", Math.min(wide * (small ? .22 : .155), innerHeight * .235) + "px");
-  const shown = cards.filter((c) => !c.out);
-  shown.forEach((c, i) => { c.at = (i * 360) / shown.length; });
-  for (const c of cards) {
-    c.node.classList.toggle("out", c.out);
-    c.node.style.setProperty("--at", c.at + "deg");
-    c.node.style.transform = `rotateY(${c.at}deg) translateZ(var(--far)) rotateY(90deg)`;
-  }
+  const unit = Math.min(innerHeight / 900, (stage.clientWidth * .938) / SEEN);
+  stage.style.setProperty("--unit", unit);
+  cards.forEach((card, i) => { card.style.transform = `rotateY(${(i * 360) / COUNT}deg) translateZ(${RADIUS * unit}px) rotateY(90deg)`; });
 }
 
-/** Bring one out of the ring. */
-function raise(card) {
-  if (up === card) return;
-  if (up) up.face.style.transform = "";
-  up = card;
-  caption.classList.toggle("idle", !card);
-  caption.children[0].textContent = card ? WORK[card.part].name : "Drag to turn the ring. Press a card to open it.";
-  caption.children[1].textContent = card ? WORK[card.part].kinds.join(", ") : "";
-  if (card) face(card);
+/** The small picture in the corner. */
+function look(part, src) {
+  preview.hidden = !part;
+  if (!part) return;
+  preview.children[0].src = src;
+  preview.children[1].textContent = WORK[part].name;
 }
-/** It stands in the middle of the ring, upright and towards us. */
-function face({ face, at }) {
-  const turn = ((((-90 - at - spin) % 360) + 540) % 360) - 180, back = -90;
-  face.style.transform = `rotateY(${back}deg) translateZ(calc(var(--far) * -1)) rotateY(${turn - back}deg) translateY(${face.clientHeight * -.62}px) rotateX(${-TILT}deg) scale(var(--big))`;
-}
-/** The card of that work which is nearest to us. */
-const nearest = (part) => cards.filter((c) => c.part === part && !c.out).sort((a, b) => Math.cos(((b.at + spin) * Math.PI) / 180) - Math.cos(((a.at + spin) * Math.PI) / 180))[0] || null;
+const picture = (part) => cards.find((c) => c.part === part)?.src || `c/${SHOWS.indexOf(part)}.webp`;
 
-function frame() {
-  if (!stage.hidden && !document.hidden) {
-    speed += ((up || held || quiet.matches ? 0 : REST) - speed) * (up ? .2 : .04);
-    if (Math.abs(speed) > .002) {
-      spin = (spin + speed) % 360;
-      if (up) face(up);
-    }
-    ring.style.transform = `rotateX(${TILT}deg) rotateY(${spin}deg)`;
-  }
+/** Slow, fast, slow: the curve of "ease-in-out". */
+function ease(t) {
+  let u = t;
+  for (let i = 0; i < 6; i++) u -= (1.26 * u * (1 - u) ** 2 + 1.74 * u * u * (1 - u) + u ** 3 - t) / (1.26 * (1 - u) ** 2 + .96 * u * (1 - u) + 1.26 * u * u);
+  return 3 * u * u * (1 - u) + u ** 3;
+}
+let before = 0;
+function frame(now) {
   requestAnimationFrame(frame);
+  const frames = Math.min(6, ((now - before) * 60) / 1000);
+  before = now;
+  if (stage.hidden) return;
+  turn += (goal - turn) * (1 - .9 ** frames);
+  for (const side of ["x", "y"]) eye[side] += (pointer[side] - eye[side]) * (1 - .92 ** frames);
+  const left = started ? SPIN * (1 - ease(Math.min(1, (now - started) / SPIN_TIME))) : 0;
+  const high = EYE.high + EYE.lean * eye.y, far = EYE.far + EYE.back * Math.abs(eye.x);
+  const place = `scale3d(${Array(3).fill((AWAY / Math.hypot(high, far)).toFixed(5))}) rotateX(${((-Math.atan2(high, far) * 180) / Math.PI).toFixed(3)}deg) rotateY(${(turn + left + EYE.turn * eye.x).toFixed(3)}deg)`;
+  if (place !== drawn) ring.style.transform = drawn = place;
 }
+const spin = () => { if (!quiet.matches) started = performance.now(); };
 
 /** Open a piece of work, or the ring again. */
 function go(part) {
   if (part === here) { if (!part) choose(null); return; }
-  const from = WORK[part] && !here ? (up?.part === part ? up : nearest(part)) : null;
-  if (from) from.face.style.viewTransitionName = "piece";
+  const from = part && !here && !preview.hidden ? preview.children[0] : null; // the small picture grows into the big one
+  if (from) from.style.viewTransitionName = "piece";
   const change = () => {
-    if (from) from.face.style.viewTransitionName = "";
+    if (from) from.style.viewTransitionName = "";
     here = part;
     stage.hidden = Boolean(part);
     piece.hidden = !part;
-    raise(null);
+    look(null);
     fill(part);
     for (const a of links) a.setAttribute("aria-current", a.dataset.go === part && Boolean(part));
     scrollTo(0, part && innerWidth <= 860 ? piece.offsetTop : 0);
@@ -106,13 +108,15 @@ function fill(part) {
 }
 piece.onclick = (e) => { const to = e.target.closest("[data-to]"); if (to) go(to.dataset.to); };
 
-/** Only one kind of work: the others leave the ring, and it closes up again. */
+/** Only one kind of work: the ring spins again, and the pictures change while it is fast. */
 function choose(next) {
+  if (kind === next) return;
   kind = next;
   for (const f of filters) f.setAttribute("aria-pressed", f.dataset.kind === kind);
-  for (const c of cards) c.out = Boolean(kind) && !WORK[c.part].kinds.includes(kind);
-  raise(null);
-  settle();
+  look(null);
+  spin();
+  const mine = kind;
+  cards.forEach((card, i) => setTimeout(() => { if (kind === mine) show(card, i); }, quiet.matches ? 0 : 500 + i * 12));
 }
 for (const f of filters) f.onclick = () => {
   const next = kind === f.dataset.kind ? null : f.dataset.kind;
@@ -121,38 +125,32 @@ for (const f of filters) f.onclick = () => {
 };
 for (const a of links) {
   a.onclick = () => go(a.dataset.go);
-  a.onpointerenter = () => { if (!here && WORK[a.dataset.go]) raise(nearest(a.dataset.go)); };
-  a.onpointerleave = () => { if (!here) raise(null); };
+  a.onpointerenter = (e) => { if (!here && WORK[a.dataset.go] && e.pointerType === "mouse") look(a.dataset.go, picture(a.dataset.go)); };
+  a.onpointerleave = () => look(null);
 }
 
-stage.onpointerdown = (e) => { held = { x: e.clientX, last: e.clientX, card: cards.find((c) => c.node === e.target.closest(".card")), far: 0 }; };
+stage.onpointerdown = (e) => { held = { from: e.clientX, goal, far: 0, card: e.target.closest(".card") }; };
 addEventListener("pointermove", (e) => {
-  if (!held) { if (up && e.target instanceof Element && e.target.closest(".stage") && !e.target.closest(".card")) raise(null); return; }
-  held.far = Math.max(held.far, Math.abs(e.clientX - held.x));
-  if (held.far < 6) return;
-  if (up) raise(null);
-  stage.classList.add("held");
-  speed = (e.clientX - held.last) * .16;
-  held.last = e.clientX;
+  const box = stage.getBoundingClientRect();
+  if (e.pointerType === "mouse" && !quiet.matches && !stage.hidden) {
+    pointer.x = Math.max(-1, Math.min(1, ((e.clientX - box.left) / box.width) * 2 - 1));
+    pointer.y = Math.max(-1, Math.min(1, 1 - ((e.clientY - box.top) / box.height) * 2));
+  }
+  if (!held) return;
+  held.far = Math.max(held.far, Math.abs(e.clientX - held.from));
+  goal = held.goal + ((e.clientX - held.from) / box.width) * 360; // the whole width is one turn
 });
 addEventListener("pointerup", () => {
   const was = held;
   held = null;
-  stage.classList.remove("held");
   if (was && was.far < 6 && was.card) go(was.card.part);
 });
-addEventListener("pointercancel", () => { held = null; stage.classList.remove("held"); });
-stage.addEventListener("wheel", (e) => { raise(null); speed += Math.max(-3, Math.min(3, (e.deltaY + e.deltaX) * .012)); }, { passive: true });
+addEventListener("pointercancel", () => { held = null; });
+stage.addEventListener("wheel", (e) => { goal -= ((e.deltaMode ? 16 : 1) * e.deltaY * 180) / 1000 / Math.PI; }, { passive: true });
 addEventListener("resize", settle);
 
-// All cards lie on one pile and fan out into the ring.
 settle();
-const places = cards.map((c) => c.node.style.transform);
-if (!quiet.matches) {
-  for (const c of cards) { c.node.style.transition = "none"; c.node.style.transform = "rotateY(-60deg) translateZ(var(--far)) rotateY(90deg)"; }
-  ring.offsetWidth;
-  setTimeout(() => cards.forEach((c, i) => { c.node.style.transition = ""; c.node.style.transform = places[i]; }), 350);
-}
-raise(cards[0]); raise(null);
 requestAnimationFrame(frame);
+// Two turns that come to rest, as soon as the pictures are there.
+Promise.all(cards.map((c) => c.decode().catch(() => {}))).then(() => { ring.hidden = false; spin(); });
 }

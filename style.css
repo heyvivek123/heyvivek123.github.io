@@ -22,17 +22,13 @@ h1, h2 { font: inherit; }
 .pill, .reach > * { height: 40px; padding: 0 18px; line-height: 40px; white-space: nowrap; border-radius: 222px; background: #404040; color: var(--paper); transition: background .2s; }
 .reach > :hover { background: #5c5c5c; }
 
-/* The ring of work */
-.stage { position: relative; height: 100dvh; overflow: hidden; touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; }
-.stage.held { cursor: grabbing; }
-.scene { position: absolute; inset: 0; display: grid; place-items: center; perspective: 1500px; perspective-origin: 50% 40%; }
-.ring, .card, .face { transform-style: preserve-3d; }
-.ring { --big: 2.3; width: 0; height: 0; }
-.card { position: absolute; width: var(--w); height: calc(var(--w) * .75); left: calc(var(--w) / -2); top: calc(var(--w) * -.375); transform: rotateY(var(--at)) translateZ(var(--far)) rotateY(90deg); transition: transform 1.5s cubic-bezier(.65, 0, .15, 1), opacity .5s; cursor: pointer; }
-.card.out { opacity: 0; pointer-events: none; }
-.face { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 6px; pointer-events: none; transition: transform .7s cubic-bezier(.2, .9, .2, 1); transform: rotateY(0deg) translateZ(0px) rotateY(0deg) translateY(0px) rotateX(0deg) scale(1); }
-.about-it { position: absolute; left: var(--side); right: var(--side); bottom: var(--side); display: flex; justify-content: space-between; gap: 24px; pointer-events: none; }
-.about-it b { font-weight: 400; } .about-it.idle b { color: #737373; }
+/* The ring of work: sizes for a window 900 high, times --unit */
+.stage { position: relative; height: 100dvh; overflow: hidden; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.scene { position: absolute; inset: 0; perspective: calc(1164px * var(--unit)); perspective-origin: 50% 44.98%; }
+.ring { position: absolute; left: 50%; top: 44.98%; width: 0; height: 0; transform-style: preserve-3d; will-change: transform; }
+.card { --w: calc(125.2px * var(--unit)); position: absolute; width: var(--w); height: calc(var(--w) * .75); left: calc(var(--w) / -2); top: calc(var(--w) * -.375); object-fit: cover; border-radius: calc(5px * var(--unit)); cursor: pointer; }
+.preview { position: absolute; right: 20px; bottom: 20px; width: 240px; pointer-events: none; font: 600 14px/14px Host, sans-serif; letter-spacing: -.03em; }
+.preview img { display: block; width: 100%; height: 170px; object-fit: cover; margin-bottom: 10px; }
 
 /* One piece of work */
 .piece { padding: var(--side); }
