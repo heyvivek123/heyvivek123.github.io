@@ -60,13 +60,14 @@ ol, ul { list-style: none; } h1, h2, h3 { font-weight: 400; } img { display: blo
 .slides { position: fixed; inset: var(--frame) calc(var(--frame) + var(--side)) var(--frame) var(--frame); overflow: hidden; container: slide / size; touch-action: none; user-select: none; -webkit-user-select: none; }
 .page .slides { display: none; }
 .slide { position: absolute; inset: 0; transition: transform var(--slow) ease, opacity var(--slow) ease, visibility 0s var(--slow); opacity: 0; visibility: hidden; }
-.slide.before { transform: scale(.78); } .slide.after { transform: scale(2.2); }
+.slide.before { transform: perspective(1200px) translateZ(-100px) scale(.86); } .slide.after { transform: perspective(1200px) translateZ(100px) scale(2); }
+.slide > div { position: absolute; inset: 0; opacity: 0; transition: opacity var(--slow) ease; } .slide.on > div { opacity: 1; } /* faded twice, so that the old one is gone before the new one is there */
 .slide.on { opacity: 1; visibility: visible; transition-delay: 0s; }
-.slide.now { transition: none; }
+.slide.now, .slide.now > div { transition: none; }
 .tagline { position: absolute; left: var(--step); bottom: var(--step); font-size: 15cqw; line-height: .79; letter-spacing: -.065em; text-indent: -.05em; text-transform: uppercase; pointer-events: none; }
 .slide h2 { position: absolute; left: var(--step); bottom: var(--step); font-size: 3.05rem; line-height: .885; letter-spacing: -.08em; text-transform: uppercase; }
 /* The project's main screen, between the name above and the title below */
-.main { --room: calc(100cqh - 4.5vw - 150px); position: absolute; left: 50%; top: calc(4.5vw + 45px + var(--room) / 2); max-width: 90cqw; max-height: var(--room); transform: translate(-50%, -50%); border-radius: 1cqw; cursor: pointer; -webkit-user-drag: none; }
+.main { --room: calc(100cqh - 4.5vw - 150px); position: absolute; left: 50%; top: calc(4.5vw + 45px + var(--room) / 2); max-width: 90cqw; max-height: var(--room); translate: calc(-50% - var(--mx, 0) * .5cqmin) calc(-50% - var(--my, 0) * .5cqmin); border-radius: 1cqw; cursor: pointer; -webkit-user-drag: none; }
 /* The magazine's pages in a pile, each lying its own way */
 .pile { position: absolute; inset: var(--step); display: grid; place-items: center; }
 .leaf { grid-area: 1 / 1; width: min(75%, 55cqh); cursor: pointer; transform: translate(calc(35% + var(--x) * 12.5% - var(--mx, 0) * var(--i) * 1.25cqmin), calc(var(--y) - var(--my, 0) * var(--i) * .25cqmin)) rotate(calc(var(--turn) + var(--my, 0) * var(--i) * .5deg)); }

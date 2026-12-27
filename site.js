@@ -17,6 +17,9 @@ const WORK = {
 // The magazine's pages, front and back of each sheet. Two are plain red.
 const PAGES = Array.from({ length: 38 }, (_, i) => (i === 1 || i === 37 ? null : `m/${i}.webp`));
 
+// The pages by the colour of their paper. A pile never has the same one twice.
+const COLOURS = { white: [2, 3, 4, 5, 7, 10, 11, 14, 15, 17, 20, 21, 22, 25, 27, 32, 33, 35, 36], blue: [6, 18, 23, 28, 29, 34], red: [8, 13, 26, 30], yellow: [9, 19, 24, 31] };
+
 const NAMES = Object.keys(WORK), TOTAL = NAMES.length;
 // The one thing on each slide: the project's main screen, or the magazine's pages in a pile.
 const MAIN = { rybbon: '<img class="main" src="w/desk-dark.webp" alt="">', amplify: '<div class="pile"></div>' };
@@ -25,9 +28,9 @@ const find = (what) => document.querySelector(what);
 const slides = find(".slides"), piece = find(".piece"), menu = find(".menu"), list = find(".list"), cta = find(".cta"), title = find(".title");
 let at = 0, here = "", magazine = null, drifting = null, playing = 0; // which slide is in front, and which project is open
 
-slides.innerHTML = '<section class="slide hero"><h1 class="tagline">Designer</h1></section>'
-  + NAMES.map((n) => `<section class="slide" aria-label="${WORK[n].name}">${MAIN[n]}<h2>${WORK[n].name}</h2></section>`).join("");
-const all = [...slides.children], pile = find(".pile"), piled = [...slides.children].indexOf(pile.parentNode);
+slides.innerHTML = '<section class="slide hero"><div><h1 class="tagline">Designer</h1></div></section>'
+  + NAMES.map((n) => `<section class="slide" aria-label="${WORK[n].name}"><div>${MAIN[n]}<h2>${WORK[n].name}</h2></div></section>`).join("");
+const all = [...slides.children], pile = find(".pile"), piled = [...slides.children].indexOf(pile.closest(".slide"));
 find(".list ol").innerHTML = NAMES.map((n, i) => `<li><a href="#${n}"><span>0${i + 1}</span>${WORK[n].name}</a></li>`).join("");
 find(".kinds").innerHTML = ["Motion", "Visual", "Product"].map((k) => `<li>${k}</li>`).join("");
 menu.innerHTML = `<div class="hello"><a href="#rybbon">See my work<svg viewBox="0 0 48 40" fill="none" stroke="currentColor" aria-hidden="true"><path d="M1 15h28V2l18 18-18 18V25H1z"/></svg></a><h2>Designer</h2><div><p>I’m Vivek. I work on how things move, how they look and how they are built.</p><p>Rybbon is mine from the first idea to the app that people install.</p></div></div>
@@ -36,10 +39,11 @@ menu.innerHTML = `<div class="hello"><a href="#rybbon">See my work<svg viewBox="
 
 
 let leaves = [], fresh = false; // how each page of the pile lands, and whether they still wait
-/** Another pile: four pages by chance and the cover on top, each lying its own way. */
+/** Another pile: a page of each colour by chance and the cover on top, each lying its own way. */
 function deal() {
-  const some = PAGES.slice(2).filter(Boolean), any = () => Math.random() * 2 - 1;
-  const names = [...Array.from({ length: 4 }, () => some.splice(Math.floor(Math.random() * some.length), 1)[0]), PAGES[0]];
+  const any = () => Math.random() * 2 - 1, one = (from) => from.splice(Math.floor(Math.random() * from.length), 1)[0];
+  const rest = Object.keys(COLOURS), last = one(rest.filter((c) => c !== "red")), colours = rest.filter((c) => c !== last); // the cover has a red edge, so the red page never lies right under it
+  const names = [...[1, 2, 3].map(() => one(colours)), last].map((c) => PAGES[one([...COLOURS[c]])]).concat(PAGES[0]);
   for (const a of leaves) a.cancel();
   pile.innerHTML = names.map((name, i) => `<div class="leaf" style="--i:${i + 1};--x:${any()};--y:${any() * 5}%;--turn:${25 + any() * 15}deg"><img src="${name}" alt=""></div>`).join("");
   leaves = [...pile.querySelectorAll("img")].map((img, i) => {
@@ -54,6 +58,22 @@ function deal() {
   });
   fresh = true;
 }
+// A single picture rises from below while its slide comes closer.
+const rises = all.map((s) => {
+  const rise = s.querySelector(".main")?.animate([{ transform: "translateY(66.6%)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 1500, easing: "cubic-bezier(.3333, 1, .6667, 1)", fill: "both" });
+  rise?.pause();
+  return rise;
+});
+/** What is on a slide comes in, or goes the way it came. */
+function enter(index, on) {
+  if (index === piled) { heap(on); return; }
+  const rise = rises[index];
+  if (!rise) return;
+  if (!on) { rise.reverse(); return; }
+  rise.playbackRate = 1;
+  rise.currentTime = 0;
+  if (quiet.matches) rise.finish(); else rise.play();
+}
 /** The pages land one after another, or go the way they came. */
 async function heap(on) {
   if (!on) { if (!fresh) for (const a of leaves) a.reverse(); return; }
@@ -64,21 +84,21 @@ async function heap(on) {
   fresh = false;
   for (const a of leaves) if (quiet.matches) a.finish(); else a.play();
 }
-// The pile follows the pointer a little, the upper pages more than the lower ones.
+// The pictures follow the pointer a little, the upper pages of the pile more than the lower ones.
 const goal = { x: 0, y: 0 }, now = { x: 0, y: 0 };
 let follows = 0;
 const follow = () => {
   now.x += (goal.x - now.x) * .1;
   now.y += (goal.y - now.y) * .1;
-  pile.style.setProperty("--mx", now.x.toFixed(4));
-  pile.style.setProperty("--my", now.y.toFixed(4));
+  slides.style.setProperty("--mx", now.x.toFixed(4));
+  slides.style.setProperty("--my", now.y.toFixed(4));
   follows = Math.hypot(goal.x - now.x, goal.y - now.y) > .001 ? requestAnimationFrame(follow) : 0;
 };
 addEventListener("pointermove", (e) => {
   if (e.pointerType !== "mouse" || quiet.matches || here) return;
   goal.x = e.clientX / innerWidth * 2 - 1;
   goal.y = e.clientY / innerHeight * 2 - 1;
-  if (at === piled) follows ||= requestAnimationFrame(follow);
+  if (at) follows ||= requestAnimationFrame(follow);
 });
 
 /** Balls of colour that drift around a place, off its edges and off each other. Gives back what ends it. */
@@ -153,9 +173,9 @@ function slide(to, way = to > at ? 1 : -1) {
   old.classList.add(way > 0 ? "before" : "after");
   next.classList.remove("before", "after");
   next.classList.add("on");
-  if (at === piled) heap(false);
+  enter(at, false);
   at = to;
-  if (at === piled) heap(true);
+  enter(at, true);
   tell();
 }
 /** Open a project. The address says which one, so that Back works and a project can be sent to somebody. */
@@ -180,7 +200,7 @@ function open(part) {
       if (live) drifting = drift(live);
       if (pages) magazine = new Magazine(pages, PAGES, name, ease);
     }
-    if (at === piled || part) { if (part) deal(); else heap(true); }
+    if (part) deal(); else enter(at, true);
     scrollTo(0, 0);
     tell();
   };
