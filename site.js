@@ -78,9 +78,16 @@ find(".list ol").innerHTML = NAMES.map((n, i) => `<li><a href="#${n}"><span>0${i
 find(".kinds").innerHTML = ["Motion", "Visual", "Product"].map((k) => `<li>${k}</li>`).join("");
 menu.innerHTML = `<div class="hello"><a class="go" href="#rybbon"><span>See my work</span>${ARROW}</a><h2>Motion Visual Product</h2><p>I’m Vivek. I work on how things move, how they look and how they are built. Rybbon is mine from the first idea to the app that people install.</p>
   <div class="nums">${NAMES.map((n, i) => `<a href="#${n}"><i>0</i><b>${i + 1}</b><span>/${WORK[n].name}</span></a>`).join("")}</div></div>
-  <div class="three"><a href="#rybbon">See how Rybbon looks<img src="w/desk-dark.webp" alt=""></a><a href="#amplify">Leaf through Amplify<img src="a/1.webp" alt=""></a><a href="#inkmation">Step into Inkmation<img src="k/cover.webp" alt=""></a></div>
+  <div class="strip"><div class="ways">${[-1, 1].map((way) => `<button data-to="${way}" aria-label="${way < 0 ? "Projects before" : "More projects"}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="${way < 0 ? "M20 12H4M10 6l-6 6 6 6" : "M4 12h16M14 6l6 6-6 6"}"/></svg></button>`).join("")}</div>
+  <div class="three"><a href="#rybbon">See how Rybbon looks<img src="w/desk-dark.webp" alt=""></a><a href="#amplify">Leaf through Amplify<img src="a/1.webp" alt=""></a><a href="#inkmation">Step into Inkmation<img src="k/cover.webp" alt=""></a><a href="#rove">Ride with Rove<img src="t/0.webp" alt=""></a></div></div>
   <div class="low">${find(".cells").innerHTML.replace(/^(.*?<\/a>){2}/s, "")}</div>`;
 
+// The row of pictures goes sideways, one picture at a time. An arrow with nothing more on its side is dimmed.
+const row = find(".three"), ways = [...document.querySelectorAll(".ways button")];
+const ends = () => { ways[0].disabled = row.scrollLeft < 4; ways[1].disabled = row.scrollLeft > row.scrollWidth - row.clientWidth - 4; };
+for (const way of ways) way.onclick = () => row.scrollBy({ left: way.dataset.to * row.firstElementChild.offsetWidth, behavior: quiet.matches ? "auto" : "smooth" });
+row.addEventListener("scroll", ends);
+new ResizeObserver(ends).observe(row);
 
 let leaves = [], fresh = false; // how each page of the pile lands, and whether they still wait
 /** Another pile: a page of each colour by chance and the cover on top, each lying its own way. */
