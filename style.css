@@ -1,15 +1,16 @@
-@font-face { font-family: Radio; src: url(radio-canada-big-400.woff2); font-display: swap; ascent-override: 96.4%; descent-override: 19.8%; line-gap-override: 0%; }
+/* NB International, with the line box it has on the A24 site. The spacing below already holds what that site adds between capitals. */
+@font-face { font-family: NB; src: url(nb-international.ttf); font-display: swap; ascent-override: 96.4%; descent-override: 19.8%; line-gap-override: 0%; }
 @font-face { font-family: Azeret; src: url(azeret-mono.woff2); }
 /* One step of space, hairlines of half a pixel, and a frame around everything. */
 :root {
   --ink: #0e0d0d; --paper: #f5f1ea; --grey: #837e77; --line: #312f2e; --moss: #9fa595;
   --step: 15px; --frame: 15px; --hair: .5px solid var(--paper); --thin: .5px solid var(--line);
   --bar: 41.4px; --side: calc((100vw - 30px - 11 * 15px) / 12 * 2 + 25px); --slow: .75s; --smooth: cubic-bezier(.645, .045, .355, 1);
-  --label: 11px; --wide: .0285em; --digits: -.023em; --tight: -.022em;
+  --label: 11px; --wide: .0285em; --digits: -.023em; --tight: -.034em;
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html { font-size: 16px; background: var(--ink); overscroll-behavior: none; scrollbar-color: var(--line) var(--ink); }
-body { font: 400 .9375rem/1.1 Radio, "Helvetica Neue", Helvetica, Arial, sans-serif; letter-spacing: -.004em; color: var(--paper); -webkit-font-smoothing: antialiased; }
+body { font: 400 .9375rem/1.1 NB, "Helvetica Neue", Helvetica, Arial, sans-serif; letter-spacing: -.004em; color: var(--paper); -webkit-font-smoothing: antialiased; }
 body.home, body.still { overflow: hidden; }
 button, a { font: inherit; letter-spacing: inherit; text-transform: inherit; color: inherit; background: none; border: 0; text-decoration: none; cursor: pointer; border-radius: 0; }
 ol, ul { list-style: none; } h1, h2, h3 { font-weight: 400; } img { display: block; }
