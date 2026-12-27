@@ -17,7 +17,12 @@ const WORK = {
   rybbon: { name: "Rybbon", kinds: ["Motion", "Visual", "Product"], short: "One mouse and keyboard for your Mac and PC. Sound, camera and files cross over too.", about: "One mouse and keyboard for your Mac and PC. Sound, camera, files and whole screens cross over too.", link: '<a href="https://rybbon.app" target="_blank" rel="noopener">rybbon.app</a>', shots: [
     part("Try the app", TOUR.desk),
     `<div class="tour"><div class="tabs">${Object.keys(TOUR).map((page) => `<button data-page="${page}" aria-pressed="${page === "desk"}">${page}</button>`).join("")}</div><div class="window"></div></div>`,
-    part("Moving orbs", "Every computer is a ball of colour. It never stands still and never looks the same twice. Press one, or take it and throw it."), '<div class="live" role="img" aria-label="Balls of colour drifting around"></div>',
+    part("Send files", "Drop a file or a whole folder on the other computer and it arrives in Downloads. It goes straight across your own network, so nothing is uploaded, and either computer can pause or stop it. Drag an orb into the ring to send it, or press it."), '<div class="stage" data-part="send"></div>',
+    part("Share sound", "Hear your PC through the MacBook’s earphones, or the other way round. The microphone can cross too, so you can be in a call on one computer and speak into the other. The button between two orbs swaps the computers."), '<div class="stage" data-part="sound"></div>',
+    part("Share camera", "Use the MacBook’s camera in a call on Windows, where it is listed as Rybbon Camera. It is only on while a program uses it. Then the two orbs melt into one, so that you see it at a glance."), '<div class="stage" data-part="camera"></div>',
+    part("Switch scenes", "A scene sets where your sound and microphone go, in one press: for a call, for work or for a film. Turn it off and everything goes back to how it was. Three are ready, and you can add your own with your own colours."), '<div class="stage" data-part="scenes"></div>',
+    part("More features", "The smaller things that come with it, for what gets in the way when you work on two computers."), '<ul class="more" data-part="more"></ul>',
+    part("Private", "There is no account and no cloud. Your computers talk to each other directly, and only to the ones you paired with a code of six digits. All that goes between them is encrypted."), '<div class="stage" data-part="lock"></div>',
     part("Website", "rybbon.app shows each feature by letting you use it: a tray that turns, a ring you scroll and computers you can move."), shot("website-dark", "The first screen of rybbon.app"),
     part("On a phone", "The website has its own form there, with the same orbs to press."),
     `<div class="phones">${["The website on a phone", "Sending files, on a phone", "Sharing sound, on a phone"].map((about, i) => `<div class="phone"><img src="w/phone-${i}.webp" alt="${about}"></div>`).join("")}</div>`,
@@ -60,10 +65,10 @@ const MAIN = { rybbon: LAPTOP, amplify: '<div class="pile"></div>', inkmation: G
 const quiet = matchMedia("(prefers-reduced-motion: reduce)"), body = document.body;
 const find = (what) => document.querySelector(what);
 const slides = find(".slides"), piece = find(".piece"), menu = find(".menu"), list = find(".list"), cta = find(".cta"), title = find(".title");
-let at = 0, here = "", magazine = null, drifting = null, running = null, playing = 0; // which slide is in front, and which project is open
+let at = 0, here = "", magazine = null, running = null, playing = 0; // which slide is in front, and which project is open
 
 slides.innerHTML = '<section class="slide hero"><div><h1 class="tagline">Designer</h1></div></section>'
-  + NAMES.map((n) => `<section class="slide" aria-label="${WORK[n].name}"><div>${MAIN[n]}<div class="intro"><h2>${WORK[n].name}</h2><p>${WORK[n].short}<br><a href="#${n}">View project <svg viewBox="0 0 11 8" fill="none" stroke="currentColor" aria-hidden="true"><path d="M0 4h10M7 1l3 3-3 3"/></svg></a></p></div></div></section>`).join("");
+  + NAMES.map((n) => `<section class="slide" aria-label="${WORK[n].name}"><div>${MAIN[n]}<div class="intro"><h2>${WORK[n].name}</h2><p>${WORK[n].short} <a href="#${n}">View project <svg viewBox="0 0 11 8" fill="none" stroke="currentColor" aria-hidden="true"><path d="M0 4h10M7 1l3 3-3 3"/></svg></a></p></div></div></section>`).join("");
 const all = [...slides.children], pile = find(".pile"), piled = [...slides.children].indexOf(pile.closest(".slide"));
 find(".list ol").innerHTML = NAMES.map((n, i) => `<li><a href="#${n}"><span>0${i + 1}</span>${WORK[n].name}</a></li>`).join("");
 find(".kinds").innerHTML = ["Motion", "Visual", "Product"].map((k) => `<li>${k}</li>`).join("");
@@ -184,67 +189,6 @@ function run(place) {
   seen.observe(place);
   return () => { sized.disconnect(); seen.disconnect(); };
 }
-/** Balls of colour that drift around a place, off its edges and off each other. They answer to a press, and can be taken and thrown.
-    Gives back what ends it. */
-function drift(place) {
-  const balls = [["ember", .2, .42, .3], ["violet", .47, .24, .2], ["teal", .77, .5, .36], ["pink", .46, .76, .16], ["green", .06, .86, .11]].map(([look, x, y, size], i) => {
-    const orb = new Orb(7 + i * 19), way = i * 2.4 + .6;
-    orb.wear(look);
-    place.append(orb.node);
-    return { orb, x, y, size, vx: Math.cos(way) * .035, vy: Math.sin(way) * .035 }; // everything is a part of the place's width
-  });
-  if (!quiet.matches) for (const ball of balls) {
-    const { node } = ball.orb, spot = (e) => { const { left, top, width } = place.getBoundingClientRect(); return [(e.clientX - left) / width, (e.clientY - top) / width]; };
-    node.onpointerdown = (e) => {
-      if (e.button) return;
-      node.setPointerCapture(e.pointerId);
-      ball.orb.press(e);
-      const [x, y] = spot(e);
-      ball.held = { by: [x - ball.x, y - ball.y], x, y };
-    };
-    node.onpointermove = (e) => { if (ball.held) [ball.held.x, ball.held.y] = spot(e); };
-    node.onpointerup = node.onpointercancel = () => { ball.held = null; }; // it keeps the speed of the hand
-  }
-  let last = 0, frame = 0, knocked = 0;
-  const step = (now) => {
-    const wide = place.clientWidth, high = place.clientHeight / wide, passed = last ? Math.min(.05, (now - last) / 1000) : 0;
-    last = now;
-    balls.forEach((a, i) => {
-      if (a.held) [a.vx, a.vy] = [(a.held.x - a.held.by[0] - a.x) * 14, (a.held.y - a.held.by[1] - a.y) * 14]; // after the hand, a little behind it
-      else { const most = Math.min(1, 1.2 / (Math.hypot(a.vx, a.vy) || 1)); a.vx *= most; a.vy *= most; } // no throw is too fast to follow
-      a.x += a.vx * passed;
-      a.y += a.vy * passed;
-      const r = a.size / 2;
-      if (a.x < r) { a.x = r; a.vx = Math.abs(a.vx); } else if (a.x > 1 - r) { a.x = 1 - r; a.vx = -Math.abs(a.vx); }
-      if (a.y < r) { a.y = r; a.vy = Math.abs(a.vy); } else if (a.y > high - r) { a.y = high - r; a.vy = -Math.abs(a.vy); }
-      for (const b of balls.slice(i + 1)) {
-        const dx = b.x - a.x, dy = b.y - a.y, far = Math.hypot(dx, dy) || .001, over = r + b.size / 2 + .006 - far;
-        if (over <= 0) continue;
-        const nx = dx / far, ny = dy / far, ma = a.size ** 2 * (a.held ? 2 : 1), mb = b.size ** 2 * (b.held ? 2 : 1), all = ma + mb; // a large one gives way less
-        a.x -= nx * over * mb / all; a.y -= ny * over * mb / all;
-        b.x += nx * over * ma / all; b.y += ny * over * ma / all;
-        const hit = (a.vx - b.vx) * nx + (a.vy - b.vy) * ny;
-        if (hit > .2 && now - knocked > 350) for (const { orb } of [a, b]) { const { left, top, width } = place.getBoundingClientRect(); knocked = now; orb.press({ clientX: left + (a.x + nx * r) * width, clientY: top + (a.y + ny * r) * width }); } // a hard knock goes through both
-        if (hit > 0) { a.vx -= 2 * hit * mb / all * nx; a.vy -= 2 * hit * mb / all * ny; b.vx += 2 * hit * ma / all * nx; b.vy += 2 * hit * ma / all * ny; }
-      }
-      const speed = Math.hypot(a.vx, a.vy) || .001, calm = 1 + (.035 / speed - 1) * Math.min(1, passed); // back to the usual pace
-      a.vx *= calm;
-      a.vy *= calm;
-    });
-    for (const a of balls) { const r = a.size / 2; a.x = Math.max(r, Math.min(1 - r, a.x)); a.y = Math.max(r, Math.min(high - r, a.y)); } // also when others push
-    for (const { orb, x, y, size } of balls) orb.node.style.cssText += `;width:${size * 100}%;transform:translate(${(x - size / 2) * wide}px,${(y - size / 2) * wide}px)`;
-    if (!quiet.matches) frame = requestAnimationFrame(step);
-  };
-  const seen = new IntersectionObserver(([{ isIntersecting }]) => { // out of sight it costs nothing
-    cancelAnimationFrame(frame);
-    Orb.asleep = !isIntersecting;
-    last = 0;
-    if (isIntersecting) { Orb.go(); frame = requestAnimationFrame(step); }
-  });
-  seen.observe(place);
-  return () => { seen.disconnect(); cancelAnimationFrame(frame); for (const { orb } of balls) orb.remove(); };
-}
-
 /** What stands at the side belongs to the slide in front, or to the open project. */
 function tell() {
   const n = here ? NAMES.indexOf(here) + 1 : at, kinds = n ? WORK[NAMES[n - 1]].kinds : ["Motion", "Visual", "Product"];
@@ -282,8 +226,7 @@ function slide(to, way = to > at ? 1 : -1) {
 function open(part, first = false) {
   const change = () => {
     magazine?.remove();
-    drifting?.();
-    drifting = null;
+    if (here) Parts.end();
     running?.();
     running = null;
     magazine = null;
@@ -298,8 +241,7 @@ function open(part, first = false) {
       const { name, kinds, about, link = "", shots } = WORK[part];
       piece.innerHTML = `<header><h1>${name}</h1><div class="facts"><p>${about}</p><ul>${kinds.map((k) => `<li>${k}</li>`).join("")}</ul>${link}</div></header><div class="shots">${shots.join("")}</div>`;
       const pages = piece.querySelector(".mag");
-      const live = piece.querySelector(".live");
-      if (live) drifting = drift(live);
+      for (const place of piece.querySelectorAll("[data-part]")) Parts[place.dataset.part](place);
       const app = piece.querySelector(".window");
       if (app) running = run(app);
       if (pages) magazine = new Magazine(pages, PAGES, name, ease);
