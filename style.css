@@ -31,7 +31,7 @@ ol, ul { list-style: none; } h1, h2, h3 { font-weight: 400; } img { display: blo
 @media (hover: hover) { .title:hover i:first-child { transform: translateY(-2px); } .title:hover i:last-child { transform: translateY(2px); } } .title:is(:active, :focus-visible) i:first-child { transform: translateY(-2px); } .title:is(:active, :focus-visible) i:last-child { transform: translateY(2px); }
 .open .lines i:nth-child(1) { transform: translateY(4.5px) rotate(225deg) scaleX(.9) !important; } .open .lines i:nth-child(2) { transform: scaleX(0); } .open .lines i:nth-child(3) { transform: translateY(-4.5px) rotate(135deg) scaleX(.9) !important; }
 .cells { display: flex; width: var(--side); background: var(--ink); }
-.cells > * { flex: 1 1 0; display: grid; place-items: center; border-left: var(--hair); border-bottom: var(--hair); }
+.cells > * { flex: 1 1 auto; display: grid; place-items: center; border-left: var(--hair); border-bottom: var(--hair); }
 .cells > :is(:active, :focus-visible) { background: var(--paper); color: var(--ink); }
 @media (hover: hover) { .cells > :hover { background: var(--paper); color: var(--ink); } }
 .logo { position: fixed; z-index: 6; top: 4.5vw; left: 50%; transform: translateX(-50%); font-size: 1.75rem; line-height: 1; -webkit-text-stroke: .01em; letter-spacing: -.045em; text-transform: uppercase; }

@@ -61,7 +61,7 @@ find(".kinds").innerHTML = ["Motion", "Visual", "Product"].map((k) => `<li>${k}<
 menu.innerHTML = `<div class="hello"><a class="go" href="#rybbon"><span>See my work</span><svg viewBox="0 0 82.3 72" fill="none" stroke="currentColor" aria-hidden="true"><path d="M.5 30.6h61.2L40.1 9l7.3-7.3L81.7 36 47.4 70.3 40.1 63l21.6-21.6H.5z"/></svg></a><h2>Motion Visual Product</h2><p>I’m Vivek. I work on how things move, how they look and how they are built. Rybbon is mine from the first idea to the app that people install.</p>
   <div class="nums">${NAMES.map((n, i) => `<a href="#${n}"><i>0</i><b>${i + 1}</b><span>/${WORK[n].name}</span></a>`).join("")}</div></div>
   <div class="three"><a href="#rybbon">See how Rybbon looks<img src="w/desk-dark.webp" alt=""></a><a href="#amplify">Leaf through Amplify<img src="a/1.webp" alt=""></a><a href="#inkmation">Step into Inkmation<img src="k/cover.webp" alt=""></a></div>
-  <div class="low">${find(".cells").innerHTML.replace(/^.*?<\/a>/s, "")}</div>`;
+  <div class="low">${find(".cells").innerHTML.replace(/^(.*?<\/a>){2}/s, "")}</div>`;
 
 
 let leaves = [], fresh = false; // how each page of the pile lands, and whether they still wait
@@ -224,13 +224,13 @@ function slide(to, way = to > at ? 1 : -1) {
   tell();
 }
 /** Open a project. The address says which one, so that Back works and a project can be sent to somebody. */
-function open(part) {
+function open(part, first = false) {
   const change = () => {
     magazine?.remove();
     drifting?.();
     drifting = null;
     magazine = null;
-    if (!part && here) { all[at].classList.remove("on"); at = NAMES.indexOf(here) + 1; all.forEach((s, i) => { s.classList.remove("before", "after"); s.classList.toggle("on", i === at); }); }
+    if (!part && here) { all[at].classList.remove("on"); at = first ? 0 : NAMES.indexOf(here) + 1; all.forEach((s, i) => { s.classList.remove("before", "after"); s.classList.toggle("on", i === at); }); }
     here = part;
     body.classList.toggle("page", !!part);
     body.classList.toggle("home", !part);
@@ -280,8 +280,8 @@ document.addEventListener("click", (e) => {
   if (link.closest(".list") && !here) { e.preventDefault(); stop(); slide(index); return; } // the first press shows its slide
   if (!to) {
     e.preventDefault();
-    if (here) { history.pushState(null, "", location.pathname); open(""); }
-    if (link.matches(".logo") || !link.matches("[data-work]")) { stop(); slide(0); }
+    const first = !link.matches("[data-work]"); // home is the first page, work is where one was
+    if (here) { history.pushState(null, "", location.pathname); open("", first); } else if (first) { stop(); slide(0); }
     show(false, true);
   } else if (to === here) { show(false, true); scrollTo(0, 0); }
   else if (body.classList.contains("open")) { location.hash = to; setTimeout(show, 60, false, true); }
