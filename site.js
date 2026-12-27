@@ -5,12 +5,12 @@ const shot = (name, about) => `<figure><img src="w/${name}.webp" alt="${about}">
 const part = (name, about) => `<div class="part"><h2>${name}</h2><p>${about}</p></div>`;
 const WORK = {
   rybbon: { name: "Rybbon", kinds: ["Motion", "Visual", "Product"], about: "One mouse and keyboard for your Mac and PC. Sound, camera, files and whole screens cross over too.", link: '<a href="https://rybbon.app" target="_blank" rel="noopener">rybbon.app</a>', shots: [
-    shot("desk", "Rybbon’s Desk page"), shot("sound-dark", "The Sound page"), shot("camera", "The Camera page"), shot("second-screen-dark", "A second screen on the Desk page"),
-    part("Moving orbs", "Every computer is a ball of colour. It drifts while nothing happens and answers when sound plays or you press it. Try it."), '<div class="live"></div>', shot("scenes", "Orbs stand for scenes"),
-    part("Sending files", "Drop a file and it becomes a ball that flies into the ring of the other computer, with its progress around it."), shot("files-dark", "The Files page, dark"), shot("files", "The Files page, light"),
-    part("Website", "rybbon.app shows each feature by letting you use it: a tray that turns, a ring you scroll and computers you can move."), shot("website-dark", "The first screen of rybbon.app"), shot("website-parts", "Four parts of the website"),
+    shot("desk-dark", "Rybbon’s Desk page"), shot("camera-dark", "The Camera page"), shot("second-screen-dark", "A second screen on the Desk page"),
+    part("Moving orbs", "Every computer is a ball of colour. It never stands still and never looks the same twice."), '<div class="live" role="img" aria-label="Balls of colour drifting around"></div>', shot("sound-dark", "The Sound page"), shot("scenes-dark", "Orbs stand for scenes"),
+    part("Sending files", "Drop a file and it becomes a ball that flies into the ring of the other computer, with its progress around it."), shot("files-dark", "The Files page"),
+    part("Website", "rybbon.app shows each feature by letting you use it: a tray that turns, a ring you scroll and computers you can move."), shot("website-dark", "The first screen of rybbon.app"), shot("website-parts-dark", "Four parts of the website"),
     `<div class="phones">${["The website on a phone", "Sending files, on a phone", "Sharing sound, on a phone"].map((about, i) => `<div class="phone"><img src="w/phone-${i}.webp" alt="${about}"></div>`).join("")}</div>`,
-    part("Icon", "The name is the icon: six round letters in one thick line."), '<div class="plate" style="background:#ff6b3d"><img src="w/icon.webp" alt="Rybbon’s icon"></div>', '<div class="plate" style="background:#a9ccff"><img src="w/icon.webp" alt=""></div>'] },
+    part("Icon", "The name is the icon: six round letters in one thick line."), '<div class="plate"><img src="w/icon.webp" alt="Rybbon’s icon"></div>'] },
   amplify: { name: "Amplify", kinds: ["Motion", "Visual"], about: "A trend forecast magazine for spring and summer 2027, about dressing loud. Drag or press a page to turn it, or scroll down to see them all.", shots: ['<div class="mag"></div>', ...["Cover and contents", "Creative imagination", "Floral frenzy", "Botanical garden silhouettes", "Texture garden", "Fabric finds", "Hyper color pop", "Color riot", "Chromatic sculptures", "Tactile chromatics", "Fabrics for hyper color pop", "Dreamform exaggerations", "Abstract prints", "Abstracted contours", "Surreal fabric and unreal surfaces", "Jungle chaos", "Wild silhouettes", "Jungle fabric and untamed textures"]
     .map((about, i) => `<figure class="sheet"><img src="a/${i}.webp" width="2400" height="1697" loading="lazy" decoding="async" alt="${about}"></figure>`)] },
 };
@@ -18,28 +18,66 @@ const WORK = {
 const PAGES = Array.from({ length: 38 }, (_, i) => (i === 1 || i === 37 ? null : `m/${i}.webp`));
 
 const NAMES = Object.keys(WORK), TOTAL = NAMES.length;
-// What floats on each slide. --i is the order in which things land, --r how they lie.
-const window_ = (name, i, style) => `<div class="shot drop" style="--i:${i};${style}"><img src="w/${name}.webp" alt=""></div>`;
-const page = (n, i, style) => `<img class="drop" src="m/${n}.webp" alt="" style="--i:${i};width:min(38cqw,52cqh);${style}">`;
-const ART = {
-  rybbon: window_("scenes", 0, "--r:-24deg;width:58cqw;left:22%;top:20%") + window_("sound-dark", 1, "--r:-18deg;width:58cqw;left:28%;top:24%") + window_("camera", 2, "--r:-12deg;width:58cqw;left:34%;top:29%") + window_("second-screen-dark", 3, "--r:-6deg;width:58cqw;left:40%;top:35%"),
-  amplify: page(31, 0, "--r:-22deg;left:26%;top:12%") + page(23, 1, "--r:-9deg;left:34%;top:11%") + page(13, 2, "--r:5deg;left:43%;top:14%") + page(0, 3, "--r:16deg;left:52%;top:16%"),
-};
+// The one picture on each slide: the project's main screen.
+const MAIN = { rybbon: "w/desk-dark.webp", amplify: "m/0.webp" };
 const quiet = matchMedia("(prefers-reduced-motion: reduce)"), body = document.body;
 const find = (what) => document.querySelector(what);
 const slides = find(".slides"), piece = find(".piece"), menu = find(".menu"), list = find(".list"), cta = find(".cta"), title = find(".title");
-let at = 0, here = "", magazine = null, playing = 0; // which slide is in front, and which project is open
+let at = 0, here = "", magazine = null, drifting = null, playing = 0; // which slide is in front, and which project is open
 
 slides.innerHTML = '<section class="slide hero"><h1 class="tagline">Designer</h1></section>'
-  + NAMES.map((n) => `<section class="slide" aria-label="${WORK[n].name}"><div class="art">${ART[n]}</div><div class="words"><h2>${WORK[n].name}</h2><p>${WORK[n].about}</p></div></section>`).join("");
+  + NAMES.map((n) => `<section class="slide" aria-label="${WORK[n].name}"><img class="main" src="${MAIN[n]}" alt=""><h2>${WORK[n].name}</h2></section>`).join("");
 const all = [...slides.children];
 find(".list ol").innerHTML = NAMES.map((n, i) => `<li><a href="#${n}"><span>0${i + 1}</span>${WORK[n].name}</a></li>`).join("");
 find(".kinds").innerHTML = ["Motion", "Visual", "Product"].map((k) => `<li>${k}</li>`).join("");
 menu.innerHTML = `<div class="hello"><a href="#rybbon">See my work<svg viewBox="0 0 48 40" fill="none" stroke="currentColor" aria-hidden="true"><path d="M1 15h28V2l18 18-18 18V25H1z"/></svg></a><h2>Designer</h2><div><p>I’m Vivek. I work on how things move, how they look and how they are built.</p><p>Rybbon is mine from the first idea to the app that people install.</p></div></div>
-  <div class="three"><a href="#rybbon">See how Rybbon looks<img src="w/desk.webp" alt=""></a><a href="#amplify">Leaf through Amplify<img src="a/1.webp" alt=""></a><a href="https://rybbon.app" target="_blank" rel="noopener">Visit rybbon.app<img src="w/website-dark.webp" alt=""></a></div>
+  <div class="three"><a href="#rybbon">See how Rybbon looks<img src="w/desk-dark.webp" alt=""></a><a href="#amplify">Leaf through Amplify<img src="a/1.webp" alt=""></a><a href="https://rybbon.app" target="_blank" rel="noopener">Visit rybbon.app<img src="w/website-dark.webp" alt=""></a></div>
   <div class="low">${find(".cells").innerHTML.replace(/^.*<\/button>/s, "")}</div>`;
 
-const clear = () => { for (const orb of [...Orb.all]) orb.remove(); };
+
+/** Balls of colour that drift around a place, off its edges and off each other. Gives back what ends it. */
+function drift(place) {
+  const balls = [["ember", .2, .42, .3], ["violet", .47, .24, .2], ["teal", .77, .5, .36], ["pink", .46, .76, .16], ["green", .06, .86, .11]].map(([look, x, y, size], i) => {
+    const orb = new Orb(7 + i * 19), way = i * 2.4 + .6;
+    orb.wear(look);
+    place.append(orb.node);
+    return { orb, x, y, size, vx: Math.cos(way) * .035, vy: Math.sin(way) * .035 }; // everything is a part of the place's width
+  });
+  let last = 0, frame = 0;
+  const step = (now) => {
+    const wide = place.clientWidth, high = place.clientHeight / wide, passed = last ? Math.min(.05, (now - last) / 1000) : 0;
+    last = now;
+    balls.forEach((a, i) => {
+      a.x += a.vx * passed;
+      a.y += a.vy * passed;
+      const r = a.size / 2;
+      if (a.x < r) { a.x = r; a.vx = Math.abs(a.vx); } else if (a.x > 1 - r) { a.x = 1 - r; a.vx = -Math.abs(a.vx); }
+      if (a.y < r) { a.y = r; a.vy = Math.abs(a.vy); } else if (a.y > high - r) { a.y = high - r; a.vy = -Math.abs(a.vy); }
+      for (const b of balls.slice(i + 1)) {
+        const dx = b.x - a.x, dy = b.y - a.y, far = Math.hypot(dx, dy) || .001, over = r + b.size / 2 + .006 - far;
+        if (over <= 0) continue;
+        const nx = dx / far, ny = dy / far, ma = a.size ** 2, mb = b.size ** 2, all = ma + mb; // a large one gives way less
+        a.x -= nx * over * mb / all; a.y -= ny * over * mb / all;
+        b.x += nx * over * ma / all; b.y += ny * over * ma / all;
+        const hit = (a.vx - b.vx) * nx + (a.vy - b.vy) * ny;
+        if (hit > 0) { a.vx -= 2 * hit * mb / all * nx; a.vy -= 2 * hit * mb / all * ny; b.vx += 2 * hit * ma / all * nx; b.vy += 2 * hit * ma / all * ny; }
+      }
+      const speed = Math.hypot(a.vx, a.vy) || .001, calm = 1 + (.035 / speed - 1) * Math.min(1, passed); // back to the usual pace
+      a.vx *= calm;
+      a.vy *= calm;
+    });
+    for (const { orb, x, y, size } of balls) orb.node.style.cssText += `;width:${size * 100}%;transform:translate(${(x - size / 2) * wide}px,${(y - size / 2) * wide}px)`;
+    if (!quiet.matches) frame = requestAnimationFrame(step);
+  };
+  const seen = new IntersectionObserver(([{ isIntersecting }]) => { // out of sight it costs nothing
+    cancelAnimationFrame(frame);
+    Orb.asleep = !isIntersecting;
+    last = 0;
+    if (isIntersecting) { Orb.go(); frame = requestAnimationFrame(step); }
+  });
+  seen.observe(place);
+  return () => { seen.disconnect(); cancelAnimationFrame(frame); for (const { orb } of balls) orb.remove(); };
+}
 
 /** What stands at the side belongs to the slide in front, or to the open project. */
 function tell() {
@@ -75,8 +113,9 @@ function slide(to, way = to > at ? 1 : -1) {
 /** Open a project. The address says which one, so that Back works and a project can be sent to somebody. */
 function open(part) {
   const change = () => {
-    clear();
     magazine?.remove();
+    drifting?.();
+    drifting = null;
     magazine = null;
     if (!part && here) { all[at].classList.remove("on"); at = NAMES.indexOf(here) + 1; all.forEach((s, i) => { s.classList.remove("before", "after"); s.classList.toggle("on", i === at); }); }
     here = part;
@@ -88,15 +127,10 @@ function open(part) {
     if (part) {
       const { name, kinds, about, link = "", shots } = WORK[part];
       piece.innerHTML = `<header><h1>${name}</h1><div class="facts"><p>${about}</p><ul>${kinds.map((k) => `<li>${k}</li>`).join("")}</ul>${link}</div></header><div class="shots">${shots.join("")}</div>`;
-      const pages = piece.querySelector(".mag"), live = piece.querySelector(".live");
+      const pages = piece.querySelector(".mag");
+      const live = piece.querySelector(".live");
+      if (live) drifting = drift(live);
       if (pages) magazine = new Magazine(pages, PAGES, name, ease);
-      if (live) [["ember", 4, 14, 44], ["violet", 42, -14, 32], ["teal", 61, 32, 50], ["pink", 36, 62, 25]].forEach(([look, left, top, width], i) => { // balls of colour that answer a press
-        const orb = new Orb(7 + i * 19);
-        orb.wear(look);
-        orb.node.style.cssText += `;left:${left}%;top:${top}%;width:${width}%`;
-        orb.node.onpointerdown = (e) => orb.press(e);
-        live.append(orb.node);
-      });
     }
     scrollTo(0, 0);
     tell();
@@ -166,14 +200,14 @@ slides.addEventListener("wheel", (e) => {
   step(way);
 }, { passive: false });
 let held = null;
-slides.addEventListener("pointerdown", (e) => { held = { x: e.clientX, y: e.clientY, art: e.target.closest(".art") }; });
+slides.addEventListener("pointerdown", (e) => { held = { x: e.clientX, y: e.clientY, main: e.target.closest(".main") }; });
 addEventListener("pointerup", (e) => {
   const was = held;
   held = null;
   if (!was || here) return;
   const x = was.x - e.clientX, y = was.y - e.clientY, far = Math.abs(x) > Math.abs(y) ? x : y;
   if (Math.abs(far) > 36) step(Math.sign(far));
-  else if (Math.hypot(x, y) < 6 && was.art) { stop(); cta.click(); }
+  else if (Math.hypot(x, y) < 6 && was.main) { stop(); cta.click(); }
 });
 addEventListener("pointercancel", () => { held = null; });
 addEventListener("keydown", (e) => {
