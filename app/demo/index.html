@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Rybbon</title>
+<link rel="icon" href="../icon.png">
+<link rel="stylesheet" href="shared.css?v=c79e420e">
+<link rel="stylesheet" href="app.css?v=7d61a17f">
+</head>
+<body>
+<svg hidden>
+  <symbol id="i-screen" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="12" rx="3"/><path d="M12 16.5v3M8.5 19.5h7"/></symbol>
+  <symbol id="i-laptop" viewBox="0 0 24 24"><rect x="4.5" y="5" width="15" height="10.5" rx="2.5"/><path d="M2.5 19h19"/></symbol>
+  <symbol id="i-scenes" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="2.4"/><rect x="13" y="4" width="7" height="7" rx="2.4"/><rect x="4" y="13" width="7" height="7" rx="2.4"/><rect x="13" y="13" width="7" height="7" rx="2.4"/></symbol>
+  <symbol id="i-copied" viewBox="0 0 24 24"><rect x="5.5" y="5" width="13" height="15.5" rx="3"/><path d="M9.5 3.5h5v3h-5zM9 11.5h6M9 15.5h4"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3.5 16.5v-9a2.5 2.5 0 0 1 2.5-2.5h3l2.5 2.5H18A2.5 2.5 0 0 1 20.5 10v6.5A2.5 2.5 0 0 1 18 19H6a2.5 2.5 0 0 1-2.5-2.5z"/></symbol>
+  <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5l5 4v-13l-5 4zM16 9a4.5 4.5 0 0 1 0 6M18.7 6.5a8 8 0 0 1 0 11"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><rect x="3" y="6.5" width="12.5" height="11" rx="3"/><path d="M15.5 11l5-2.8v7.6l-5-2.8z"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 6v12M6 12h12"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M9 6.5v11M15 6.5v11"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8.5 6.2v11.6l9.3-5.8z"/></symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5.5 12h13"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></symbol>
+  <symbol id="i-out" viewBox="0 0 24 24"><path d="M7.5 16.5l9-9M9 7.5h7.5V15"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="M4.5 12h15M14 6.5l5.5 5.5-5.5 5.5"/></symbol>
+  <symbol id="i-pulse" viewBox="0 0 24 24"><path d="M3 12h4l3-7 4 14 3-7h4"/></symbol>
+  <symbol id="i-swap" viewBox="0 0 24 24"><path d="M4.5 8.5h14M14.5 4.5l4 4-4 4M19.5 15.5h-14M9.5 11.5l-4 4 4 4"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><path d="M4 7.5h9M18 7.5h2M4 16.5h2M11 16.5h9"/><circle cx="15.5" cy="7.5" r="2.5"/><circle cx="8.5" cy="16.5" r="2.5"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M6.5 9.5l5.5 5.5 5.5-5.5"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M3 12s3.2-6 9-6 9 6 9 6-3.2 6-9 6-9-6-9-6z"/><circle cx="12" cy="12" r="2.6"/></symbol>
+  <symbol id="i-picture" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="3.5"/><circle cx="9" cy="10" r="1.4"/><path d="M5 17l4.6-3.8 2.8 2.2 3.2-3.2 4 3.6"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M13.5 3.5h-5a3 3 0 0 0-3 3v11a3 3 0 0 0 3 3h7a3 3 0 0 0 3-3v-9zM13.5 3.5v5h5"/></symbol>
+</svg>
+
+<div id="wait" class="wait" hidden><p role="status"><b id="wait-title"></b><span id="wait-more"></span></p></div>
+
+<main id="choose" class="choose" hidden>
+  <strong class="brand">rybbon.</strong>
+  <h1>Which computer is this?</h1>
+  <p class="soft">Install Rybbon on each computer. Start with the one your mouse and keyboard are plugged into.</p>
+  <div class="choices">
+    <button data-role="host" class="aura ember">
+      <span class="label"><b>It has my mouse and keyboard</b>
+      <span>Move the cursor off the edge of this screen to control the others.</span></span>
+    </button>
+    <button data-role="guest" class="aura teal">
+      <span class="label"><b>I want to control it from another computer</b>
+      <span>Connect it using a code shown on the computer with the mouse and keyboard.</span></span>
+    </button>
+  </div>
+</main>
+
+<div id="app" class="app" hidden>
+  <aside class="side">
+    <div class="top">
+      <strong class="brand">rybbon.</strong>
+      <nav aria-label="Pages">
+        <button data-page="desk"><span class="icon"><svg aria-hidden="true"><use href="#i-screen"/></svg></span><span>Desk</span></button>
+        <button data-page="files"><span class="icon"><svg aria-hidden="true"><use href="#i-folder"/></svg></span><span>Files</span></button>
+        <button data-page="sound"><span class="icon"><svg aria-hidden="true"><use href="#i-sound"/></svg></span><span>Sound</span></button>
+        <button data-page="camera"><span class="icon"><svg aria-hidden="true"><use href="#i-camera"/></svg></span><span>Camera</span></button>
+      </nav>
+      <button id="note" class="badge" hidden></button>
+      <div class="tools">
+        <button data-page="scenes" aria-label="Scenes" title="Scenes"><span class="icon"><svg aria-hidden="true"><use href="#i-scenes"/></svg></span><span>Scenes</span></button>
+        <button data-page="copied" aria-label="Copied" title="Copied"><span class="icon"><svg aria-hidden="true"><use href="#i-copied"/></svg></span><span>Copied</span></button>
+        <button data-page="settings" aria-label="Settings" title="Settings"><span class="icon"><svg aria-hidden="true"><use href="#i-gear"/></svg></span><span>Settings</span></button>
+      </div>
+    </div>
+  </aside>
+
+  <main class="page">
+    <div id="problem" class="card notice" hidden>
+      <p id="problem-text" role="alert"></p>
+      <button id="fix-problem" class="dark">Open System Settings</button>
+    </div>
+
+    <section id="page-desk" class="desk-page">
+      <header>
+        <h1>Your desk</h1>
+        <p class="soft" id="desk-hint"></p>
+      </header>
+      <div id="list" class="mates">
+        <div id="computers" class="pills"></div>
+        <label id="dock" class="dock" hidden>
+          <span><b id="summary"></b><span id="summary-more" class="soft" role="status"></span></span>
+          <input id="lock" type="checkbox" class="switch">
+        </label>
+      </div>
+      <div class="desk-main">
+        <div id="desk" class="desk card">
+          <div class="zoom" role="group" aria-label="Zoom">
+            <button id="zoom-fit" class="plain" title="Show every computer" hidden>Fit</button>
+            <button id="zoom-out" aria-label="Zoom out" title="Zoom out"><svg><use href="#i-minus"/></svg></button>
+            <span id="zoom-now"></span>
+            <button id="zoom-in" aria-label="Zoom in" title="Zoom in"><svg><use href="#i-plus"/></svg></button>
+          </div>
+        </div>
+        <div id="pace" class="card pace">
+          <div class="stat"><svg><use href="#i-pulse"/></svg><div><b>Response time</b><span id="pace-now"></span></div></div>
+          <canvas id="pace-graph" role="img" aria-label="Response time over the last minute"></canvas>
+          <div class="ends-text"><b id="pace-name"></b><span id="pace-range"></span></div>
+        </div>
+      </div>
+      <aside id="panel" class="panel" aria-label="Selected computer"></aside>
+    </section>
+
+    <section id="page-link" class="link-page">
+      <header id="main-title">
+        <h1></h1>
+        <p class="soft" id="main-hint"></p>
+      </header>
+      <div id="hosts" class="tiles"></div>
+      <div id="pair-page" class="pair-page">
+        <div class="row">
+          <header>
+            <h1 id="pair-title"></h1>
+            <p class="soft">On your main computer, choose Add computer. Then enter the code it shows here.</p>
+          </header>
+          <button id="stop-adding" class="white">Back to the desk</button>
+        </div>
+        <div id="searching" class="aura pink searching">
+          <div class="rings" aria-hidden="true"><i></i><i></i><i></i><b></b></div>
+          <span id="searching-text"></span>
+        </div>
+        <form id="pair" class="card pair-form" novalidate>
+          <div id="found" hidden>
+            <h2>Found nearby</h2>
+            <div id="found-list" class="pills"></div>
+          </div>
+          <div class="fields">
+            <label>Address <input id="address" aria-describedby="pair-error" autocomplete="off" spellcheck="false" placeholder="192.168.1.20"></label>
+            <label>6-digit code <input id="code" aria-describedby="pair-error" inputmode="numeric" autocomplete="off" maxlength="7" placeholder="000 000"></label>
+            <button class="dark">Connect</button>
+          </div>
+          <p id="pair-error" class="error" role="alert"></p>
+        </form>
+      </div>
+    </section>
+
+    <section id="page-files" class="files-page">
+      <header>
+        <h1>Files</h1>
+        <p class="soft" id="files-hint"></p>
+      </header>
+      <div class="files-main">
+        <div id="files-away" class="ring-place"><div class="ring away"><div id="files-none" class="middle"></div></div></div>
+        <div id="drops"></div>
+      </div>
+      <div id="recent" class="card">
+        <div class="row">
+          <h2>Recent files</h2>
+          <button id="clear-transfers" class="plain">Clear list</button>
+        </div>
+        <ul id="transfers" class="list"></ul>
+        <p id="no-transfers" class="soft">Files you send or receive will be listed here.</p>
+      </div>
+    </section>
+
+    <section id="page-scenes" class="scenes-page">
+      <header>
+        <h1>Scenes</h1>
+        <p class="soft">Switch sound and microphone for what you are doing, in one press.</p>
+      </header>
+      <div class="scenes-main">
+        <div id="scenes-none" class="card empty"></div>
+        <div id="scenes" class="tiles"></div>
+      </div>
+      <aside id="scene" class="panel" aria-label="Scene"></aside>
+    </section>
+
+    <section id="page-sound">
+      <header>
+        <h1>Sound</h1>
+        <p class="soft">Listen to one computer on another, or use its microphone there.</p>
+      </header>
+      <div id="sound-none" class="card empty"></div>
+      <div id="routes" class="routes"></div>
+    </section>
+
+    <section id="page-camera">
+      <header>
+        <h1>Camera</h1>
+        <p class="soft">Use one computer's camera in calls and recordings on another.</p>
+      </header>
+      <div id="camera-none" class="card empty"></div>
+      <div id="camera" class="card camera">
+        <div id="camera-ends" class="ends"></div>
+        <div id="camera-side"></div>
+      </div>
+    </section>
+
+    <section id="page-copied">
+      <div class="row">
+        <header>
+          <h1>Copied</h1>
+          <p class="soft">The last things you copied on any of your computers. Choose one to copy it again.</p>
+        </header>
+        <button id="clear-copied" class="white">Clear all</button>
+      </div>
+      <div id="clips" class="clips"></div>
+      <p id="no-clips" class="card soft"></p>
+    </section>
+
+    <section id="page-settings">
+      <header>
+        <h1 class="unseen">Settings</h1>
+        <div class="heads" role="tablist" aria-label="Settings">
+          <button role="tab" id="tab-general" aria-controls="set-general">General</button>
+          <button role="tab" id="tab-computers" aria-controls="set-computers">Computers</button>
+          <button role="tab" id="tab-cursor" class="for-desk" aria-controls="set-cursor">Cursor</button>
+          <button role="tab" id="tab-power" aria-controls="set-power">Low power</button>
+        </div>
+      </header>
+      <div class="set" id="set-general" role="tabpanel" aria-labelledby="tab-general">
+        <div class="card rows">
+          <h2>This computer</h2>
+          <label>Name <input id="name" maxlength="40"></label>
+          <label>Appearance
+            <span class="select"><select id="appearance">
+              <option value="light">Light</option>
+              <option value="dark">Dark</option>
+              <option value="system">Match system</option>
+            </select><svg><use href="#i-down"/></svg></span>
+          </label>
+          <div id="own-look" class="for-desk"></div>
+          <label>Start when I log in <input type="checkbox" class="switch" id="autostart"></label>
+        </div>
+        <div class="card rows" id="update">
+          <h2>Updates</h2>
+          <div class="line-row">
+            <span><span id="update-title"></span><span id="update-more" class="soft" role="status"></span></span>
+            <button id="update-go"></button>
+          </div>
+          <label id="auto-row"><span>Update automatically<span class="soft">Once nothing has been in use for 5 minutes</span></span>
+            <input type="checkbox" class="switch" id="auto_update"></label>
+          <progress id="update-progress" max="1" aria-label="Download" hidden></progress>
+        </div>
+        <div class="row start">
+          <button id="quit" class="white">Quit Rybbon</button>
+        </div>
+      </div>
+      <div class="set" id="set-computers" role="tabpanel" aria-labelledby="tab-computers">
+        <div class="card rows">
+          <h2>Connection</h2>
+          <div class="line-row"><span>Mouse and keyboard<span id="role-now" class="soft"></span></span>
+            <button id="change-role" class="white">Change</button></div>
+          <div class="line-row" id="main-row"><span>Main computer<span id="main-name" class="soft"></span></span>
+            <button id="another" class="white">Connect another</button></div>
+          <label class="for-desk"><span>Keep my computers awake<span class="soft">While they are connected</span></span>
+            <input type="checkbox" class="switch" id="keep_awake"></label>
+          <label class="for-desk"><span id="lock-label"></span> <input type="checkbox" class="switch" id="lock_together"></label>
+        </div>
+        <div class="card rows">
+          <h2>Sharing</h2>
+          <label>Share copied text and images <input type="checkbox" class="switch" id="clipboard"></label>
+          <label>Let the others see this screen <input type="checkbox" class="switch" id="share_screen"></label>
+        </div>
+      </div>
+      <div class="set" id="set-cursor" role="tabpanel" aria-labelledby="tab-cursor">
+        <div class="card rows for-desk">
+          <h2>Crossing the edge</h2>
+          <label><span>Edge light<span id="light-note" class="soft"></span></span>
+            <input type="checkbox" class="switch" id="edge_light"></label>
+          <div class="volume">
+            <div class="row"><label for="delay">Time at the edge before switching</label><span class="unit"><span id="delay-value" class="dots"></span><span class="soft">ms</span></span></div>
+            <input type="range" id="delay" min="0" max="500" step="10">
+          </div>
+          <label><span><span id="full-label"></span><span class="soft">Games and videos keep the cursor</span></span>
+            <input type="checkbox" class="switch" id="stay_full_screen"></label>
+          <label>Ignore the corners <input type="checkbox" class="switch" id="ignore_corners"></label>
+        </div>
+        <div class="card rows for-desk">
+          <h2>Shortcuts</h2>
+          <div id="shortcuts"></div>
+        </div>
+      </div>
+      <div class="set" id="set-power" role="tabpanel" aria-labelledby="tab-power">
+        <div class="card saver">
+          <div id="power-tile"><div class="label"><b id="power-title"></b><span id="power-why"></span></div></div>
+          <button id="power-go"></button>
+          <p class="soft">Turns off animations, the edge light and live graphs.</p>
+        </div>
+        <div class="card rows" id="power-battery-card">
+          <h2>On low battery</h2>
+          <label><span>Turn on by itself<span class="soft">Until it is charging again</span></span>
+            <input type="checkbox" class="switch" id="power-battery"></label>
+          <div class="volume">
+            <div class="row"><label for="power-below">When the battery is down to</label><span id="power-below-value" class="dots"></span></div>
+            <input type="range" id="power-below" min="5" max="95" step="5">
+          </div>
+        </div>
+        <div class="card rows">
+          <h2>On a schedule</h2>
+          <label>Turn on every day <input type="checkbox" class="switch" id="power-schedule"></label>
+          <label>From <input type="time" id="power-from" required></label>
+          <label>Until <input type="time" id="power-to" required></label>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<input id="picker" type="file" multiple hidden>
+<input id="folder-picker" type="file" webkitdirectory hidden>
+
+<dialog id="pairing" aria-labelledby="pairing-title">
+  <h2 id="pairing-title">Add a computer</h2>
+  <div class="aura teal code-card">
+    <span id="pairing-code" class="dots"></span>
+    <span id="pairing-address"></span>
+  </div>
+  <ol>
+    <li>Open Rybbon on the other computer.</li>
+    <li>Choose <b>I want to control it from another computer</b>.</li>
+    <li>Pick <b id="pairing-where"></b>, or enter its address, then enter the code.</li>
+  </ol>
+  <p class="soft">The code works once and expires after 5 minutes.</p>
+  <button id="stop-pairing" class="white">Stop adding</button>
+</dialog>
+
+<dialog id="maker" autofocus tabindex="-1" aria-label="Make your own orb"></dialog>
+
+<dialog id="confirm" aria-labelledby="confirm-title">
+  <h2 id="confirm-title"></h2>
+  <p id="confirm-text" class="soft"></p>
+  <div class="row end">
+    <button id="confirm-no" class="white">Cancel</button>
+    <button id="confirm-yes" class="dark"></button>
+  </div>
+</dialog>
+
+<p id="toast" role="alert" hidden></p>
+<script>const VERSION = "0.25.0";</script>
+<script src="demo.js?v=7d0189ba"></script>
+<script src="common.js?v=6457360b"></script>
+<script src="graphs.js?v=c69609ac"></script>
+<script src="devices.js?v=830a748e"></script>
+<script src="orbs.js?v=e992e8d3"></script>
+<script src="app.js?v=6e465f0e"></script>
+<script src="maker.js?v=bdbe11f9"></script>
+</body>
+</html>

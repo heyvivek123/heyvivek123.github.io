@@ -5,12 +5,21 @@ const shot = (name, about) => `<figure><img src="w/${name}.webp" alt="${about}">
 const part = (name, about) => `<div class="part"><h2>${name}</h2><p>${about}</p></div>`;
 // One long page, cut into pieces that load as you come to them.
 const long = (from, wide, pieces) => `<div class="long">${pieces.map(([about, high], i) => `<img src="${from}/${i}.webp" width="${wide}" height="${high}" loading="lazy" decoding="async" alt="${about}">`).join("")}</div>`;
+// The pages of Rybbon that one can go through, and what is said about each.
+const TOUR = {
+  desk: "Place each screen as it stands on your desk. Move the laptop to the other side, and the cursor crosses there.",
+  files: "Drop files or a whole folder on a computer. They arrive in its Downloads folder.",
+  sound: "Hear your PC through the MacBook’s earphones, or the other way round.",
+  camera: "Use the MacBook’s camera in a call on Windows. It is only on while a program uses it.",
+  scenes: "Set where sound and the microphone go for calls, work and films, in one press.",
+};
 const WORK = {
   rybbon: { name: "Rybbon", kinds: ["Motion", "Visual", "Product"], short: "One mouse and keyboard for your Mac and PC. Sound, camera and files cross over too.", about: "One mouse and keyboard for your Mac and PC. Sound, camera, files and whole screens cross over too.", link: '<a href="https://rybbon.app" target="_blank" rel="noopener">rybbon.app</a>', shots: [
-    shot("desk-dark", "Rybbon’s Desk page"), shot("camera-dark", "The Camera page"), shot("second-screen-dark", "A second screen on the Desk page"),
-    part("Moving orbs", "Every computer is a ball of colour. It never stands still and never looks the same twice."), '<div class="live" role="img" aria-label="Balls of colour drifting around"></div>', shot("sound-dark", "The Sound page"), shot("scenes-dark", "Orbs stand for scenes"),
-    part("Sending files", "Drop a file and it becomes a ball that flies into the ring of the other computer, with its progress around it."), shot("files-dark", "The Files page"),
-    part("Website", "rybbon.app shows each feature by letting you use it: a tray that turns, a ring you scroll and computers you can move."), shot("website-dark", "The first screen of rybbon.app"), shot("website-parts-dark", "Four parts of the website"),
+    part("Try the app", TOUR.desk),
+    `<div class="tour"><div class="tabs">${Object.keys(TOUR).map((page) => `<button data-page="${page}" aria-pressed="${page === "desk"}">${page}</button>`).join("")}</div><div class="window"></div></div>`,
+    part("Moving orbs", "Every computer is a ball of colour. It never stands still and never looks the same twice. Press one, or take it and throw it."), '<div class="live" role="img" aria-label="Balls of colour drifting around"></div>',
+    part("Website", "rybbon.app shows each feature by letting you use it: a tray that turns, a ring you scroll and computers you can move."), shot("website-dark", "The first screen of rybbon.app"),
+    part("On a phone", "The website has its own form there, with the same orbs to press."),
     `<div class="phones">${["The website on a phone", "Sending files, on a phone", "Sharing sound, on a phone"].map((about, i) => `<div class="phone"><img src="w/phone-${i}.webp" alt="${about}"></div>`).join("")}</div>`,
     part("Icon", "The name is the icon: six round letters in one thick line."), '<div class="plate"><img src="w/icon.webp" alt="Rybbon’s icon"></div>'] },
   amplify: { name: "Amplify", kinds: ["Motion", "Visual"], short: "A trend forecast magazine for spring and summer 2027, about dressing loud.", about: "A trend forecast magazine for spring and summer 2027, about dressing loud. Drag or press a page to turn it, or scroll down to see them all.", shots: ['<div class="mag"></div>', ...["Cover and contents", "Creative imagination", "Floral frenzy", "Botanical garden silhouettes", "Texture garden", "Fabric finds", "Hyper color pop", "Color riot", "Chromatic sculptures", "Tactile chromatics", "Fabrics for hyper color pop", "Dreamform exaggerations", "Abstract prints", "Abstracted contours", "Surreal fabric and unreal surfaces", "Jungle chaos", "Wild silhouettes", "Jungle fabric and untamed textures"]
@@ -51,7 +60,7 @@ const MAIN = { rybbon: LAPTOP, amplify: '<div class="pile"></div>', inkmation: G
 const quiet = matchMedia("(prefers-reduced-motion: reduce)"), body = document.body;
 const find = (what) => document.querySelector(what);
 const slides = find(".slides"), piece = find(".piece"), menu = find(".menu"), list = find(".list"), cta = find(".cta"), title = find(".title");
-let at = 0, here = "", magazine = null, drifting = null, playing = 0; // which slide is in front, and which project is open
+let at = 0, here = "", magazine = null, drifting = null, running = null, playing = 0; // which slide is in front, and which project is open
 
 slides.innerHTML = '<section class="slide hero"><div><h1 class="tagline">Designer</h1></div></section>'
   + NAMES.map((n) => `<section class="slide" aria-label="${WORK[n].name}"><div>${MAIN[n]}<div class="intro"><h2>${WORK[n].name}</h2><p>${WORK[n].short}<br><a href="#${n}">View project <svg viewBox="0 0 11 8" fill="none" stroke="currentColor" aria-hidden="true"><path d="M0 4h10M7 1l3 3-3 3"/></svg></a></p></div></div></section>`).join("");
@@ -146,7 +155,37 @@ addEventListener("pointermove", (e) => {
   if (at) follows ||= requestAnimationFrame(follow);
 });
 
-/** Balls of colour that drift around a place, off its edges and off each other. Gives back what ends it. */
+/** The window of Rybbon itself, with two made-up computers in it. It rests while out of sight. Gives back what ends it. */
+function run(place) {
+  const frame = el("iframe", { title: "Rybbon, running on this page with two made-up computers", src: "app/demo/index.html" });
+  let near = true, scale = 1;
+  const inside = () => (frame.contentDocument?.readyState === "complete" ? frame.contentWindow.demo : null);
+  const tell = () => inside()?.seen(near, scale);
+  const sized = new ResizeObserver(() => { // as wide as the app is on a computer, made smaller to fit; a phone gets the app's own narrow form
+    const wide = place.clientWidth, across = wide < 600 ? wide : Math.max(1400, wide);
+    scale = wide / across;
+    Object.assign(frame.style, { width: `${across}px`, height: `${place.clientHeight / scale}px`, scale: String(scale) });
+    tell();
+  });
+  const seen = new IntersectionObserver((all) => { near = all.at(-1).isIntersecting; tell(); });
+  // The names above it turn its pages, and follow when one is turned in the app itself.
+  const tabs = [...place.previousElementSibling.children], words = place.parentNode.previousElementSibling.querySelector("p");
+  const mark = (page) => { for (const tab of tabs) tab.setAttribute("aria-pressed", tab.dataset.page === page); if (TOUR[page]) words.textContent = TOUR[page]; };
+  for (const tab of tabs) tab.onclick = () => { mark(tab.dataset.page); inside()?.go(tab.dataset.page); };
+  frame.onload = () => {
+    tell();
+    frame.classList.add("ready");
+    const now = tabs.find((tab) => tab.ariaPressed === "true").dataset.page;
+    if (now !== "desk") inside()?.go(now); // pressed before it was there
+    frame.contentDocument.addEventListener("click", () => setTimeout(() => mark([...frame.contentDocument.querySelectorAll("[id^=page-]")].find((page) => page.offsetWidth)?.id.slice(5))));
+  };
+  place.append(frame);
+  sized.observe(place);
+  seen.observe(place);
+  return () => { sized.disconnect(); seen.disconnect(); };
+}
+/** Balls of colour that drift around a place, off its edges and off each other. They answer to a press, and can be taken and thrown.
+    Gives back what ends it. */
 function drift(place) {
   const balls = [["ember", .2, .42, .3], ["violet", .47, .24, .2], ["teal", .77, .5, .36], ["pink", .46, .76, .16], ["green", .06, .86, .11]].map(([look, x, y, size], i) => {
     const orb = new Orb(7 + i * 19), way = i * 2.4 + .6;
@@ -154,11 +193,25 @@ function drift(place) {
     place.append(orb.node);
     return { orb, x, y, size, vx: Math.cos(way) * .035, vy: Math.sin(way) * .035 }; // everything is a part of the place's width
   });
-  let last = 0, frame = 0;
+  if (!quiet.matches) for (const ball of balls) {
+    const { node } = ball.orb, spot = (e) => { const { left, top, width } = place.getBoundingClientRect(); return [(e.clientX - left) / width, (e.clientY - top) / width]; };
+    node.onpointerdown = (e) => {
+      if (e.button) return;
+      node.setPointerCapture(e.pointerId);
+      ball.orb.press(e);
+      const [x, y] = spot(e);
+      ball.held = { by: [x - ball.x, y - ball.y], x, y };
+    };
+    node.onpointermove = (e) => { if (ball.held) [ball.held.x, ball.held.y] = spot(e); };
+    node.onpointerup = node.onpointercancel = () => { ball.held = null; }; // it keeps the speed of the hand
+  }
+  let last = 0, frame = 0, knocked = 0;
   const step = (now) => {
     const wide = place.clientWidth, high = place.clientHeight / wide, passed = last ? Math.min(.05, (now - last) / 1000) : 0;
     last = now;
     balls.forEach((a, i) => {
+      if (a.held) [a.vx, a.vy] = [(a.held.x - a.held.by[0] - a.x) * 14, (a.held.y - a.held.by[1] - a.y) * 14]; // after the hand, a little behind it
+      else { const most = Math.min(1, 1.2 / (Math.hypot(a.vx, a.vy) || 1)); a.vx *= most; a.vy *= most; } // no throw is too fast to follow
       a.x += a.vx * passed;
       a.y += a.vy * passed;
       const r = a.size / 2;
@@ -167,16 +220,18 @@ function drift(place) {
       for (const b of balls.slice(i + 1)) {
         const dx = b.x - a.x, dy = b.y - a.y, far = Math.hypot(dx, dy) || .001, over = r + b.size / 2 + .006 - far;
         if (over <= 0) continue;
-        const nx = dx / far, ny = dy / far, ma = a.size ** 2, mb = b.size ** 2, all = ma + mb; // a large one gives way less
+        const nx = dx / far, ny = dy / far, ma = a.size ** 2 * (a.held ? 2 : 1), mb = b.size ** 2 * (b.held ? 2 : 1), all = ma + mb; // a large one gives way less
         a.x -= nx * over * mb / all; a.y -= ny * over * mb / all;
         b.x += nx * over * ma / all; b.y += ny * over * ma / all;
         const hit = (a.vx - b.vx) * nx + (a.vy - b.vy) * ny;
+        if (hit > .2 && now - knocked > 350) for (const { orb } of [a, b]) { const { left, top, width } = place.getBoundingClientRect(); knocked = now; orb.press({ clientX: left + (a.x + nx * r) * width, clientY: top + (a.y + ny * r) * width }); } // a hard knock goes through both
         if (hit > 0) { a.vx -= 2 * hit * mb / all * nx; a.vy -= 2 * hit * mb / all * ny; b.vx += 2 * hit * ma / all * nx; b.vy += 2 * hit * ma / all * ny; }
       }
       const speed = Math.hypot(a.vx, a.vy) || .001, calm = 1 + (.035 / speed - 1) * Math.min(1, passed); // back to the usual pace
       a.vx *= calm;
       a.vy *= calm;
     });
+    for (const a of balls) { const r = a.size / 2; a.x = Math.max(r, Math.min(1 - r, a.x)); a.y = Math.max(r, Math.min(high - r, a.y)); } // also when others push
     for (const { orb, x, y, size } of balls) orb.node.style.cssText += `;width:${size * 100}%;transform:translate(${(x - size / 2) * wide}px,${(y - size / 2) * wide}px)`;
     if (!quiet.matches) frame = requestAnimationFrame(step);
   };
@@ -229,6 +284,8 @@ function open(part, first = false) {
     magazine?.remove();
     drifting?.();
     drifting = null;
+    running?.();
+    running = null;
     magazine = null;
     if (!part && here) { all[at].classList.remove("on"); at = first ? 0 : NAMES.indexOf(here) + 1; all.forEach((s, i) => { s.classList.remove("before", "after"); s.classList.toggle("on", i === at); }); }
     here = part;
@@ -243,6 +300,8 @@ function open(part, first = false) {
       const pages = piece.querySelector(".mag");
       const live = piece.querySelector(".live");
       if (live) drifting = drift(live);
+      const app = piece.querySelector(".window");
+      if (app) running = run(app);
       if (pages) magazine = new Magazine(pages, PAGES, name, ease);
     }
     if (part) deal(); else enter(at, true);

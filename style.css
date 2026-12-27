@@ -95,14 +95,23 @@ ol, ul { list-style: none; } h1, h2, h3 { font-weight: 400; } img { display: blo
 .facts p { font-size: min(18px, 1.125rem); line-height: 1.24; max-width: 36em; } .facts a { text-decoration: underline; text-underline-offset: 2px; }
 @media (hover: hover) { .intro a:hover { color: var(--paper); } .facts a:hover { background: var(--paper); color: var(--ink); } }
 .facts ul { display: flex; gap: 1.6em; margin-top: 30px; font-size: var(--label); letter-spacing: var(--wide); text-transform: uppercase; color: var(--grey); }
-.part { display: grid; grid-template-columns: 5fr 7fr; padding: 90px 0 45px; }
+.part { display: grid; grid-template-columns: 5fr 7fr; padding: min(150px, 17vh) 0 60px; } .part:first-child { padding-top: 30px; }
 .part h2 { font-size: min(54px, 9cqw); line-height: .87; letter-spacing: var(--tight); text-transform: uppercase; } .part p { font-size: min(18px, 1.125rem); line-height: 1.24; max-width: 36em; padding-left: var(--step); }
 .facts a { display: inline-block; margin-top: 20px; font-size: min(18px, 1.125rem); }
 .phone { aspect-ratio: 390 / 844; overflow: hidden; border-radius: 13% / 6%; border: 5px solid #000; box-shadow: 0 0 0 2px #4c4a48; } .phone img { width: 100%; }
-.phones { display: flex; justify-content: space-evenly; padding: 60px 0; } .phones .phone { width: 27%; }
+.phones { display: flex; justify-content: space-evenly; } .phones .phone { width: 25%; }
 .shots { display: grid; gap: var(--step); } .long img { display: block; width: 100%; height: auto; }
 .shots figure { overflow: hidden; } .shots figure img { width: 100%; height: auto; transform: scale(1.014); } .shots .sheet img { transform: none; }
+/* The app, at work: the names of its pages, and all of its window in sight. Its picture stands there until it runs. */
+.tour { --high: calc(100svh - 2 * var(--frame) - var(--bar) - 78px); width: min(100%, var(--high) * 1.6); margin: 0 auto; }
+.tabs { display: flex; border: var(--thin); border-bottom: 0; } .tabs button { flex: 1; padding: 15px 0; font-size: var(--label); line-height: 1; letter-spacing: var(--wide); text-transform: uppercase; color: var(--grey); transition: color .2s; } .tabs button + button { border-left: var(--thin); }
+.tabs [aria-pressed=true] { background: var(--paper); color: var(--ink); } @media (hover: hover) { .tabs [aria-pressed=false]:hover { color: var(--paper); } }
+.window { position: relative; aspect-ratio: 16 / 10; overflow: hidden; border: var(--thin); background: #111315 url(w/desk-dark.webp) 50% / cover; }
+.window iframe { position: absolute; left: 0; top: 0; border: 0; transform-origin: 0 0; opacity: 0; transition: opacity .4s; } .window .ready { opacity: 1; }
+/* Where the app takes its narrow form, it shows the names of its pages itself. */
+@container (max-width: 599px) { .tour { width: 100%; } .tabs { display: none; } .window { aspect-ratio: auto; height: min(680px, 72svh); background-image: none; } }
 .live { position: relative; aspect-ratio: 16 / 9; overflow: hidden; border: var(--thin); }
+.live .orb { border-radius: 50%; touch-action: pan-y; user-select: none; } @media (prefers-reduced-motion: no-preference) { .live .orb { cursor: grab; } .live .orb:active { cursor: grabbing; } }
 .orb { position: absolute; left: 0; top: 0; overflow: hidden; border-radius: 50%; aspect-ratio: 1; will-change: transform; } .orb canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .plate { aspect-ratio: 16 / 9; display: grid; place-items: center; border: var(--thin); } .plate img { width: 26%; }
 .mag { position: relative; height: clamp(320px, calc(100dvh - 130px), 900px); overflow: hidden; } .mag canvas { display: block; width: 100%; height: 100%; touch-action: pan-y; user-select: none; -webkit-user-select: none; } .mag > img { height: 100%; margin: auto; }
@@ -152,7 +161,7 @@ ol, ul { list-style: none; } h1, h2, h3 { font-weight: 400; } img { display: blo
   .tagline { bottom: 25px; font-size: 19.6cqw; }
   .slide h2 { font-size: 2.5rem; }
   .piece { margin: calc(var(--frame) + var(--bar)) var(--frame) calc(var(--frame) + var(--foot)); } .piece > header { grid-template-columns: 1fr; gap: 24px; padding: 40px 0 40px; } .piece h1 { font-size: 52px; } .facts { border-left: 0; border-top: var(--thin); padding: 14px 0 0; }
-  .part { grid-template-columns: 1fr; gap: 16px; padding: 56px 0 26px; } .part h2 { font-size: 48px; } .part p { padding: 0; }
+  .part { grid-template-columns: 1fr; gap: 16px; padding: 90px 0 26px; } .part:first-child { padding-top: 0; } .part h2 { font-size: 48px; } .part p { padding: 0; }
   .phones { padding: 20px 0; } .phones .phone { width: 30%; border-width: 2px; box-shadow: 0 0 0 1px #4c4a48; }
   .mag { height: auto; aspect-ratio: 1; }
   .menu { grid-template-rows: 1fr calc(40vh + 1px) auto; }
