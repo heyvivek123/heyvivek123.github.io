@@ -268,7 +268,7 @@ function open(part, first = false) {
     if (!part && here) { all[at].classList.remove("on"); at = first ? 0 : NAMES.indexOf(here) + 1; all.forEach((s, i) => { s.classList.remove("before", "after"); s.classList.toggle("on", i === at); }); }
     here = part;
     body.classList.toggle("page", !!part);
-    body.dataset.open = part || "";
+    document.documentElement.dataset.open = part || "";
     body.classList.toggle("home", !part);
     piece.hidden = !part;
     piece.replaceChildren();
@@ -282,6 +282,7 @@ function open(part, first = false) {
       for (const place of piece.querySelectorAll("[data-part]")) Parts[place.dataset.part](place);
       const app = piece.querySelector(".window");
       if (app) running = run(app);
+      if (part === "inkmation" && !quiet.matches) running = Eye(piece.querySelector(".shots"));
       if (pages) magazine = new Magazine(pages, PAGES, name, ease);
     }
     if (part) deal(); else enter(at, true);
