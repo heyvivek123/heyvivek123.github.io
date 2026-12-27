@@ -62,8 +62,8 @@ const LAPTOP = `<div class="main lap"><svg viewBox="-150 0 2300 1345" aria-hidde
   <rect width="2000" height="1300" rx="66" fill="#a9afb8"/><rect x="6" y="6" width="1988" height="1294" rx="60"/><circle cx="1000" cy="26" r="6" fill="#26303a"/>
   <g clip-path="url(#glass-wide)"><image data-at=".2" href="w/desk-empty.webp" x="40" y="46" width="1920" height="1200"/>${PARTS.map(([second, x, y, wide, high]) => `<g data-at="${second}"><svg x="${40 + x * 48 / 35}" y="${46 + y * 48 / 35}" width="${wide * 48 / 35}" height="${high * 48 / 35}" viewBox="${x} ${y} ${wide} ${high}"><image href="w/desk-dark.webp" width="1400" height="875"/></svg></g>`).join("")}</g>
   <path d="M-150 1284h2300v10q0 46-56 46H-94q-56 0-56-46z" fill="url(#silver)"/><path d="M850 1284h300q0 20-24 20H874q-24 0-24-20z" fill="#6d737c"/></svg></div>`;
-/* Stickers that land one by one: place of the middle and turn, first on a wide slide, then on a high one, and the size of each. */
-const STICKERS = [["desk", 80, 35, 56, 9, 74, 27, 66], ["eye", 24, 23, 46, -11, 27, 22, 54], ["busy", 47, 47, 62, -5, 44, 48, 86], ["tetrix", 84, 74, 44, 8, 80, 68, 52], ["ears", 15, 58, 37, -9, 17, 68, 42], ["club", 63, 81, 38, 12, 80, 87, 38], ["drawer", 41, 83, 35, -8, 47, 72, 40]];
+/* Stickers that land one by one: place of the middle and turn, first on a wide slide, then on a high one, and the size of each. They are small files, so none is shown larger than it is. */
+const STICKERS = [["desk", 76, 32, 47, 9, 73, 28, 58], ["eye", 29, 25, 38, -11, 34, 22, 48], ["busy", 50, 47, 51, -5, 45, 47, 74], ["tetrix", 80, 70, 35, 8, 78, 66, 44], ["ears", 21, 56, 31, -9, 18, 65, 37], ["club", 62, 79, 31, 12, 80, 85, 34], ["drawer", 42, 80, 30, -8, 48, 71, 35]];
 const GOODS = `<div class="main goods">${STICKERS.map(([name, x, y, wide, turn, x2, y2, wide2], i) => `<img src="k/${name}.webp" alt="" data-at="${.1 + i * .45}" style="--x:${x}%;--y:${y}%;--w:${wide}cqmin;--x2:${x2}%;--y2:${y2}%;--w2:${wide2}cqmin;--r:${turn}deg;--far:${.5 + i * .4}">`).join("")}</div>`;
 const MAIN = { rybbon: LAPTOP, amplify: '<div class="pile"></div>', inkmation: GOODS, rove: PHONE };
 const quiet = matchMedia("(prefers-reduced-motion: reduce)"), body = document.body;
@@ -200,6 +200,7 @@ function tell() {
   list.style.setProperty("--at", n);
   for (const k of document.querySelectorAll(".kinds li")) k.classList.toggle("on", kinds.includes(k.textContent));
   find(".big").textContent = n || TOTAL;
+  find(".what").textContent = n ? "Project" : "Projects";
   find(".of").textContent = n ? `/${TOTAL}` : "";
   cta.textContent = here ? "Next" : "View";
   cta.setAttribute("aria-label", here ? "Next project" : n ? `View ${WORK[NAMES[n - 1]].name}` : "View the first project");
@@ -365,6 +366,7 @@ deal();
 all[0].classList.add("on");
 tell();
 read();
-// It leafs through the projects by itself until somebody does something.
+// It leafs through the projects by itself until somebody does something, with the keyboard too.
+document.addEventListener("focusin", stop);
 if (!here && !quiet.matches) playing = setInterval(() => { if (!document.hidden && !body.classList.contains("open")) slide(at + 1, 1); }, 7500);
 }
