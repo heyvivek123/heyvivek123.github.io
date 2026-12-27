@@ -67,7 +67,11 @@ ol, ul { list-style: none; } h1, h2, h3 { font-weight: 400; } img { display: blo
 .slide h2 { position: absolute; left: var(--step); bottom: var(--step); font-size: 3.05rem; line-height: .885; letter-spacing: -.08em; text-transform: uppercase; }
 /* The project's main screen, between the name above and the title below */
 .main { --room: calc(100cqh - 4.5vw - 150px); position: absolute; left: 50%; top: calc(4.5vw + 45px + var(--room) / 2); max-width: 90cqw; max-height: var(--room); transform: translate(-50%, -50%); border-radius: 1cqw; cursor: pointer; -webkit-user-drag: none; }
-.main[src^="m/"] { border-radius: 0; }
+/* The magazine's pages in a pile, each lying its own way */
+.pile { position: absolute; inset: var(--step); display: grid; place-items: center; }
+.leaf { grid-area: 1 / 1; width: min(75%, 55cqh); cursor: pointer; transform: translate(calc(35% + var(--x) * 12.5% - var(--mx, 0) * var(--i) * 1.25cqmin), calc(var(--y) - var(--my, 0) * var(--i) * .25cqmin)) rotate(calc(var(--turn) + var(--my, 0) * var(--i) * .5deg)); }
+.leaf img { width: 100%; aspect-ratio: 1024 / 1448; opacity: 0; box-shadow: 0 1rem 4rem rgb(0 0 0 / .5); -webkit-user-drag: none; }
+@container slide (orientation: portrait) { .leaf { width: min(85%, 37cqh); transform: translate(calc(var(--x) * 10% - var(--mx, 0) * var(--i) * 1.25cqmin), calc(var(--y) - var(--my, 0) * var(--i) * .25cqmin)) rotate(calc(var(--turn) + var(--my, 0) * var(--i) * .5deg)); } }
 
 /* One project, opened */
 .piece { margin: calc(var(--frame) + var(--bar)) calc(var(--frame) + var(--side)) var(--frame) var(--frame); padding: var(--step); min-height: calc(100dvh - 2 * var(--frame) - var(--bar)); container-type: inline-size; }

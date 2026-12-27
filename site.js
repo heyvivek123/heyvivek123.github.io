@@ -18,22 +18,68 @@ const WORK = {
 const PAGES = Array.from({ length: 38 }, (_, i) => (i === 1 || i === 37 ? null : `m/${i}.webp`));
 
 const NAMES = Object.keys(WORK), TOTAL = NAMES.length;
-// The one picture on each slide: the project's main screen.
-const MAIN = { rybbon: "w/desk-dark.webp", amplify: "m/0.webp" };
+// The one thing on each slide: the project's main screen, or the magazine's pages in a pile.
+const MAIN = { rybbon: '<img class="main" src="w/desk-dark.webp" alt="">', amplify: '<div class="pile"></div>' };
 const quiet = matchMedia("(prefers-reduced-motion: reduce)"), body = document.body;
 const find = (what) => document.querySelector(what);
 const slides = find(".slides"), piece = find(".piece"), menu = find(".menu"), list = find(".list"), cta = find(".cta"), title = find(".title");
 let at = 0, here = "", magazine = null, drifting = null, playing = 0; // which slide is in front, and which project is open
 
 slides.innerHTML = '<section class="slide hero"><h1 class="tagline">Designer</h1></section>'
-  + NAMES.map((n) => `<section class="slide" aria-label="${WORK[n].name}"><img class="main" src="${MAIN[n]}" alt=""><h2>${WORK[n].name}</h2></section>`).join("");
-const all = [...slides.children];
+  + NAMES.map((n) => `<section class="slide" aria-label="${WORK[n].name}">${MAIN[n]}<h2>${WORK[n].name}</h2></section>`).join("");
+const all = [...slides.children], pile = find(".pile"), piled = [...slides.children].indexOf(pile.parentNode);
 find(".list ol").innerHTML = NAMES.map((n, i) => `<li><a href="#${n}"><span>0${i + 1}</span>${WORK[n].name}</a></li>`).join("");
 find(".kinds").innerHTML = ["Motion", "Visual", "Product"].map((k) => `<li>${k}</li>`).join("");
 menu.innerHTML = `<div class="hello"><a href="#rybbon">See my work<svg viewBox="0 0 48 40" fill="none" stroke="currentColor" aria-hidden="true"><path d="M1 15h28V2l18 18-18 18V25H1z"/></svg></a><h2>Designer</h2><div><p>I’m Vivek. I work on how things move, how they look and how they are built.</p><p>Rybbon is mine from the first idea to the app that people install.</p></div></div>
   <div class="three"><a href="#rybbon">See how Rybbon looks<img src="w/desk-dark.webp" alt=""></a><a href="#amplify">Leaf through Amplify<img src="a/1.webp" alt=""></a><a href="https://rybbon.app" target="_blank" rel="noopener">Visit rybbon.app<img src="w/website-dark.webp" alt=""></a></div>
   <div class="low">${find(".cells").innerHTML.replace(/^.*<\/button>/s, "")}</div>`;
 
+
+let leaves = [], fresh = false; // how each page of the pile lands, and whether they still wait
+/** Another pile: four pages by chance and the cover on top, each lying its own way. */
+function deal() {
+  const some = PAGES.slice(2).filter(Boolean), any = () => Math.random() * 2 - 1;
+  const names = [...Array.from({ length: 4 }, () => some.splice(Math.floor(Math.random() * some.length), 1)[0]), PAGES[0]];
+  for (const a of leaves) a.cancel();
+  pile.innerHTML = names.map((name, i) => `<div class="leaf" style="--i:${i + 1};--x:${any()};--y:${any() * 5}%;--turn:${25 + any() * 15}deg"><img src="${name}" alt=""></div>`).join("");
+  leaves = [...pile.querySelectorAll("img")].map((img, i) => {
+    // From larger, turned and at one side to its place. It can be seen long before it lies still.
+    const side = any() * 50, turned = any() * 10, frames = Array.from({ length: 41 }, (_, k) => {
+      const at = 1 - (1 - k / 40) ** 3, rest = (1 - at) ** 3;
+      return { opacity: Math.min(1, (at * 2) ** 3), transform: `translateX(${side * rest}%) rotate(${turned * rest}deg) scale(${1 + rest / 3})` };
+    });
+    const leaf = img.animate(frames, { duration: 1250, delay: i * 500, endDelay: (4 - i) * 500, fill: "both" });
+    leaf.pause();
+    return leaf;
+  });
+  fresh = true;
+}
+/** The pages land one after another, or go the way they came. */
+async function heap(on) {
+  if (!on) { if (!fresh) for (const a of leaves) a.reverse(); return; }
+  if (!fresh) deal();
+  const mine = leaves;
+  await Promise.all([...pile.querySelectorAll("img")].map((img) => img.decode().catch(() => {})));
+  if (mine !== leaves || at !== piled || here) return;
+  fresh = false;
+  for (const a of leaves) if (quiet.matches) a.finish(); else a.play();
+}
+// The pile follows the pointer a little, the upper pages more than the lower ones.
+const goal = { x: 0, y: 0 }, now = { x: 0, y: 0 };
+let follows = 0;
+const follow = () => {
+  now.x += (goal.x - now.x) * .1;
+  now.y += (goal.y - now.y) * .1;
+  pile.style.setProperty("--mx", now.x.toFixed(4));
+  pile.style.setProperty("--my", now.y.toFixed(4));
+  follows = Math.hypot(goal.x - now.x, goal.y - now.y) > .001 ? requestAnimationFrame(follow) : 0;
+};
+addEventListener("pointermove", (e) => {
+  if (e.pointerType !== "mouse" || quiet.matches || here) return;
+  goal.x = e.clientX / innerWidth * 2 - 1;
+  goal.y = e.clientY / innerHeight * 2 - 1;
+  if (at === piled) follows ||= requestAnimationFrame(follow);
+});
 
 /** Balls of colour that drift around a place, off its edges and off each other. Gives back what ends it. */
 function drift(place) {
@@ -107,7 +153,9 @@ function slide(to, way = to > at ? 1 : -1) {
   old.classList.add(way > 0 ? "before" : "after");
   next.classList.remove("before", "after");
   next.classList.add("on");
+  if (at === piled) heap(false);
   at = to;
+  if (at === piled) heap(true);
   tell();
 }
 /** Open a project. The address says which one, so that Back works and a project can be sent to somebody. */
@@ -132,6 +180,7 @@ function open(part) {
       if (live) drifting = drift(live);
       if (pages) magazine = new Magazine(pages, PAGES, name, ease);
     }
+    if (at === piled || part) { if (part) deal(); else heap(true); }
     scrollTo(0, 0);
     tell();
   };
@@ -200,7 +249,7 @@ slides.addEventListener("wheel", (e) => {
   step(way);
 }, { passive: false });
 let held = null;
-slides.addEventListener("pointerdown", (e) => { held = { x: e.clientX, y: e.clientY, main: e.target.closest(".main") }; });
+slides.addEventListener("pointerdown", (e) => { held = { x: e.clientX, y: e.clientY, main: e.target.closest(".main, .leaf") }; });
 addEventListener("pointerup", (e) => {
   const was = held;
   held = null;
@@ -219,6 +268,7 @@ addEventListener("keydown", (e) => {
 
 menu.classList.add("up");
 body.className = "home";
+deal();
 all[0].classList.add("on");
 tell();
 read();
