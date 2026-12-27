@@ -1,19 +1,18 @@
 "use strict";
-/* A magazine you can leaf through. It moves like the ring: it spins in, leans with the pointer and turns with the wheel. Every sheet is a strip of paper held by springs: it follows the hand, its free edge lags
+/* A magazine you can leaf through. It moves like the ring: it spins in and leans with the pointer. Every sheet is a strip of paper held by springs: it follows the hand, its free edge lags
    behind and swings, and it falls flat when let go. The graphics card draws it, and only while someone can see it. */
 {
 const TALL = 1.414, ALONG = 24, UP = 6, THIN = .0028; // a page is 1 wide; points along and up a sheet; how thick a sheet is
-const NEAR = 4; // pages kept ready on each side of the open ones
+const NEAR = 6; // pages kept ready on each side of the open ones
 const RED = [.749, .2, .196];
-const SPIN = 4 * Math.PI, SPIN_TIME = 2000; // it comes in like the ring: two turns, slow, fast, slow
+const SPIN = 2 * Math.PI, SPIN_TIME = 1300; // it comes in like the ring, but with one turn: slow, fast, slow
 const quiet = matchMedia("(prefers-reduced-motion: reduce)");
 const clamp = (v, low, high) => Math.min(high, Math.max(low, v));
 
 const POINT = `attribute vec3 spot; attribute vec3 side; attribute vec2 at; uniform mat4 view; varying vec3 vSpot, vSide; varying vec2 vAt;
 void main() { vSpot = spot; vSide = side; vAt = at; gl_Position = view * vec4(spot, 1.); }`;
 const PAPER = `precision highp float; varying vec3 vSpot, vSide; varying vec2 vAt;
-uniform sampler2D page; uniform float has, back, open, kind; uniform vec3 plain; uniform vec2 left, right, wide;
-float under(vec2 s, float x) { return s.y * smoothstep(0., .25, x) * (1. - smoothstep(s.x - .12, s.x + .1, x)); }
+uniform sampler2D page; uniform float has, back, open, kind; uniform vec3 plain; uniform vec2 shade, wide;
 void main() {
   if (kind > 0.) { // the soft shadow under the magazine
     vec2 d = max(abs(vSpot.xy - vec2((wide.x + wide.y) * .5, -.05)) - vec2((wide.y - wide.x) * .5 - .1, ${(TALL / 2 - .1).toFixed(3)}), 0.);
@@ -24,7 +23,7 @@ void main() {
   vec3 n = normalize(vSide) * (back > .5 ? -1. : 1.);
   float light = .72 + .3 * max(0., dot(n, normalize(vec3(-.35, .25, 1.))));
   light *= 1. - .3 * open * exp(-vAt.x * 16.);
-  light *= 1. - (vSpot.x < 0. ? under(left, -vSpot.x) : under(right, vSpot.x)) * step(vSpot.z, .3) ;
+  light *= 1. - shade.y * (1. - smoothstep(shade.x * .35, shade.x + .25, abs(vSpot.x))); // from the sheets above this one
   gl_FragColor = vec4(ink * min(light, 1.02), 1.);
 }`;
 
@@ -76,7 +75,7 @@ window.Magazine = class {
     }
     gl.linkProgram(program);
     gl.useProgram(program);
-    this.where = Object.fromEntries(["view", "has", "back", "open", "kind", "plain", "left", "right", "wide"].map((n) => [n, gl.getUniformLocation(program, n)]));
+    this.where = Object.fromEntries(["view", "has", "back", "open", "kind", "plain", "shade", "wide"].map((n) => [n, gl.getUniformLocation(program, n)]));
     const row = ALONG + 1, order = [];
     for (let y = 0; y < UP; y++) for (let x = 0; x < ALONG; x++) { const i = y * row + x; order.push(i, i + 1, i + row, i + 1, i + row + 1, i + row); }
     this.order = order.length;
@@ -99,13 +98,13 @@ window.Magazine = class {
   /** Keep the pictures around the open pages, and let the others go. */
   stock() {
     const gl = this.gl, open = this.current * 2;
-    for (const [i, t] of this.ready) if (i < open - NEAR * 2 - 2 || i > open + NEAR * 2 + 2) { if (t.is) gl.deleteTexture(t.is); this.ready.delete(i); }
+    for (const [i, t] of this.ready) if (i < open - NEAR - 3 || i > open + NEAR + 3) { if (t.is) gl.deleteTexture(t.is); this.ready.delete(i); }
     for (let i = Math.max(0, open - NEAR); i < Math.min(this.pages.length, open + NEAR + 1); i++) {
       if (!this.pages[i] || this.ready.has(i)) continue;
       const kept = { is: null }, image = new Image();
       this.ready.set(i, kept);
       image.src = this.pages[i];
-      image.decode().then(() => {
+      image.decode().then(() => (this.queue = (this.queue || Promise.resolve()).then(() => new Promise(requestAnimationFrame)))).then(() => { // one picture at a time, so that nothing stutters
         if (this.gone || this.ready.get(i) !== kept) return;
         const t = gl.createTexture();
         gl.bindTexture(gl.TEXTURE_2D, t);
@@ -133,18 +132,19 @@ window.Magazine = class {
     this.high = box.height;
     this.canvas.width = Math.round(box.width * sharp);
     this.canvas.height = Math.round(box.height * sharp);
+    if (this.started && this.wide) this.draw(performance.now()); // a new size empties the canvas
     this.wake();
   }
 
-  /** How the eye sees the table: the whole open magazine always fits. */
+  /** How the eye sees the table: from far enough that the magazine fits, also while a sheet stands up. */
   look(now) {
-    const shape = this.wide / this.high, lens = 2 * Math.atan(.24), f = 1 / Math.tan(lens / 2);
-    const far = f * Math.max(TALL / 2 / .84, 1 / .93 / shape), drift = quiet.matches ? 0 : 1;
-    const rx = -.16 + this.tilt.y + Math.sin(now / 2600) * .012 * drift, ry = this.tilt.x + this.spin + Math.sin(now / 3400) * .016 * drift, rz = Math.sin(now / 4300) * .004 * drift;
+    const shape = this.wide / this.high, f = 1 / .11;
+    const far = f * Math.max(TALL / 2 / .75, 1 / .9 / shape), drift = quiet.matches ? 0 : 1;
+    const rx = -.1 + this.tilt.y + Math.sin(now / 2600) * .012 * drift, ry = this.tilt.x + this.spin + Math.sin(now / 3400) * .016 * drift, rz = Math.sin(now / 4300) * .004 * drift;
     const [cx, sx, cy, sy, cz, sz] = [Math.cos(rx), Math.sin(rx), Math.cos(ry), Math.sin(ry), Math.cos(rz), Math.sin(rz)];
     const first = this.sheets[0].a / Math.PI, last = this.sheets[this.count - 1].a / Math.PI;
     const shift = -.5 * (1 - first) + .5 * last;
-    const near = .5, end = far + 6;
+    const near = far - 2, end = far + 3;
     const lensTable = [f / shape, 0, 0, 0, 0, f, 0, 0, 0, 0, (end + near) / (near - end), -1, 0, 0, (2 * end * near) / (near - end), 0];
     const move = (x, y, z) => [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, x, y, z, 1];
     const turnX = [1, 0, 0, 0, 0, cx, sx, 0, 0, -sx, cx, 0, 0, 0, 0, 1], turnY = [cy, 0, -sy, 0, 0, 1, 0, 0, sy, 0, cy, 0, 0, 0, 0, 1], turnZ = [cz, sz, 0, 0, -sz, cz, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
@@ -188,7 +188,7 @@ window.Magazine = class {
       } else if (e.pointerType === "mouse") {
         const can = over(p);
         c.style.cursor = can ? "grab" : "";
-        this.lifted = can && Math.abs(p.x) > .55 ? { sheet: this.sheets[p.x > 0 ? this.current : this.current - 1], up: p.y / TALL } : null;
+        this.lifted = can && Math.abs(p.x) > .6 && !this.sheets.some((s) => Math.abs(s.a - s.goal) > .2) ? { sheet: this.sheets[p.x > 0 ? this.current : this.current - 1], up: p.y / TALL } : null;
       }
       this.wake();
     };
@@ -205,21 +205,26 @@ window.Magazine = class {
     };
     c.onpointerup = c.onpointercancel = let_go;
     c.onpointerleave = () => { this.lifted = null; this.tilt.toX = this.tilt.toY = 0; };
+    // A swipe to the side turns one page. Up and down belongs to the website.
     c.addEventListener("wheel", (e) => {
-      const by = (e.deltaMode ? 16 : 1) * (Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY);
-      if (e.ctrlKey || !(by > 0 ? this.current < this.count : this.current > 0)) return; // at the covers the website scrolls on
-      e.preventDefault();
-      this.wheel = this.wheel * by < 0 ? by : this.wheel + by;
-      if (Math.abs(this.wheel) < 80) return;
-      this.wheel = 0;
-      if (e.timeStamp - (this.leafed || 0) < 110) return;
-      this.leafed = e.timeStamp;
+      if (e.ctrlKey || Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+      e.preventDefault(); // or the browser would go back a page
+      const by = (e.deltaMode ? 16 : 1) * e.deltaX, big = Math.abs(by);
+      if (e.timeStamp - (this.wheeled || 0) > 140 || (this.leafed && big > this.calm * 2 + 12)) { this.wheel = 0; this.leafed = false; } // a new swipe, not the rest of the last one
+      this.wheeled = e.timeStamp;
+      this.calm = this.leafed ? Math.min(this.calm, big) : big;
+      if (this.leafed) return;
+      this.wheel += by;
+      if (Math.abs(this.wheel) < 40) return;
+      this.leafed = true;
       this.turn(Math.sign(by));
     }, { passive: false });
     c.onkeydown = (e) => {
       const way = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
       if (!way) return;
       e.preventDefault();
+      if (e.repeat && e.timeStamp - (this.typed || 0) < 220) return; // a key that is held leafs, it does not storm
+      this.typed = e.timeStamp;
       this.turn(way);
     };
   }
@@ -257,7 +262,7 @@ window.Magazine = class {
         twist = -this.held.up * Math.sin(s.a) * 1.1 * (this.held.right ? 1 : -1);
       } else if (lifted || (greet && s === this.sheets[0])) {
         const way = s.goal ? -1 : 1;
-        to += way * (greet ? .34 : .13);
+        to += way * (greet ? .3 : .1);
         pull = 60;
         drag = 9;
         twist = way * (greet ? -.3 : this.lifted.up) * .34;
@@ -275,6 +280,13 @@ window.Magazine = class {
     for (let i = this.count - 2; i >= 0; i--) { // no sheet passes through the next one
       const s = this.sheets[i], next = this.sheets[i + 1];
       if (next.a > s.a + 1e-6) { if (this.held?.sheet === next) { s.a = next.a; s.v = Math.max(s.v, next.v); } else { next.a = s.a; next.v = Math.min(next.v, s.v); } }
+      // Nor do their free edges: where they would cross, both give way.
+      for (const end of [-1, 1]) {
+        const cross = next.a + .9 * next.curl + end * next.twist - s.a - .9 * s.curl - end * s.twist;
+        if (cross <= 0) continue;
+        next.curl -= cross * .3; s.curl += cross * .3;
+        next.twist -= end * cross * .23; s.twist += end * cross * .23;
+      }
     }
     const t = this.tilt;
     t.vx += (60 * (t.toX - t.x) - 9 * t.vx) * dt;
@@ -306,6 +318,19 @@ window.Magazine = class {
     }
   }
 
+  /** The soft shadow on a sheet from those that stand above it: how far it reaches and how dark it is. */
+  shadow(i) {
+    const { a } = this.sheets[i], right = a < Math.PI / 2;
+    let far = 0, dark = 0;
+    for (let j = right ? i - 1 : i + 1; j >= 0 && j < this.count; j += right ? -1 : 1) {
+      const s = this.sheets[j], gap = Math.abs(s.a - a), side = Math.cos(s.a) * (right ? 1 : -1);
+      if (gap < .01 || side < 0) continue;
+      const is = .2 * Math.min(1, gap * 1.6) * Math.min(1, side * 3);
+      if (is > dark) [dark, far] = [is, side];
+    }
+    return [far, dark];
+  }
+
   draw(now) {
     const gl = this.gl, at = this.where, first = this.sheets[0].a / Math.PI, last = this.sheets[this.count - 1].a / Math.PI, open = Math.min(1, first * 2) * Math.min(1, (1 - last) * 2);
     gl.viewport(0, 0, this.canvas.width, this.canvas.height);
@@ -313,16 +338,6 @@ window.Magazine = class {
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.uniformMatrix4fv(at.view, false, (this.view = this.look(now)));
     gl.uniform1f(at.open, open);
-    // The shadow of a sheet in the air on the pages below.
-    const shade = { left: [0, 0], right: [0, 0] };
-    for (const s of this.sheets) {
-      const high = Math.sin(s.a);
-      if (high < .02) continue;
-      const on = s.a < Math.PI / 2 ? shade.right : shade.left, reach = Math.abs(Math.cos(s.a)) + high * .22;
-      if (reach * .9 > on[0]) { on[0] = reach; on[1] = Math.min(.34, high * 1.4) * (1 - high * .35); }
-    }
-    gl.uniform2fv(at.left, shade.left);
-    gl.uniform2fv(at.right, shade.right);
     gl.uniform2f(at.wide, -Math.max(0, -Math.cos(this.sheets[0].a)), Math.max(0, Math.cos(this.sheets[this.count - 1].a)));
     gl.uniform1f(at.kind, Math.max(.001, Math.cos(this.spin)) ** 3); // the shadow on the table: one flat, wide sheet
     gl.enable(gl.BLEND);
@@ -336,6 +351,7 @@ window.Magazine = class {
     gl.enable(gl.CULL_FACE);
     for (let i = 0; i < this.count; i++) {
       this.bend(i, open);
+      gl.uniform2fv(at.shade, this.shadow(i));
       gl.bufferData(gl.ARRAY_BUFFER, this.points, gl.DYNAMIC_DRAW);
       for (const back of [0, 1]) {
         const page = i * 2 + back, picture = this.ready.get(page)?.is;

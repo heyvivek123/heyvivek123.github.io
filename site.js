@@ -7,7 +7,8 @@ const WORK = {
   files: { name: "Sending files", kinds: ["Motion", "Product"], about: "Drop a file and it becomes a ball that flies into the ring of the other computer, with its progress around it.", first: shot("files-dark", "The Files page, dark"), more: [shot("files", "The Files page, light")] },
   site: { name: "Website", kinds: ["Motion", "Visual", "Product"], about: "rybbon.app shows each feature by letting you use it: a tray that turns, a ring you scroll and computers you can move.", first: shot("website-dark", "The first screen of rybbon.app"), more: [shot("website-parts", "Four parts of the website"), shot("website-phone", "The website on phones")] },
   look: { name: "Icon", kinds: ["Visual"], about: "One rounded stroke makes the first letter of Rybbon.", first: '<div class="plate" style="background:#ff6b3d"><img src="w/icon.png" alt="Rybbon’s icon"></div>', more: ['<div class="plate" style="background:#a9ccff"><img src="w/icon.png" alt=""></div>'] },
-  mag: { name: "Amplify", own: true, kinds: ["Motion", "Visual"], about: "A trend forecast magazine for spring and summer 2027, about dressing loud. Drag or scroll to turn a page.", first: '<div class="mag"></div>', more: [] },
+  mag: { name: "Amplify", own: true, kinds: ["Motion", "Visual"], about: "A trend forecast magazine for spring and summer 2027, about dressing loud. Drag or press a page to turn it, or scroll down to see them all.", first: '<div class="mag"></div>', more: ["Cover and contents", "Creative imagination", "Floral frenzy", "Botanical garden silhouettes", "Texture garden", "Fabric finds", "Hyper color pop", "Color riot", "Chromatic sculptures", "Tactile chromatics", "Fabrics for hyper color pop", "Dreamform exaggerations", "Abstract prints", "Abstracted contours", "Surreal fabric and unreal surfaces", "Jungle chaos", "Wild silhouettes", "Jungle fabric and untamed textures"]
+    .map((about, i) => `<figure class="sheet"><img src="a/${i}.webp" width="2400" height="1697" loading="lazy" decoding="async" alt="${about}"></figure>`) },
 };
 // The magazine's pages, front and back of each sheet. Two are plain red.
 const PAGES = Array.from({ length: 38 }, (_, i) => (i === 1 || i === 37 ? null : `m/${i}.webp`));
@@ -98,7 +99,11 @@ function go(part) {
     piece.hidden = !part;
     look(null);
     fill(part);
-    for (const a of links) a.setAttribute("aria-current", a.dataset.go === part && Boolean(part));
+    for (const a of links) {
+      const on = Boolean(part) && a.dataset.go === part, row = a.closest("ul");
+      a.setAttribute("aria-current", on);
+      if (on && row) row.scrollLeft += a.getBoundingClientRect().left - 16; // on a phone the names stand in a row that is wider than the screen
+    }
     scrollTo(0, part && innerWidth <= 860 ? piece.offsetTop : 0);
   };
   if (document.startViewTransition && !quiet.matches) document.startViewTransition(change); else change();
@@ -165,7 +170,11 @@ addEventListener("pointerup", () => {
   if (was && was.far < 6 && was.card) go(was.card.part);
 });
 addEventListener("pointercancel", () => { held = null; });
-stage.addEventListener("wheel", (e) => { goal -= ((e.deltaMode ? 16 : 1) * e.deltaY * 180) / 1000 / Math.PI; }, { passive: true });
+stage.addEventListener("wheel", (e) => { // a swipe to the side turns it too
+  const side = Math.abs(e.deltaX) > Math.abs(e.deltaY);
+  if (side && !e.ctrlKey) e.preventDefault();
+  goal -= ((e.deltaMode ? 16 : 1) * (side ? e.deltaX : e.deltaY) * 180) / 1000 / Math.PI;
+}, { passive: false });
 addEventListener("resize", settle);
 
 settle();
