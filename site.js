@@ -268,6 +268,7 @@ function open(part, first = false) {
     if (!part && here) { all[at].classList.remove("on"); at = first ? 0 : NAMES.indexOf(here) + 1; all.forEach((s, i) => { s.classList.remove("before", "after"); s.classList.toggle("on", i === at); }); }
     here = part;
     body.classList.toggle("page", !!part);
+    body.dataset.open = part || "";
     body.classList.toggle("home", !part);
     piece.hidden = !part;
     piece.replaceChildren();
