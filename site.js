@@ -302,11 +302,11 @@ let last = 0, size = 0, rolled = 0, moved = 0;
 slides.addEventListener("wheel", (e) => {
   if (e.ctrlKey) return;
   e.preventDefault();
-  // The rest of a swipe only gets slower. Something faster, a while after the last slide, is a new one.
-  const by = (e.deltaMode ? 16 : 1) * (Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY), since = e.timeStamp - last;
-  const speed = Math.abs(by) / Math.max(8, since), again = e.timeStamp - moved > 700 && (since > 140 || speed > size * 2.5 + .6 || (speed >= size && Math.abs(by) >= 100));
+  // The steps of a swipe only get smaller. A larger one, a while after the last slide, is a new swipe. How fast they come says little.
+  const by = (e.deltaMode ? 16 : 1) * (Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY), far = Math.abs(by);
+  const again = e.timeStamp - moved > 700 && (e.timeStamp - last > 300 || far > size * 1.6 + 4 || (far >= 100 && far >= size));
   last = e.timeStamp;
-  size = again ? speed : Math.min(size, speed);
+  size = again ? far : Math.max(far, size * .8);
   if (again) rolled = 0;
   if (rolled === null) return;
   rolled += by;
