@@ -2,20 +2,24 @@
 {
 const shot = (name, about) => `<figure><img src="w/${name}.webp" alt="${about}"></figure>`;
 const WORK = {
-  app: { name: "Rybbon", kinds: ["Visual", "Product"], about: "One mouse and keyboard for your Mac and PC. Sound, camera, files and whole screens cross over too.", first: shot("desk", "Rybbon’s Desk page"), more: [shot("sound-dark", "The Sound page"), shot("camera", "The Camera page"), shot("second-screen-dark", "A second screen on the Desk page"), shot("scenes", "The Scenes page")] },
+  app: { name: "Rybbon", own: true, kinds: ["Visual", "Product"], about: "One mouse and keyboard for your Mac and PC. Sound, camera, files and whole screens cross over too.", first: shot("desk", "Rybbon’s Desk page"), more: [shot("sound-dark", "The Sound page"), shot("camera", "The Camera page"), shot("second-screen-dark", "A second screen on the Desk page"), shot("scenes", "The Scenes page")] },
   orbs: { name: "Moving orbs", kinds: ["Motion", "Visual"], about: "Every computer in Rybbon is a ball of colour. It drifts while nothing happens and answers when sound plays or you press it. Try it.", first: '<div class="live"></div>', more: [shot("scenes", "Orbs stand for scenes")] },
   files: { name: "Sending files", kinds: ["Motion", "Product"], about: "Drop a file and it becomes a ball that flies into the ring of the other computer, with its progress around it.", first: shot("files-dark", "The Files page, dark"), more: [shot("files", "The Files page, light")] },
   site: { name: "Website", kinds: ["Motion", "Visual", "Product"], about: "rybbon.app shows each feature by letting you use it: a tray that turns, a ring you scroll and computers you can move.", first: shot("website-dark", "The first screen of rybbon.app"), more: [shot("website-parts", "Four parts of the website"), shot("website-phone", "The website on phones")] },
   look: { name: "Icon", kinds: ["Visual"], about: "One rounded stroke makes the first letter of Rybbon.", first: '<div class="plate" style="background:#ff6b3d"><img src="w/icon.png" alt="Rybbon’s icon"></div>', more: ['<div class="plate" style="background:#a9ccff"><img src="w/icon.png" alt=""></div>'] },
+  mag: { name: "Amplify", own: true, kinds: ["Motion", "Visual"], about: "A trend forecast magazine for spring and summer 2027, about dressing loud. Drag or scroll to turn a page.", first: '<div class="mag"></div>', more: [] },
 };
-// Which work each picture in c/ shows. Three times these 21 make the ring of 63.
-const SHOWS = ["app","orbs","files","site","app","orbs","files","site","app","orbs","look","app","orbs","app","site","orbs","app","look","files","site","orbs"];
+// The magazine's pages, front and back of each sheet. Two are plain red.
+const PAGES = Array.from({ length: 38 }, (_, i) => (i === 1 || i === 37 ? null : `m/${i}.webp`));
+// Which work each picture in c/ shows, and the order they stand in around the ring.
+const SHOWS = ["app","orbs","files","site","app","orbs","files","site","app","orbs","look","app","orbs","app","site","orbs","app","look","files","site","orbs","mag","mag","mag","mag","mag","mag"];
+const ORDER = [0, 1, 21, 2, 3, 4, 5, 22, 6, 7, 8, 9, 23, 10, 11, 12, 24, 13, 14, 15, 16, 25, 17, 18, 19, 26, 20];
 const stage = document.querySelector(".stage"), ring = document.querySelector(".ring"), preview = document.querySelector(".preview"), piece = document.querySelector(".piece");
 const links = [...document.querySelectorAll("[data-go]")], filters = [...document.querySelectorAll("[data-kind]")], quiet = matchMedia("(prefers-reduced-motion: reduce)");
 const COUNT = 63, SPIN = 720, SPIN_TIME = 2000;
 // Where the eye is, counted in its own distance from the ring, how it moves with the pointer, and sizes in pixels for a window 900 high.
 const EYE = { high: .408, far: .914, lean: .096, back: .045, turn: 2.72 }, AWAY = Math.hypot(EYE.high, EYE.far), RADIUS = 351.2, SEEN = 891;
-let turn = 0, goal = 0, started = 0, room = 1, here = "", kind = null, held = null, drawn = "";
+let turn = 0, goal = 0, started = 0, room = 1, here = "", kind = null, held = null, drawn = "", magazine = null;
 const eye = { x: 0, y: 0 }, pointer = { x: 0, y: 0 };
 
 const cards = Array.from({ length: COUNT }, (_, i) => {
@@ -28,7 +32,7 @@ const cards = Array.from({ length: COUNT }, (_, i) => {
 });
 /** Give a card the next picture of the kind of work that is chosen. */
 function show(card, i) {
-  const fit = SHOWS.map((_, n) => n).filter((n) => !kind || WORK[SHOWS[n]].kinds.includes(kind)), n = fit[i % fit.length];
+  const fit = ORDER.filter((n) => !kind || WORK[SHOWS[n]].kinds.includes(kind)), n = fit[i % fit.length];
   card.part = SHOWS[n];
   card.src = `c/${n}.webp`;
 }
@@ -101,15 +105,18 @@ function go(part) {
 }
 function fill(part) {
   for (const orb of [...Orb.all]) orb.remove();
+  magazine?.remove();
+  magazine = null;
   if (!part) return piece.replaceChildren();
   if (part === "me") {
     piece.innerHTML = '<div class="me"><p>I’m Vivek. I work on how things move, how they look and how they are built.</p><p>Rybbon is mine from the first idea to the app that people install.</p></div>';
     return;
   }
-  const { name, kinds, about, first, more } = WORK[part], order = Object.keys(WORK), next = order[(order.indexOf(part) + 1) % order.length];
-  piece.innerHTML = `<header><p>${about}</p><dl><h1>${name}</h1>${kinds.length ? `<dt>Category.</dt><dd>${kinds.join(", ")}</dd>` : ""}${part === "app" ? "" : "<dt>Project.</dt><dd>Rybbon</dd>"}</dl></header><div class="shots">${first}${more.join("")}</div><div class="next"><button data-to="">All work</button><button data-to="${next}">${WORK[next].name}</button></div>`;
+  const { name, own, kinds, about, first, more } = WORK[part], order = Object.keys(WORK), next = order[(order.indexOf(part) + 1) % order.length];
+  piece.innerHTML = `<header><p>${about}</p><dl><h1>${name}</h1>${kinds.length ? `<dt>Category.</dt><dd>${kinds.join(", ")}</dd>` : ""}${own ? "" : "<dt>Project.</dt><dd>Rybbon</dd>"}</dl></header><div class="shots">${first}${more.join("")}</div><div class="next"><button data-to="">All work</button><button data-to="${next}">${WORK[next].name}</button></div>`;
   piece.querySelector(".shots").firstElementChild.classList.add("first");
-  const live = piece.querySelector(".live");
+  const pages = piece.querySelector(".mag"), live = piece.querySelector(".live");
+  if (pages) magazine = new Magazine(pages, PAGES, name, ease);
   if (live) [["ember", 4, 14, 44], ["violet", 42, -14, 32], ["teal", 61, 32, 50], ["pink", 36, 62, 25]].forEach(([look, left, top, width], i) => {
     const orb = new Orb(7 + i * 19);
     orb.wear(look);
