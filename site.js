@@ -228,7 +228,6 @@ function tell() {
   turn(n);
   document.querySelectorAll(".nums a").forEach((a, i) => { a.classList.toggle("dim", !!n && i + 1 !== n); if (i + 1 === n) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current"); }); // the menu marks the same one
   for (const k of document.querySelectorAll(".kinds li")) k.classList.toggle("on", kinds.includes(k.textContent));
-  find(".logo").classList.toggle("off", !n); // the first page is empty for now
   find(".big").textContent = n || TOTAL;
   find(".what").textContent = n ? "Project" : "Projects";
   find(".of").textContent = n ? `/${TOTAL}` : "";
@@ -272,7 +271,6 @@ function open(part, first = false) {
     body.classList.toggle("home", !part);
     piece.hidden = !part;
     piece.replaceChildren();
-    find(".title .words").textContent = part ? "Vivek Sagar" : "Design portfolio"; // a link to one project says whose it is
     title.setAttribute("aria-label", part ? "Vivek Sagar, menu" : "Design portfolio, menu");
     document.title = part ? `${WORK[part].name}, Vivek Sagar` : "Vivek Sagar, designer";
     if (part) {
@@ -324,7 +322,7 @@ function show(on, fast = false) {
   body.classList.toggle("open", on);
   body.classList.toggle("still", on);
   title.setAttribute("aria-expanded", on);
-  for (const n of [slides, piece, find(".side"), find(".logo")]) n.inert = on;
+  for (const n of [slides, piece, find(".side")]) n.inert = on;
 }
 const stop = () => { clearInterval(playing); playing = 0; };
 const step = (way) => { stop(); slide(at + way, way); };
