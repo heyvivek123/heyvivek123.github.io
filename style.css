@@ -46,11 +46,12 @@ ol, ul { list-style: none; } h1, h2, h3 { font-weight: 400; } img { display: blo
 @container slide (max-width: 340px) { .hand { left: 97%; } }
 /* The magazine's pages in a pile, each lying its own way */
 .pile { position: absolute; inset: var(--step); top: calc(var(--step) + var(--low)); bottom: calc(var(--step) - var(--low)); --low: 0px; display: grid; place-items: center; }
-.leaf { grid-area: 1 / 1; width: min(75%, 55cqh); transform: translate(calc(35% + var(--x) * 12.5% - var(--mx, 0) * var(--i) * 1.25cqmin), calc(var(--y) - var(--my, 0) * var(--i) * .25cqmin)) rotate(calc(var(--turn) + var(--my, 0) * var(--i) * .5deg)); }
+.leaf { grid-area: 1 / 1; width: min(75%, 55cqh); transform: translate(calc(var(--x) * 12.5% - var(--mx, 0) * var(--i) * 1.25cqmin), calc(var(--y) - var(--my, 0) * var(--i) * .25cqmin)) rotate(calc(var(--turn) + var(--my, 0) * var(--i) * .5deg)); }
 .leaf img { width: 100%; aspect-ratio: 1024 / 1448; opacity: 0; box-shadow: 0 1rem 4rem rgb(0 0 0 / .5); -webkit-user-drag: none; }
 @container slide (orientation: portrait) { .pile { --low: 0px; } .leaf { width: min(85%, 37cqh); transform: translate(calc(var(--x) * 10% - var(--mx, 0) * var(--i) * 1.25cqmin), calc(var(--y) - var(--my, 0) * var(--i) * .25cqmin)) rotate(calc(var(--turn) + var(--my, 0) * var(--i) * .5deg)); } }
-.opening .lap { left: 55%; } .opening .pile { top: 70px; bottom: 20px; } .opening .leaf { width: 47cqh; }
-.view .lap { left: 50%; top: 54%; width: min(80cqw, 125cqh); } .view .hand { left: 50%; top: 88%; height: 121cqh; width: auto; } .view .hand svg { --lies: -20deg; } .view .pile { inset: 0; } .view .leaf { width: 50cqh; translate: -18% 0; } .view .goods { inset: 0; } .view .goods img { width: var(--w); }
+.opening .lap { left: 50%; top: 51%; width: min(74cqw, 116cqh); } .opening .hand { left: 52%; } .opening .pile { top: 70px; bottom: 20px; } .opening .leaf { width: min(47cqh, 60cqw); } .opening .goods { left: -2.6cqmin; }
+@container slide (orientation: portrait) { .opening .lap { width: 88cqw; } .opening .hand { width: 64cqw; top: 68%; } .opening .hand svg { --lies: -20deg; } .opening .goods { left: 4%; right: 5%; } }
+.view .lap { left: 50%; top: 54%; width: min(80cqw, 125cqh); } .view .hand { left: 50%; top: 88%; height: 121cqh; width: auto; } .view .hand svg { --lies: -20deg; } .view .pile { inset: 0; } .view .leaf { width: 50cqh; } .view .goods { inset: 0; } .view .goods { left: -4cqmin; } .view .goods img { display: block !important; width: var(--w); }
 
 /* One project, opened */
 .piece { width: min(820px, 100vw - 80px); margin: 0 auto; padding: 120px 0 40px; container-type: inline-size; scroll-margin-top: 0; }
@@ -149,7 +150,7 @@ ol, ul { list-style: none; } h1, h2, h3 { font-weight: 400; } img { display: blo
   .work { width: auto; padding: 92px 20px 60px; } .work ul { grid-template-columns: 1fr; gap: 38px; margin-top: 28px; } .view { aspect-ratio: 16 / 10; }
   /* What opens a project stands in the room between the bar and the project's name */
   .opening .art { --above: 76px; --below: 110px; --room: calc(100cqh - var(--above) - var(--below)); } .opening h1, .down { left: 20px; bottom: 28px; } .opening h1 { font-size: 2.5rem; } .down { display: none; }
-  .opening .lap { width: min(150cqw, 1.5 * var(--room)); top: calc(var(--above) + var(--room) / 2); } .opening .pile { inset: var(--above) 20px var(--below); } .opening .leaf { width: min(76%, .53 * var(--room)); } .opening .goods { top: 40px; bottom: 60px; } .opening .hand { left: 80%; }
+  .opening .lap { top: calc(var(--above) + var(--room) / 2); } .opening .pile { inset: var(--above) 20px var(--below); } .opening .leaf { width: min(70%, .53 * var(--room)); } .opening .goods { top: 40px; bottom: 60px; } .opening .lap { width: min(112cqw, 1.5 * var(--room)); } .opening .hand { width: 70cqw; top: 74%; }
   .piece { width: auto; padding: 90px 20px 30px; } .piece > header { padding-bottom: 50px; } .piece > header > p { font-size: 18px; } .hint { display: block; } .piece > header dl { margin-top: 32px; } .next span { font-size: 14cqw; }
   .part { padding: 90px 0 26px; } .part:first-child { padding-top: 0; } .kit { max-width: none; padding: 14px; gap: clamp(8px, 3.4cqw, 26px); } .kit li { position: static; } .kit span { inset: -42px 0 auto auto; translate: none; }
   .phones { padding: 20px 0; } .phones .phone { width: 30%; border-width: 2px; box-shadow: 0 0 0 1px #4c4a48; }

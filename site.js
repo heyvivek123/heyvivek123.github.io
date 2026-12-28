@@ -175,10 +175,11 @@ function run(place) {
 /** Open a page. The address says which one, so that Back works and a project can be sent to somebody. */
 function open(part) {
   asked = part;
-  const was = NAMES.indexOf(here), next = NAMES.indexOf(part);
+  const left = NAMES.indexOf(here), next = NAMES.indexOf(part);
   // Between the work page and a project the picture itself grows or shrinks. From one project to the next the page changes.
-  const grows = (!here && next >= 0) || (!part && was >= 0 && scrollY < innerHeight / 2) ? arts[Math.max(was, next)] : null;
+  const grows = (!here && next >= 0) || (!part && left >= 0 && scrollY < innerHeight / 2) ? arts[Math.max(left, next)] : null;
   const change = () => {
+    const was = NAMES.indexOf(here); // asked again, as a quicker press may have changed it
     if (viewer.open) viewer.close();
     magazine?.remove();
     if (here) Parts.end(); else from = scrollY;
