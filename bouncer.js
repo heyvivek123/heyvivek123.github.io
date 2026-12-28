@@ -8,7 +8,7 @@ function Bouncer(host) {
   title.setAttribute("aria-label", title.textContent);
   for (const line of title.children) { line.ariaHidden = "true"; line.innerHTML = [...line.textContent].map((c) => c === " " ? c : `<i>${c}</i>`).join(""); }
   const letters = [...title.querySelectorAll("i")];
-  let w = 0, h = 0, top = 0, size = 12, speed = 500, field = null, ball = null, white = new Set(), done = false, frame = 0, before = 0, spare = 0, on = false, first = 0, late = 0, from = null;
+  let w = 0, h = 0, top = 0, size = 12, speed = 500, field = null, ball = null, white = new Set(), done = false, frame = 0, before = 0, spare = 0, on = false, first = 0, late = 0, waits = false, from = null;
 
   /** Where the letters are that the ball bounces off: for each place near them how far the nearest one is, and which. */
   function map() {
@@ -44,6 +44,7 @@ function Bouncer(host) {
     top = Math.max(0, document.querySelector(".cells").getBoundingClientRect().bottom - box.top); // it stays under the name and the buttons
     if (top > h / 3) top = 0;
     map();
+    if (waits) go();
     if (ball) { ball.x = Math.min(w - size, ball.x); ball.y = Math.min(h - size, ball.y); }
   }
   function head(x, y) { const l = Math.hypot(x, y) || 1; ball.vx = x / l * speed; ball.vy = y / l * speed; }
@@ -84,7 +85,8 @@ function Bouncer(host) {
     frame = on ? requestAnimationFrame(run) : 0;
   }
   function go() {
-    if (!on || !field || calm.matches) return;
+    waits = on && !field; // the first page: the letters may not be there yet
+    if (!on || !field || ball || calm.matches) return;
     ball = { x: w * (.25 + Math.random() * .5), y: -size, vx: 0, vy: 0 };
     edge(0, 1); before = 0; frame = requestAnimationFrame(run);
   }
@@ -93,6 +95,6 @@ function Bouncer(host) {
   document.fonts.ready.then(() => new ResizeObserver(() => { clearTimeout(late); late = setTimeout(build, w ? 120 : 0); }).observe(host));
   return {
     start() { if (on) return; on = true; clearTimeout(first); first = setTimeout(go, 700); },
-    stop() { on = false; clearTimeout(first); cancelAnimationFrame(frame); frame = 0; ball = null; g.clearRect(0, 0, w, h); white.clear(); for (const letter of letters) letter.classList.remove("white"); done = false; if (w) map(); },
+    stop() { on = false; clearTimeout(first); cancelAnimationFrame(frame); frame = 0; ball = null; g.clearRect(0, 0, w, h); white.clear(); for (const letter of letters) letter.classList.remove("white"); done = false; if (host.clientWidth && field) map(); },
   };
 }

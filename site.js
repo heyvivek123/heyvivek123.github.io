@@ -93,7 +93,7 @@ const MAIN = { rybbon: LAPTOP, amplify: '<div class="pile"></div>', inkmation: G
 const quiet = matchMedia("(prefers-reduced-motion: reduce)"), body = document.body;
 const find = (what) => document.querySelector(what);
 const slides = find(".slides"), piece = find(".piece"), menu = find(".menu"), list = find(".list"), cta = find(".cta"), title = find(".title"), tuck = find(".tuck");
-let at = 1, here = "", magazine = null, running = null, playing = 0; // which slide is in front (the first project from the start), and which project is open
+let at = 0, here = "", magazine = null, running = null; // which slide is in front (the home page from the start), and which project is open
 
 slides.innerHTML = '<section class="slide hero"><div><h1 class="greeting"><span>Hi, I’m Vivek,</span> <span>a visual designer</span> <span>based in Delhi.</span></h1></div></section>'
   + NAMES.map((n) => `<section class="slide" aria-label="${WORK[n].name}"><div>${MAIN[n]}<div class="intro"><h2>${WORK[n].name}</h2><p>${WORK[n].short} <a href="#${n}">View project <svg viewBox="0 0 11 8" fill="none" stroke="currentColor" aria-hidden="true"><path d="M0 4h10M7 1l3 3-3 3"/></svg></a></p></div></div></section>`).join("");
@@ -253,11 +253,9 @@ function tell() {
 
 /** Bring a slide to the front. The old one goes back and the new one comes from in front, or the other way round. */
 function slide(to, way = to > at ? 1 : -1) {
-  if (at === 0 && to < 0) to = TOTAL; // back from the home page
-  to = (to - 1 + TOTAL) % TOTAL + 1; // the last is followed by the first
-  bring(to, way);
+  bring((to + TOTAL + 1) % (TOTAL + 1), way); // the last is followed by the home page
 }
-/** The home page: black, with nothing on it yet. Only its button leads there. */
+/** The home page, which is where one arrives. */
 const home = () => bring(0, -1);
 function bring(to, way) {
   if (to === at) return;
@@ -283,7 +281,7 @@ const COLOUR = { rybbon: "#4fb9cf", amplify: "#e03a3a", inkmation: "#f08a2c", ro
 let moving = null; // the change from one page to another that is under way
 let crossing = 0; // to which side one goes, while it is asked for at an edge
 let going = ""; // the page that is asked for, which is not there yet while the old one fades
-function open(part, first = false) {
+function open(part, first = false, work = false) {
   going = part;
   const change = () => {
     if (viewer.open) viewer.close();
@@ -292,7 +290,7 @@ function open(part, first = false) {
     running?.();
     running = null;
     magazine = null;
-    if (!part && here) { all[at].classList.remove("on"); at = first ? 0 : NAMES.indexOf(here) + 1 || at; all.forEach((s, i) => { s.classList.remove("before", "after"); s.classList.toggle("on", i === at); }); }
+    if (!part && here) { all[at].classList.remove("on"); at = first ? 0 : NAMES.indexOf(here) + 1 || at || +work; all.forEach((s, i) => { s.classList.remove("before", "after"); s.classList.toggle("on", i === at); }); }
     const from = NAMES.indexOf(here);
     here = part;
     body.classList.toggle("page", !!part);
@@ -318,7 +316,7 @@ function open(part, first = false) {
       if (part === "amplify") running = Prop(part, viewer);
       if (pages) magazine = new Magazine(pages, PAGES, name, ease);
     }
-    if (part) { deal(); Motion(piece, !!WORK[part]); } else enter(at, true);
+    if (part) { deal(); bouncer.stop(); Motion(piece, !!WORK[part]); } else enter(at, true);
     scrollTo(0, 0);
     tell();
     if (WORK[part]) hint();
@@ -384,25 +382,23 @@ function reach() { // the keyboard passes by what is out of sight
   find(".cells").inert = away;
 }
 tuck.onclick = () => {
-  stop();
   const away = root.classList.toggle("tucked");
   tuck.setAttribute("aria-expanded", !away);
   tuck.title = away ? "Show the panel" : "Hide the panel";
   reach();
 };
 wide.addEventListener("change", reach);
-const stop = () => { clearInterval(playing); playing = 0; };
-const step = (way) => { stop(); slide(at + way, way); };
+const step = (way) => slide(at + way, way);
 
 document.addEventListener("click", (e) => {
   const link = e.target.closest("a[href^='#']");
   if (!link) return;
   const to = link.hash.slice(1), index = NAMES.indexOf(to) + 1;
-  if (link.closest(".list") && !here) { e.preventDefault(); stop(); slide(index); return; } // the first press shows its slide
+  if (link.closest(".list") && !here) { e.preventDefault(); slide(index); return; } // the first press shows its slide
   if (!to) {
     e.preventDefault();
     const first = !link.matches("[data-work]"); // home is a page of its own, work is the project where one was, or the first
-    if (here) { history.pushState(null, "", location.pathname); open("", first); } else { stop(); if (first) home(); else if (!at) slide(1); }
+    if (here) { history.pushState(null, "", location.pathname); open("", first, !first); } else { if (first) home(); else if (!at) slide(1); }
     show(false, true);
   } else if (to === here) { show(false, true); scrollTo(0, 0); }
   else if (body.classList.contains("open")) { location.hash = to; setTimeout(show, 60, false, true); }
@@ -412,7 +408,7 @@ cta.onclick = () => {
   else location.hash = NAMES[Math.max(at, 1) - 1];
 };
 title.onclick = () => show(!body.classList.contains("open"));
-const read = () => { const to = location.hash.slice(1), part = pageOf(to) ? to : ""; if (part !== going) { stop(); open(part); show(false, true); } };
+const read = () => { const to = location.hash.slice(1), part = pageOf(to) ? to : ""; if (part !== going) { open(part); show(false, true); } };
 addEventListener("hashchange", read);
 addEventListener("popstate", read);
 
@@ -443,7 +439,7 @@ addEventListener("pointerup", (e) => {
   if (!was || here) return;
   const x = was.x - e.clientX, y = was.y - e.clientY, far = Math.abs(x) > Math.abs(y) ? x : y;
   if (Math.abs(far) > 36) step(Math.sign(far));
-  else if (Math.hypot(x, y) < 6 && was.main) { stop(); cta.click(); }
+  else if (Math.hypot(x, y) < 6 && was.main) cta.click();
 });
 addEventListener("pointercancel", () => { held = null; });
 addEventListener("keydown", (e) => {
@@ -473,7 +469,4 @@ all[at].classList.add("on");
 tell();
 read();
 if (!here) enter(at, true);
-// It leafs through the projects by itself until somebody does something, with the keyboard too.
-document.addEventListener("focusin", stop);
-if (!here && !quiet.matches) playing = setInterval(() => { if (!document.hidden && !body.classList.contains("open")) slide(at + 1, 1); }, 7500);
 }
