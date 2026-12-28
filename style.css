@@ -70,6 +70,7 @@ ol, ul { list-style: none; } h1, h2, h3 { font-weight: 400; } img { display: blo
 .intro p { margin-top: 15px; max-width: 15em; font-size: .9375rem; line-height: 1.1; letter-spacing: -.01em; }
 .intro a { display: block; width: fit-content; position: relative; margin-top: 15px; color: var(--grey); pointer-events: auto; } .intro a::after { content: ""; position: absolute; inset: -15px; } /* easier to press than it looks */ .intro svg { height: .55em; margin-left: .1em; }
 .greeting { position: absolute; left: 50%; top: 50%; width: max-content; translate: -50% -50%; margin: 0; text-align: center; font-size: min(7.4cqw, clamp(1.875rem, 4cqw, 3.75rem)); font-weight: 400; line-height: 1.18; letter-spacing: -.035em; } .greeting span { display: block; white-space: nowrap; } /* the home page: one sentence in the middle */
+.bouncing { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; mix-blend-mode: difference; } .greeting i { font-style: normal; color: #64615d; transition: color .35s; } .greeting i.white { color: inherit; } @media (prefers-reduced-motion: reduce) { .greeting i { color: inherit; } } .greeting { pointer-events: none; user-select: none; -webkit-user-select: none; }
 .slide h2 { font-size: 3rem; line-height: .9; letter-spacing: var(--tight); text-transform: uppercase; }
 /* The one thing on a slide. It drifts away from the pointer and turns a little. */
 .main { position: absolute; translate: calc(-50% - var(--mx, 0) * 2cqmin) calc(-50% - var(--my, 0) * .5cqmin); cursor: pointer; -webkit-user-drag: none; }
@@ -310,7 +311,7 @@ ol, ul { list-style: none; } h1, h2, h3 { font-weight: 400; } img { display: blo
 /* The panel at the side, calm: names in a column, one light button, one line of facts. On a phone it is a bar and stays as it is.
    --open goes from 1 to 0 while the panel goes away. What stands beside it is laid out with --taken, and so moves along. */
 @property --open { syntax: "<number>"; inherits: true; initial-value: 1; }
-.tuck { display: none; } .hero { visibility: visible; pointer-events: none; } /* the name of the site, for who listens to the page */
+.tuck { display: none; } .hero { visibility: visible; pointer-events: none; } .hero.on { pointer-events: auto; }
 @media (min-width: 666px) {
   :root { --side: max(13.3rem, 200px); --taken: calc(var(--side) * var(--open)); --away: calc(var(--side) - var(--taken)); transition: --open var(--slow) var(--smooth); } .tucked { --open: 0; }
   .side { transform: translateX(var(--away)); }

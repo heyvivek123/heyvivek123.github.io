@@ -165,7 +165,9 @@ const reel = [...[...film.querySelectorAll("g > g > image")].slice(0, PIECES.len
     return part;
   });
 /** What is on a slide comes in, or goes the way it came. */
+const bouncer = Bouncer(all[0]);
 function enter(index, on) {
+  if (!index) { if (on) bouncer.start(); else bouncer.stop(); return; }
   if (index === piled) { heap(on); return; }
   if (index === filmed && !quiet.matches) for (const part of reel) { if (on) { part.currentTime = 0; part.play(); } else part.pause(); }
   if (on) for (const come of comes[index]) { come.currentTime = 0; if (quiet.matches) come.finish(); else come.play(); }
