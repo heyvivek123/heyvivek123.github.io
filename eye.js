@@ -1,6 +1,8 @@
 "use strict";
 /* The cursor of the Inkmation page: the face from the Tetrix logo, in the opposite colour of whatever it is over. Its eye turns
    to what there is to see, and opens wide over what can be pressed. */
+const FACE = `<svg viewBox="98 90 780 780" fill="#fff"><path fill-rule="evenodd" d="M833 480C833 668 680 815 488 815S142 668 142 480C142 335 203 215 270 153Q302 125 313 172Q322 225 331 310Q400 272 488 272T645 310Q654 225 663 172Q674 125 706 153C773 215 833 335 833 480ZM300 488C352 408 412 357 488 357S624 408 672 488C624 562 562 604 488 604S352 562 300 488Z"/>
+    <clipPath id="lids"><path d="M300 488C352 408 412 357 488 357S624 408 672 488C624 562 562 604 488 604S352 562 300 488Z"/></clipPath><g clip-path="url(#lids)"><ellipse/></g></svg>`;
 const Eye = (() => {
   const SIZE = 48, still = matchMedia("(prefers-reduced-motion: reduce)"), root = document.documentElement;
   let mouse = null; // where it was last, on any page, so that the face is there at once
@@ -9,8 +11,7 @@ const Eye = (() => {
   face.className = "face";
   face.ariaHidden = "true";
   // The eye is a hole in the face, and the pupil is seen only inside it.
-  face.innerHTML = `<svg viewBox="98 90 780 780" fill="#fff"><path fill-rule="evenodd" d="M833 480C833 668 680 815 488 815S142 668 142 480C142 335 203 215 270 153Q302 125 313 172Q322 225 331 310Q400 272 488 272T645 310Q654 225 663 172Q674 125 706 153C773 215 833 335 833 480ZM300 488C352 408 412 357 488 357S624 408 672 488C624 562 562 604 488 604S352 562 300 488Z"/>
-    <clipPath id="lids"><path d="M300 488C352 408 412 357 488 357S624 408 672 488C624 562 562 604 488 604S352 562 300 488Z"/></clipPath><g clip-path="url(#lids)"><ellipse/></g></svg>`;
+  face.innerHTML = FACE;
   const pupil = face.querySelector("ellipse");
 
   /** Let it look at the middle of what is in sight of this part of the page. Gives back how to stop. */

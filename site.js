@@ -246,6 +246,8 @@ function slide(to, way = to > at ? 1 : -1) {
   tell();
 }
 /** Open a project. The address says which one, so that Back works and a project can be sent to somebody. */
+const COLOUR = { rybbon: "#4fb9cf", amplify: "#e03a3a", inkmation: "#f08a2c", rove: "#a7f07e" }; // the light at the edge has the colour of where it leads
+let crossing = 0; // to which side one goes, while it is asked for at an edge
 let going = ""; // the page that is asked for, which is not there yet while the old one fades
 function open(part, first = false) {
   going = part;
@@ -275,15 +277,28 @@ function open(part, first = false) {
       const app = piece.querySelector(".window");
       if (app) { const rest = run(app), back = Ball(app.querySelector("iframe"), viewer); running = () => { rest(); back(); }; }
       if (part === "inkmation") { const rest = Eye(piece.querySelector(".shots"), viewer), dry = Ink(); running = () => { rest(); dry(); }; }
-      if (part === "rove") running = Line(from);
+      if (part === "rove") { const rest = Line(from), back = Prop(part, viewer); running = () => { rest(); back(); }; }
+      if (part === "amplify") running = Prop(part, viewer);
       if (pages) magazine = new Magazine(pages, PAGES, name, ease);
     }
     if (part) { deal(); Motion(piece); } else enter(at, true);
     scrollTo(0, 0);
     tell();
+    if (WORK[part]) hint();
   };
-  document.documentElement.classList.toggle("back", !part || (!!here && NAMES.indexOf(here) - NAMES.indexOf(part) === 1));
-  if (document.startViewTransition && !quiet.matches && !body.classList.contains("open")) document.startViewTransition(change).ready.catch(() => {}); else change(); // a quicker press skips it
+  // From one page to another each project comes in its own way, see cross.js. From and to the start it comes closer or goes away.
+  const way = here && part ? crossing || (NAMES[(NAMES.indexOf(here) + 1) % TOTAL] === part || NAMES.indexOf(part) > NAMES.indexOf(here) ? 1 : -1) : 0, root = document.documentElement;
+  crossing = 0;
+  root.classList.toggle("back", !part);
+  root.classList.toggle("cross", !!way);
+  root.classList.toggle("leftward", way < 0);
+  root.dataset.to = way ? part : "";
+  if (document.startViewTransition && !quiet.matches && !body.classList.contains("open")) {
+    const ray = way ? el("div", { className: `ray ${part}`, ariaHidden: "true" }) : null;
+    const move = document.startViewTransition(() => { document.querySelector(".ray")?.remove(); change(); if (ray) body.append(ray); }); // a quicker press skips it
+    move.ready.then(() => { if (way && part === "inkmation") { const pen = scribble(way); move.finished.finally(() => pen.cancel()); } }, () => {}); // otherwise it would cut the next page too
+    move.finished.finally(() => ray?.remove());
+  } else change();
 }
 
 /** A picture at a size where its words can be read, to be moved about. It opens at the place that was pressed. */
@@ -399,6 +414,18 @@ addEventListener("keydown", (e) => {
   if (way) { e.preventDefault(); if (!e.repeat) step(way); }
 });
 
+const beside = (way) => { // what lies past the left or the right edge
+  if (body.classList.contains("open") || viewer.open) return null;
+  const index = here ? NAMES.indexOf(here) : at - 1, name = NAMES[here === "about" ? (way > 0 ? 0 : TOTAL - 1) : (index + way + TOTAL) % TOTAL];
+  return { part: name, name: WORK[name].name, colour: COLOUR[name] };
+};
+const hint = Edges(beside, (way) => {
+  const to = beside(way);
+  if (!to) return;
+  if (!here) return step(way);
+  crossing = way;
+  location.hash = to.part;
+});
 menu.classList.add("up");
 body.className = "home";
 deal();
