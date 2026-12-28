@@ -87,7 +87,7 @@ ol, ul { list-style: none; } h1, h2, h3 { font-weight: 400; } img { display: blo
 /* One project, opened */
 .piece { margin: calc(var(--frame) + var(--bar)) calc(var(--frame) + var(--side)) var(--frame) var(--frame); --column: clamp(640px, 56vw, 1000px); padding: var(--step) max(var(--step), (100vw - 2 * var(--frame) - var(--side) - var(--column)) / 2); min-height: calc(100dvh - 2 * var(--frame) - var(--bar)); container-type: inline-size; } /* a column in the middle, so that a whole picture is in sight */
 .piece > header { display: grid; grid-template-columns: 4fr 8fr; padding: 62px 0 77px; }
-.piece h1 { font-size: min(54px, 5.8cqw); line-height: .86; letter-spacing: var(--tight); text-transform: uppercase; color: var(--moss); overflow-wrap: anywhere; }
+.piece h1 { font-size: min(54px, 5.8cqw); line-height: .86; letter-spacing: var(--tight); text-transform: uppercase; color: var(--tint); overflow-wrap: anywhere; }
 .facts { border-left: var(--thin); padding: 4px 0 4px var(--step); }
 .facts p { font-size: min(18px, 1.125rem); line-height: 1.24; max-width: 36em; } .facts a { text-decoration: underline; text-underline-offset: 2px; }
 @media (hover: hover) { .intro a:hover { color: var(--paper); } .facts a:hover { background: var(--paper); color: var(--ink); } }
@@ -110,7 +110,7 @@ ol, ul { list-style: none; } h1, h2, h3 { font-weight: 400; } img { display: blo
 .viewer button { position: fixed; top: var(--frame); right: var(--frame); padding: 16px 20px; border: var(--hair); background: var(--ink); font-size: .8125rem; line-height: 1; letter-spacing: .016em; text-transform: uppercase; } .viewer button:is(:hover, :active) { background: var(--paper); color: var(--ink); }
 /* The end of a project: the next one, and a way to write */
 .end { margin-top: min(150px, 17vh); border-top: var(--thin); } .next { display: block; padding: 30px 0 45px; } .next small { font-size: var(--label); line-height: 1; letter-spacing: var(--wide); text-transform: uppercase; color: var(--grey); }
-.next > span { display: flex; align-items: center; justify-content: space-between; margin-top: 30px; font-size: min(72px, 13cqw); line-height: .86; letter-spacing: var(--tight); text-indent: -.05em; text-transform: uppercase; } .next b { font-weight: 400; } .next svg { flex: none; height: .6em; overflow: visible; } .next path { vector-effect: non-scaling-stroke; }
+.next > span { display: flex; align-items: center; justify-content: space-between; margin-top: 30px; font-size: min(72px, 13cqw); line-height: .86; letter-spacing: var(--tight); text-indent: -.05em; text-transform: uppercase; } .next b { font-weight: 400; color: var(--tint); } .intro h2 { color: var(--tint); } .next svg { flex: none; height: .6em; overflow: visible; } .next path { vector-effect: non-scaling-stroke; }
 @media (hover: hover) { .next:hover path { fill: currentColor; } .end p a:hover { background: var(--paper); color: var(--ink); } }
 .end p { padding: 22px 0 15px; border-top: var(--thin); font-size: min(18px, 1.125rem); line-height: 1.24; color: var(--grey); } .end p a { color: var(--paper); text-decoration: underline; text-underline-offset: 2px; white-space: nowrap; }
 .phone { aspect-ratio: 390 / 844; overflow: hidden; border-radius: 13% / 6%; border: 5px solid #000; box-shadow: 0 0 0 2px #4c4a48; } .phone img { width: 100%; }
@@ -300,16 +300,21 @@ ol, ul { list-style: none; } h1, h2, h3 { font-weight: 400; } img { display: blo
 }
 @media (hover: hover) { .onward :enabled:hover { background: var(--paper); color: var(--ink); } }
 
-/* What comes into sight moves into its place, once. See motion.js. Words rise out of a line. The first picture of a project unrolls as paper
-   does, and the first pages of the magazine open from their fold. */
+@property --shown { syntax: "<percentage>"; inherits: false; initial-value: 160%; }
+/* What comes into sight moves into its place, once. See motion.js. Words rise out of a line. The first picture of a project comes from
+   above, and the first pages of the magazine open from their fold. */
 @media (prefers-reduced-motion: no-preference) {
   .word { display: inline-block; text-indent: 0; clip-path: inset(-.12em -.1em); } .word > span { display: inline-block; } .waits .word > span { transform: translateY(125%); } .comes .word > span { transition: transform .9s cubic-bezier(.2, .7, .2, 1) calc(var(--nth) * 70ms); }
   .rises.waits { opacity: 0; translate: 0 22px; } .rises.comes { transition: opacity .7s ease calc(var(--nth) * 80ms), translate .9s cubic-bezier(.2, .7, .2, 1) calc(var(--nth) * 80ms); }
-  .rolls { clip-path: inset(0); } .rolls.waits { clip-path: inset(0 0 100%); } .opens { clip-path: inset(0); } .opens.waits { clip-path: inset(0 50%); } :is(.rolls, .opens).comes { transition: clip-path 1.1s var(--smooth) calc(var(--nth) * 110ms); }
-  /* The menu: its lines rise and its pictures unroll while it comes down */
+  /* A wide soft edge goes over the picture. --shown is how far it has come; at 160% all of it is past. */
+  .rolls, .three img { --edge: linear-gradient(#000 calc(var(--shown) - 60%), transparent var(--shown)); -webkit-mask-image: var(--edge); mask-image: var(--edge); }
+  .opens { --stops: #000 calc(var(--shown) - 60%), transparent var(--shown); --edge: linear-gradient(to left, var(--stops)), linear-gradient(to right, var(--stops)); -webkit-mask: var(--edge); mask: var(--edge); -webkit-mask-size: 50.1% 100%; mask-size: 50.1% 100%; -webkit-mask-position: 0 0, 100% 0; mask-position: 0 0, 100% 0; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
+  :is(.rolls, .opens).waits { --shown: 0%; } :is(.rolls, .opens).comes { transition: --shown 1.5s cubic-bezier(.35, 0, .25, 1); }
+  .fades.waits { opacity: 0; } .fades.comes { transition: opacity .9s ease .45s; }
+  /* The menu: its lines rise and its pictures come in while it comes down */
   .go, .nums a { clip-path: inset(-.08em 0); } .menu :is(.go, .nums a) > * { transition: transform .9s cubic-bezier(.2, .7, .2, 1) calc(.3s + var(--nth, 0) * 60ms), translate .5s var(--smooth); } .nums a:nth-child(2) { --nth: 1; } .nums a:nth-child(3) { --nth: 2; } .nums a:nth-child(4) { --nth: 3; }
-  .three img { clip-path: inset(0); transition: clip-path 1s var(--smooth) calc(.35s + var(--nth, 0) * 110ms); } .three a:nth-child(2) { --nth: 1; } .three a:nth-child(3) { --nth: 2; } .three a:nth-child(4) { --nth: 3; }
-  .menu.up :is(.go, .nums a) > * { transform: translateY(130%); transition: transform 0s .75s; } .menu.up .three img { clip-path: inset(0 0 100%); transition: clip-path 0s .75s; }
+  .three img { transition: --shown 1.3s cubic-bezier(.35, 0, .25, 1) calc(.35s + var(--nth, 0) * 110ms); } .three a:nth-child(2) { --nth: 1; } .three a:nth-child(3) { --nth: 2; } .three a:nth-child(4) { --nth: 3; }
+  .menu.up :is(.go, .nums a) > * { transform: translateY(130%); transition: transform 0s .75s; } .menu.up .three img { --shown: 0%; transition: --shown 0s .75s; }
   .next svg { transition: translate .5s var(--smooth); }
 }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) { .next:hover svg { translate: 12px; } .go:hover svg { translate: 14px; } }

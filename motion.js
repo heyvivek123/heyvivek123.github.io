@@ -28,7 +28,7 @@ const Motion = (() => {
       node.classList.add("comes");
       node.offsetWidth;
       node.classList.remove("waits");
-      setTimeout(() => node.classList.remove("comes", "rolls", "opens", "rises"), LONGEST);
+      setTimeout(() => node.classList.remove("comes", "rolls", "opens", "rises", "fades"), LONGEST);
     };
     // By its place on the page: what is rolled up counts as out of sight for the browser's own way to tell.
     const look = () => {
@@ -36,7 +36,7 @@ const Motion = (() => {
       waiting = waiting.filter((node) => {
         const { top, bottom } = node.getBoundingClientRect();
         if (top > innerHeight * .93) return true;
-        if (bottom < 0) node.classList.remove("waits", "rolls", "opens", "rises"); // passed already, so it is simply there on the way back
+        if (bottom < 0) node.classList.remove("waits", "rolls", "opens", "rises", "fades"); // passed already, so it is simply there on the way back
         else come(node);
         return false;
       });
@@ -64,6 +64,8 @@ const Motion = (() => {
     // Only the first picture of a project: the others are there at once, so that nobody waits for them.
     const first = page.querySelector(".tour, .shots figure img, .long img");
     if (first) wait([first], first.closest(".sheet") ? "opens" : "rolls");
+    // What stands right under it on the first screen fades in with it, so that there is no hard edge beside the soft one.
+    wait([...page.querySelectorAll(".long img")].filter((img) => img !== first && img.getBoundingClientRect().top + scrollY < innerHeight), "fades");
     sized.observe(page); // looks at once, and again when something above changes its height
   };
 })();
