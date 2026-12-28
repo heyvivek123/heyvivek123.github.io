@@ -72,107 +72,75 @@ const GOODS = `<div class="main goods">${STICKERS.map(([name, x, y, wide, turn, 
 const MAIN = { rybbon: LAPTOP, amplify: '<div class="pile"></div>', inkmation: GOODS, rove: PHONE };
 const quiet = matchMedia("(prefers-reduced-motion: reduce)"), body = document.body;
 const find = (what) => document.querySelector(what);
-const slides = find(".slides"), piece = find(".piece"), menu = find(".menu"), list = find(".list"), cta = find(".cta"), title = find(".title");
-let at = 0, here = "", magazine = null, running = null, playing = 0; // which slide is in front, and which project is open
+const work = find(".work"), opening = find(".opening"), piece = find(".piece");
+let here = "", asked = "", magazine = null, running = null, from = 0; // the open page, what runs on it, and how far down the work page one was
 
-slides.innerHTML = '<section class="slide hero"><div><h1 class="said">Vivek Sagar, design portfolio</h1></div></section>'
-  + NAMES.map((n) => `<section class="slide" aria-label="${WORK[n].name}"><div>${MAIN[n]}<div class="intro"><h2>${WORK[n].name}</h2><p>${WORK[n].short} <a href="#${n}">View project <svg viewBox="0 0 11 8" fill="none" stroke="currentColor" aria-hidden="true"><path d="M0 4h10M7 1l3 3-3 3"/></svg></a></p></div></div></section>`).join("");
-const all = [...slides.children], pile = find(".pile"), piled = [...slides.children].indexOf(pile.closest(".slide"));
-find(".list ol").innerHTML = NAMES.map((n, i) => `<li><a href="#${n}"><span>0${i + 1}</span>${WORK[n].name}</a></li>`).join("");
-find(".kinds").innerHTML = ["Motion", "Visual", "Product"].map((k) => `<li>${k}</li>`).join("");
-menu.innerHTML = `<div class="hello"><a class="go" href="#rybbon"><span>See my work</span>${ARROW}</a><h2>Motion Visual Product</h2>
-  <div class="nums">${NAMES.map((n, i) => `<a href="#${n}"><i>0</i><b>${i + 1}</b><span>/${WORK[n].name}</span></a>`).join("")}</div></div>
-  <div class="strip"><div class="ways">${[-1, 1].map((way) => `<button data-to="${way}" aria-label="${way < 0 ? "Projects before" : "More projects"}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="${way < 0 ? "M20 12H4M10 6l-6 6 6 6" : "M4 12h16M14 6l6 6-6 6"}"/></svg></button>`).join("")}</div>
-  <div class="three"><a href="#rybbon">See how Rybbon looks<img src="w/desk-dark.webp" alt=""></a><a href="#amplify">Leaf through Amplify<img src="a/1.webp" alt=""></a><a href="#inkmation">Step into Inkmation<img src="k/cover.webp" alt=""></a><a href="#rove">Ride with Rove<img src="t/0.webp" alt=""></a></div></div>
-  <div class="low">${find(".cells").innerHTML.replace(/^(.*?<\/a>){2}/s, "")}</div>`;
+// All projects, to choose from. The picture of each is the one that later opens it, large.
+const CARDS = { rybbon: ["App, 2026", "A Mac and a Windows PC, working as one."], amplify: ["Magazine, 2025", "A trend forecast about dressing loud."], inkmation: ["Branding, 2026", "A creative event about illustration and animation."], rove: ["App", "Quick and easy transit across Delhi."] };
+work.innerHTML = `<h1>Work</h1><ul>${NAMES.map((n) => `<li><a href="#${n}"><div class="view"><div class="art">${MAIN[n]}</div></div><h2>${WORK[n].name}</h2><small>${CARDS[n][0]}</small><p>${CARDS[n][1]}</p></a></li>`).join("")}</ul>`;
+const views = [...work.querySelectorAll(".view")], arts = views.map((v) => v.firstChild), pile = find(".pile");
 
-// The row of pictures goes sideways, one picture at a time. An arrow with nothing more on its side is dimmed.
-const row = find(".three"), ways = [...document.querySelectorAll(".ways button")];
-const ends = () => { ways[0].disabled = row.scrollLeft < 4; ways[1].disabled = row.scrollLeft > row.scrollWidth - row.clientWidth - 4; };
-for (const way of ways) way.onclick = () => row.scrollBy({ left: way.dataset.to * row.firstElementChild.offsetWidth, behavior: quiet.matches ? "auto" : "smooth" });
-row.addEventListener("scroll", ends);
-new ResizeObserver(ends).observe(row);
-
-let leaves = [], fresh = false; // how each page of the pile lands, and whether they still wait
-/** Another pile: a page of each colour by chance and the cover on top, each lying its own way. */
-function deal() {
+/** The pile: a page of each colour by chance and the cover on top, each lying its own way. */
+const leaves = (() => {
   const any = () => Math.random() * 2 - 1, one = (from) => from.splice(Math.floor(Math.random() * from.length), 1)[0];
   const rest = Object.keys(COLOURS), last = one(rest.filter((c) => c !== "red")), colours = rest.filter((c) => c !== last); // the cover has a red edge, so the red page never lies right under it
   const names = [...[1, 2, 3].map(() => one(colours)), last].map((c) => PAGES[one([...COLOURS[c]])]).concat(PAGES[0]);
-  for (const a of leaves) a.cancel();
   pile.innerHTML = names.map((name, i) => `<div class="leaf" style="--i:${i + 1};--x:${any()};--y:${any() * 5}%;--turn:${25 + any() * 15}deg"><img src="${name}" alt=""></div>`).join("");
-  leaves = [...pile.querySelectorAll("img")].map((img, i) => {
+  return [...pile.querySelectorAll("img")].map((img, i) => {
     // From larger, turned and at one side to its place. It can be seen long before it lies still.
     const side = any() * 50, turned = any() * 10, frames = Array.from({ length: 41 }, (_, k) => {
       const at = 1 - (1 - k / 40) ** 3, rest = (1 - at) ** 3;
       return { opacity: Math.min(1, (at * 2) ** 3), transform: `translateX(${side * rest}%) rotate(${turned * rest}deg) scale(${1 + rest / 3})` };
     });
-    const leaf = img.animate(frames, { duration: 1250, delay: i * 500, endDelay: (4 - i) * 500, fill: "both" });
-    leaf.pause();
-    return leaf;
+    return img.animate(frames, { duration: 1250, delay: i * 500, fill: "both" });
   });
-  fresh = true;
-}
-// A single picture rises from below while its slide comes closer.
-const rises = all.map((s) => {
-  const rise = s.querySelector(".main:not(.goods)")?.animate([{ transform: "translateY(66.6%)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 1500, easing: "cubic-bezier(.3333, 1, .6667, 1)", fill: "both" });
-  rise?.pause();
-  return rise;
-});
-// Parts that come one after another, each in its place at once and quickly there.
-const comes = all.map((s) => [...s.querySelectorAll("[data-at]")].map((node) => {
-  const come = node.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 250, delay: node.dataset.at * 1000, easing: "ease-in-out", fill: "both" });
-  come.pause();
-  return come;
-}));
-// The film on the phone: how much each part shows, and at which second. A piece is there from one moment to the next.
-const film = find(".hand"), filmed = all.indexOf(film.closest(".slide")), LONG = 6.8;
+})();
+// How each picture comes together: it rises from below, its parts come one after another, and the phone shows a small film.
+const film = find(".hand"), LONG = 6.8;
 const reel = [...[...film.querySelectorAll("g > g > image")].slice(0, PIECES.length).map((node, i) => [node, [[0, 0], [PIECES[i][1], 0], [PIECES[i][1], 1], [2.25, 1], [2.25, 0], [LONG, 0]]]),
   [film.querySelector(".splash"), [[0, 0], [2.25, 0], [2.7, 1], [LONG, 1]]], [film.querySelector(".splash image"), [[0, 1], [3.3, 1], [3.45, 0], [LONG, 0]]],
   [film.querySelector(".app"), [[0, 0], [3.4, 0], [3.85, 1], [LONG, 1]]]]
-  .map(([node, marks]) => {
-    const part = node.animate(marks.map(([second, opacity]) => ({ opacity, offset: second / LONG })), { duration: LONG * 1000, iterations: Infinity });
-    part.pause();
-    if (quiet.matches) part.cancel();
-    return part;
-  });
-/** What is on a slide comes in, or goes the way it came. */
-function enter(index, on) {
-  if (index === piled) { heap(on); return; }
-  if (index === filmed && !quiet.matches) for (const part of reel) { if (on) { part.currentTime = 0; part.play(); } else part.pause(); }
-  if (on) for (const come of comes[index]) { come.currentTime = 0; if (quiet.matches) come.finish(); else come.play(); }
-  const rise = rises[index];
-  if (!rise) return;
-  if (!on) { rise.reverse(); return; }
-  rise.playbackRate = 1;
-  rise.currentTime = 0;
-  if (quiet.matches) rise.finish(); else rise.play();
+  .map(([node, marks]) => node.animate(marks.map(([second, opacity]) => ({ opacity, offset: second / LONG })), { duration: LONG * 1000, fill: "both" }));
+const moves = arts.map((art) => [
+  ...[...art.querySelectorAll(".main:not(.goods, .pile)")].map((node) => node.animate([{ transform: "translateY(66.6%)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 1500, easing: "cubic-bezier(.3333, 1, .6667, 1)", fill: "both" })),
+  ...[...art.querySelectorAll("[data-at]")].map((node) => node.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 250, delay: node.dataset.at * 1000, easing: "ease-in-out", fill: "both" })),
+  ...(art.contains(pile) ? leaves : []), ...(art.contains(film) ? reel : [])]);
+/** On its card a picture is whole. */
+const whole = (i) => { for (const move of moves[i]) move.finish(); };
+/** Opened, it comes together from the start, once it is nearly as large as the screen. */
+function play(i) {
+  if (quiet.matches) return;
+  for (const move of moves[i]) { move.pause(); move.currentTime = 0; }
+  const images = [...arts[i].querySelectorAll("img")].map((img) => img.decode().catch(() => {}));
+  Promise.all([...images, new Promise((done) => setTimeout(done, 450))]).then(() => { if (here === NAMES[i]) for (const move of moves[i]) move.play(); });
 }
-/** The pages land one after another, or go the way they came. */
-async function heap(on) {
-  if (!on) { if (!fresh) for (const a of leaves) a.reverse(); return; }
-  if (!fresh) deal();
-  const mine = leaves;
-  await Promise.all([...pile.querySelectorAll("img")].map((img) => img.decode().catch(() => {})));
-  if (mine !== leaves || at !== piled || here) return;
-  fresh = false;
-  for (const a of leaves) if (quiet.matches) a.finish(); else a.play();
-}
-// The pictures follow the pointer a little, the upper pages of the pile more than the lower ones.
-const goal = { x: 0, y: 0 }, now = { x: 0, y: 0 };
-let follows = 0;
+arts.forEach((_, i) => whole(i));
+
+// The picture under the pointer follows it a little.
+const goal = { x: 0, y: 0 }, now = arts.map(() => ({ x: 0, y: 0 }));
+let over = -1, follows = 0;
 const follow = () => {
-  now.x += (goal.x - now.x) * .1;
-  now.y += (goal.y - now.y) * .1;
-  slides.style.setProperty("--mx", now.x.toFixed(4));
-  slides.style.setProperty("--my", now.y.toFixed(4));
-  follows = Math.hypot(goal.x - now.x, goal.y - now.y) > .001 ? requestAnimationFrame(follow) : 0;
+  let far = 0;
+  now.forEach((n, i) => {
+    const x = (i === over ? goal.x : 0) - n.x, y = (i === over ? goal.y : 0) - n.y;
+    if (Math.hypot(x, y) < .001) return;
+    far = 1;
+    n.x += x * .1;
+    n.y += y * .1;
+    arts[i].style.setProperty("--mx", n.x.toFixed(4));
+    arts[i].style.setProperty("--my", n.y.toFixed(4));
+  });
+  follows = far && requestAnimationFrame(follow);
 };
 addEventListener("pointermove", (e) => {
-  if (e.pointerType !== "mouse" || quiet.matches || here) return;
-  goal.x = e.clientX / innerWidth * 2 - 1;
-  goal.y = e.clientY / innerHeight * 2 - 1;
-  if (at) follows ||= requestAnimationFrame(follow);
+  if (e.pointerType !== "mouse" || quiet.matches) return;
+  over = arts.indexOf(e.target.closest?.("a, .opening")?.querySelector(".art"));
+  if (over >= 0) {
+    const box = arts[over].getBoundingClientRect();
+    goal.x = Math.max(-1, Math.min(1, (e.clientX - box.left) / box.width * 2 - 1));
+    goal.y = Math.max(-1, Math.min(1, (e.clientY - box.top) / box.height * 2 - 1));
+  }
+  follows ||= requestAnimationFrame(follow);
 });
 
 /** The window of Rybbon itself, with two made-up computers in it. It rests while out of sight. Gives back what ends it. */
@@ -204,97 +172,48 @@ function run(place) {
   seen.observe(place);
   return () => { sized.disconnect(); seen.disconnect(); };
 }
-// On a phone the list shows two projects. A swipe up or down goes through all of them, one tick at a time, as on a digital watch. A press opens one.
-let top = 0, grip = null, ticked = false; // the row on top (0 is the heading), where the finger took hold, and whether it moved the list
-const turn = (row) => { top = Math.max(WORK[here] ? 1 : 0, Math.min(row, TOTAL - 1)); list.style.setProperty("--top", top); };
-list.addEventListener("pointerdown", (e) => { grip = e.clientY; ticked = false; });
-addEventListener("pointermove", (e) => {
-  if (grip === null || innerWidth > 665) return;
-  const ticks = Math.trunc((grip - e.clientY) / 24);
-  if (!ticks) return;
-  grip -= ticks * 24;
-  ticked = true;
-  turn(top + ticks);
-});
-list.addEventListener("touchmove", (e) => { if (e.cancelable && innerWidth <= 665) e.preventDefault(); }, { passive: false }); // the page behind stays where it is
-for (const over of ["pointerup", "pointercancel"]) addEventListener(over, () => { grip = null; });
-list.addEventListener("click", (e) => { if (ticked) { e.preventDefault(); e.stopPropagation(); ticked = false; } });
-list.addEventListener("dragstart", (e) => e.preventDefault());
-list.addEventListener("focusin", (e) => { // the keyboard reaches rows that are out of sight
-  const row = NAMES.indexOf(e.target.hash?.slice(1)) + 1;
-  list.scrollTop = 0;
-  if (row && e.target.matches(":focus-visible") && row !== top && row !== top + 1) turn(row);
-});
-/** What stands at the side belongs to the slide in front, or to the open project. */
-function tell() {
-  const n = here ? NAMES.indexOf(here) + 1 : at, kinds = n ? WORK[NAMES[n - 1]].kinds : ["Motion", "Visual", "Product"];
-  [...list.querySelectorAll("li")].forEach((li, i) => li.setAttribute("aria-current", i + 1 === n));
-  turn(n);
-  document.querySelectorAll(".nums a").forEach((a, i) => { a.classList.toggle("dim", !!n && i + 1 !== n); if (i + 1 === n) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current"); }); // the menu marks the same one
-  for (const k of document.querySelectorAll(".kinds li")) k.classList.toggle("on", kinds.includes(k.textContent));
-  find(".big").textContent = n || TOTAL;
-  find(".what").textContent = n ? "Project" : "Projects";
-  find(".of").textContent = n ? `/${TOTAL}` : "";
-  cta.textContent = WORK[here] ? "Next" : "View";
-  document.querySelectorAll("[href='#about']").forEach((a) => { if (here === "about") a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
-  cta.setAttribute("aria-label", WORK[here] ? "Next project" : n ? `View ${WORK[NAMES[n - 1]].name}` : "View the first project");
-}
-
-/** Bring a slide to the front. The old one goes back and the new one comes from in front, or the other way round. */
-function slide(to, way = to > at ? 1 : -1) {
-  to = (to + all.length) % all.length;
-  if (to === at) return;
-  const old = all[at], next = all[to];
-  if (!next.classList.contains("on") && getComputedStyle(next).opacity < .02) { // it waits on the right side
-    next.classList.add("now");
-    next.classList.toggle("after", way > 0);
-    next.classList.toggle("before", way < 0);
-    next.offsetWidth;
-    next.classList.remove("now");
-  }
-  old.classList.remove("on");
-  old.classList.add(way > 0 ? "before" : "after");
-  next.classList.remove("before", "after");
-  next.classList.add("on");
-  enter(at, false);
-  at = to;
-  enter(at, true);
-  tell();
-}
-/** Open a project. The address says which one, so that Back works and a project can be sent to somebody. */
-function open(part, first = false) {
+/** Open a page. The address says which one, so that Back works and a project can be sent to somebody. */
+function open(part) {
+  asked = part;
+  const was = NAMES.indexOf(here), next = NAMES.indexOf(part);
+  // Between the work page and a project the picture itself grows or shrinks. From one project to the next the page changes.
+  const grows = (!here && next >= 0) || (!part && was >= 0 && scrollY < innerHeight / 2) ? arts[Math.max(was, next)] : null;
   const change = () => {
     if (viewer.open) viewer.close();
     magazine?.remove();
-    if (here) Parts.end();
+    if (here) Parts.end(); else from = scrollY;
     running?.();
-    running = null;
-    magazine = null;
-    if (!part && here) { all[at].classList.remove("on"); at = first ? 0 : NAMES.indexOf(here) + 1 || at; all.forEach((s, i) => { s.classList.remove("before", "after"); s.classList.toggle("on", i === at); }); }
+    running = magazine = null;
+    if (was >= 0) { views[was].append(arts[was]); whole(was); }
     here = part;
-    body.classList.toggle("page", !!part);
-    body.classList.toggle("home", !part);
+    work.hidden = !!part;
     piece.hidden = !part;
+    opening.hidden = next < 0;
     piece.replaceChildren();
-    title.setAttribute("aria-label", part ? "Vivek Sagar, menu" : "Design portfolio, menu");
     document.title = part ? `${pageOf(part).name}, Vivek Sagar` : "Vivek Sagar, designer";
     if (part) {
-      const { name, kinds, about, facts, link = "", after = "", shots } = pageOf(part), next = NAMES[(NAMES.indexOf(part) + 1) % TOTAL];
-      piece.innerHTML = `<header><h1>${name}</h1><div class="facts"><p>${about}</p>${link}<dl>${Object.entries({ ...(kinds && { Work: kinds.join(", ") }), ...facts }).map(([what, value]) => `<div><dt>${what}</dt><dd>${value}</dd></div>`).join("")}</dl>${after}</div></header><div class="shots">${shots.join("")}</div>
-        <footer class="end"><a class="next" href="#${next}"><small>${kinds ? "Next" : "First"} project</small><span>${WORK[next].name}${ARROW}</span></a><p>Do you have a project or a job in mind? <a href="${MAIL}">Write to me</a></p></footer>`;
+      const { name, kinds, about, facts, link = "", after = "", shots } = pageOf(part), then = NAMES[(next + 1) % TOTAL];
+      if (kinds) { opening.prepend(arts[next]); opening.querySelector("h1").textContent = name; }
+      piece.innerHTML = `<header>${kinds ? "" : `<h1>${name}</h1>`}<p>${about}</p>${link}<dl>${Object.entries({ ...(kinds && { Work: kinds.join(", ") }), ...facts }).map(([what, value]) => `<div><dt>${what}</dt><dd>${value}</dd></div>`).join("")}</dl>${after}</header><div class="shots">${shots.join("")}</div>
+        <footer class="end"><a class="next" href="#${then}"><small>${kinds ? "Next" : "First"} project</small><span>${WORK[then].name}${ARROW}</span></a><p>Do you have a project or a job in mind? <a href="${MAIL}">Write to me</a></p></footer>`;
       const pages = piece.querySelector(".mag");
       for (const place of piece.querySelectorAll("[data-part]")) Parts[place.dataset.part](place);
       const app = piece.querySelector(".window");
       if (app) running = run(app);
       if (part === "inkmation") running = Eye(piece.querySelector(".shots"), viewer);
       if (pages) magazine = new Magazine(pages, PAGES, name, ease);
+      if (kinds) play(next);
     }
-    if (part) deal(); else enter(at, true);
-    scrollTo(0, 0);
-    tell();
+    scrollTo(0, part ? 0 : from);
+    for (const [link, on] of [["work", part !== "about"], ["about", part === "about"]]) find(`.cells [href="#${link}"]`).toggleAttribute("aria-current", on);
   };
-  document.documentElement.classList.toggle("back", !part || (!!here && NAMES.indexOf(here) - NAMES.indexOf(part) === 1));
-  if (document.startViewTransition && !quiet.matches && !body.classList.contains("open")) document.startViewTransition(change).ready.catch(() => {}); else change(); // a quicker press skips it
+  if (!document.startViewTransition || quiet.matches) { change(); return; }
+  if (grows) grows.style.viewTransitionName = "art";
+  document.documentElement.classList.toggle("grows", !!grows);
+  const done = () => { if (grows) grows.style.viewTransitionName = ""; };
+  const turn = document.startViewTransition(change);
+  turn.ready.catch(() => {}); // a quicker press skips it
+  turn.finished.then(done, done);
 }
 
 /** A picture at a size where its words can be read, to be moved about. It opens at the place that was pressed. */
@@ -321,87 +240,18 @@ function ease(t) {
   return 3 * u * u * (1 - u) + u ** 3;
 }
 
-function show(on, fast = false) {
-  if (on === body.classList.contains("open")) return;
-  if (on) { menu.hidden = false; menu.offsetWidth; }
-  menu.classList.toggle("fast", fast);
-  menu.classList.toggle("up", !on);
-  body.classList.toggle("open", on);
-  body.classList.toggle("still", on);
-  title.setAttribute("aria-expanded", on);
-  for (const n of [slides, piece, find(".side")]) n.inert = on;
-}
-const stop = () => { clearInterval(playing); playing = 0; };
-const step = (way) => { stop(); slide(at + way, way); };
-
+find(".down").onclick = () => piece.scrollIntoView({ behavior: quiet.matches ? "auto" : "smooth" });
+const home = () => { if (here) { history.pushState(null, "", location.pathname); open(""); } else scrollTo({ top: 0, behavior: quiet.matches ? "auto" : "smooth" }); };
 document.addEventListener("click", (e) => {
   const link = e.target.closest("a[href^='#']");
-  if (!link) return;
-  const to = link.hash.slice(1), index = NAMES.indexOf(to) + 1;
-  if (link.closest(".list") && !here) { e.preventDefault(); stop(); slide(index); return; } // the first press shows its slide
-  if (!to) {
-    e.preventDefault();
-    const first = !link.matches("[data-work]"); // home is the first page, work is where one was, or the first project
-    if (here) { if (!first) at ||= 1; history.pushState(null, "", location.pathname); open("", first); } else if (first || !at) { stop(); slide(first ? 0 : 1); }
-    show(false, true);
-  } else if (to === here) { show(false, true); scrollTo(0, 0); }
-  else if (body.classList.contains("open")) { location.hash = to; setTimeout(show, 60, false, true); }
+  if (!link || e.metaKey || e.ctrlKey || e.shiftKey) return;
+  const to = link.hash.slice(1);
+  if (!pageOf(to)) { e.preventDefault(); home(); } else if (to === here) scrollTo(0, 0);
 });
-cta.onclick = () => {
-  if (here) location.hash = NAMES[(NAMES.indexOf(here) + 1) % TOTAL];
-  else if (at) location.hash = NAMES[at - 1];
-  else step(1);
-};
-title.onclick = () => show(!body.classList.contains("open"));
-const read = () => { const to = location.hash.slice(1), part = pageOf(to) ? to : ""; if (part !== here) { stop(); open(part); show(false, true); } };
+addEventListener("keydown", (e) => { if (e.key === "Escape" && !viewer.open && here) home(); });
+const read = () => { const to = location.hash.slice(1), part = pageOf(to) ? to : ""; if (part !== asked) open(part); };
 addEventListener("hashchange", read);
 addEventListener("popstate", read);
-
-// One swipe or one notch of the wheel is one slide.
-let last = 0, size = 0, rolled = 0, moved = 0;
-slides.addEventListener("wheel", (e) => {
-  if (e.ctrlKey) return;
-  e.preventDefault();
-  // The steps of a swipe only get smaller. A larger one, a while after the last slide, is a new swipe. How fast they come says little.
-  const by = (e.deltaMode ? 16 : 1) * (Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY), far = Math.abs(by);
-  const again = e.timeStamp - moved > 700 && (e.timeStamp - last > 300 || far > size * 1.6 + 4 || (far >= 100 && far >= size));
-  last = e.timeStamp;
-  size = again ? far : Math.max(far, size * .8);
-  if (again) rolled = 0;
-  if (rolled === null) return;
-  rolled += by;
-  if (Math.abs(rolled) < 24) return;
-  const way = Math.sign(rolled);
-  rolled = null;
-  moved = e.timeStamp;
-  step(way);
-}, { passive: false });
-let held = null;
-slides.addEventListener("pointerdown", (e) => { held = { x: e.clientX, y: e.clientY, main: e.target.closest(".main, .leaf") }; });
-addEventListener("pointerup", (e) => {
-  const was = held;
-  held = null;
-  if (!was || here) return;
-  const x = was.x - e.clientX, y = was.y - e.clientY, far = Math.abs(x) > Math.abs(y) ? x : y;
-  if (Math.abs(far) > 36) step(Math.sign(far));
-  else if (Math.hypot(x, y) < 6 && was.main) { stop(); cta.click(); }
-});
-addEventListener("pointercancel", () => { held = null; });
-addEventListener("keydown", (e) => {
-  if (viewer.open) return;
-  if (e.key === "Escape") { if (body.classList.contains("open")) { show(false); title.focus(); } else if (here) { history.pushState(null, "", location.pathname); open(""); } }
-  if (here || body.classList.contains("open") || e.metaKey || e.ctrlKey || e.altKey) return;
-  const way = { ArrowDown: 1, ArrowRight: 1, PageDown: 1, ArrowUp: -1, ArrowLeft: -1, PageUp: -1 }[e.key];
-  if (way) { e.preventDefault(); if (!e.repeat) step(way); }
-});
-
-menu.classList.add("up");
-body.className = "home";
-deal();
-all[0].classList.add("on");
-tell();
+find('.cells [href="#work"]').setAttribute("aria-current", "");
 read();
-// It leafs through the projects by itself until somebody does something, with the keyboard too.
-document.addEventListener("focusin", stop);
-if (!here && !quiet.matches) playing = setInterval(() => { if (!document.hidden && !body.classList.contains("open")) slide(at + 1, 1); }, 7500);
 }
