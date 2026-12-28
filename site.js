@@ -296,7 +296,7 @@ function open(part, first = false) {
   if (document.startViewTransition && !quiet.matches && !body.classList.contains("open")) {
     const ray = way ? el("div", { className: `ray ${part}`, ariaHidden: "true" }) : null;
     const move = document.startViewTransition(() => { document.querySelector(".ray")?.remove(); change(); if (ray) body.append(ray); }); // a quicker press skips it
-    move.ready.then(() => { if (way && part === "inkmation") { const pen = scribble(way); move.finished.finally(() => pen.cancel()); } }, () => {}); // otherwise it would cut the next page too
+    move.ready.catch(() => {});
     move.finished.finally(() => ray?.remove());
   } else change();
 }

@@ -261,14 +261,16 @@ ol, ul { list-style: none; } h1, h2, h3 { font-weight: 400; } img { display: blo
 .cross::view-transition-old(root), .cross::view-transition-new(root) { animation: none; } .cross::view-transition-old(root) { animation: dim .8s var(--smooth) both; }
 @keyframes dim { to { opacity: .35; } }
 .ray { position: fixed; z-index: 3; pointer-events: none; view-transition-name: ray; visibility: hidden; } .cross:active-view-transition .ray { visibility: visible; }
-.ray:not(.rybbon, .rove) { display: none; } ::view-transition-old(ray) { display: none; } ::view-transition-new(ray) { animation: none; opacity: 1; }
+.ray:not(.rove) { display: none; } ::view-transition-old(ray) { display: none; } ::view-transition-new(ray) { animation: none; opacity: 1; }
 .prop, .ball, .face { view-transition-name: hand; } ::view-transition-group(hand) { animation: none; z-index: 9; } ::view-transition-old(hand) { display: none; } ::view-transition-new(hand) { animation: none; } /* the cursor stays in the hand */
-/* Rybbon, and the page about the designer: a line of light, as where the cursor crosses between two screens */
-.ray.rybbon { inset: 0 auto 0 -60px; width: 120px; background: linear-gradient(90deg, transparent calc(50% - 1px), #fff 0 calc(50% + 1px), transparent 0), radial-gradient(50% 60%, rgb(79 185 207 / .6), rgb(79 185 207 / .22) 40%, transparent); }
-:is([data-to=rybbon], [data-to=about])::view-transition-new(root) { animation: wipe .8s var(--smooth) both; } .leftward:is([data-to=rybbon], [data-to=about])::view-transition-new(root) { animation-name: wipe-left; }
-[data-to=rybbon]::view-transition-group(ray) { animation: sweep .8s var(--smooth) both, fade .8s linear both; } .leftward[data-to=rybbon]::view-transition-group(ray) { animation-name: sweep-left, fade; }
-@keyframes wipe { from { clip-path: inset(0 0 0 100%); } to { clip-path: inset(0); } } @keyframes wipe-left { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
-@keyframes sweep { from { translate: 100vw; } to { translate: 0; } } @keyframes sweep-left { from { translate: 0; } to { translate: 100vw; } } @keyframes fade { 0%, 100% { opacity: 0; } 12%, 80% { opacity: 1; } }
+/* Rybbon, and the page about the designer: two screens side by side on a desk. One steps back a little, goes over to the other and comes close again. */
+:is([data-to=rybbon], [data-to=about])::view-transition-old(root), :is([data-to=rybbon], [data-to=about])::view-transition-new(root) { --next: calc(100vw + 40px); transform-origin: calc(50% - var(--taken, 0px) / 2) 50%; border-radius: 18px; outline: 1.5px solid #6b655f; animation: over .95s cubic-bezier(.6, 0, .2, 1) both, back .95s ease-in-out both; }
+:is([data-to=rybbon], [data-to=about])::view-transition-old(root) { animation-name: off, back; }
+.leftward:is([data-to=rybbon], [data-to=about])::view-transition-old(root), .leftward:is([data-to=rybbon], [data-to=about])::view-transition-new(root) { --next: calc(-100vw - 40px); }
+@keyframes over { from { transform: translateX(var(--next)); } } @keyframes off { to { transform: translateX(calc(-1 * var(--next))); } } @keyframes back { 45%, 55% { scale: .84; } }
+/* Inkmation: the page settles in a few drawings, at the pace of the ink lines around it */
+[data-to=inkmation]::view-transition-old(root) { animation: gone .14s linear both; } [data-to=inkmation]::view-transition-new(root) { transform-origin: calc(50% - var(--taken, 0px) / 2) 50%; animation: sketch .62s step-end both; }
+@keyframes gone { to { opacity: 0; } } @keyframes sketch { 0% { opacity: 0; } 22% { opacity: .3; transform: translate(-6px, 4px) rotate(-.45deg); } 48% { opacity: .62; transform: translate(4px, -3px) rotate(.3deg); } 74% { opacity: .88; transform: translate(-2px, 1px) rotate(-.12deg); } 100% { opacity: 1; transform: none; } }
 /* Amplify: a page of the magazine is turned, forwards or back */
 [data-to=amplify]::view-transition-old(root) { z-index: 1; transform-origin: 0 50%; animation: turn .85s var(--smooth) both; } [data-to=amplify]::view-transition-new(root) { animation: lit .85s var(--smooth) both; }
 .leftward[data-to=amplify]::view-transition-old(root) { z-index: 0; animation: dim .85s var(--smooth) both; } .leftward[data-to=amplify]::view-transition-new(root) { transform-origin: 0 50%; animation: turn .85s var(--smooth) reverse both; }
@@ -325,13 +327,13 @@ ol, ul { list-style: none; } h1, h2, h3 { font-weight: 400; } img { display: blo
 @media (max-width: 665px) { @keyframes pass { 0% { left: 0; opacity: 0; } 12% { opacity: .9; } 24% { opacity: .9; } 36%, 100% { left: 100%; opacity: 0; } } }
 
 /* The edges of the page, where one crosses to the project beside it. Something of that project looks in, further while the mouse is held there. */
-.light.edge { position: fixed; z-index: 10; inset: 0 auto; width: 420px; overflow: visible; contain: none; --ray: #fff; --out: calc(1 - var(--near) * .5); --side: 1; } .light.edge.left { left: -130px; --side: -1; } .light.edge.right { left: auto; right: -130px; } .right i { left: auto; right: 0; } .crossed .edge { display: none; } .edge:is(.held, .hint) { --out: 0; }
-.peek > :not(i) { position: absolute; top: clamp(90px, var(--at), 100vh - 90px); transition: translate .45s var(--smooth), rotate .45s var(--smooth); } .right .peek > :not(i) { right: 130px; } .left .peek > :not(i) { left: 130px; }
-.edge i { transition: opacity .3s, scale .55s ease-out; scale: 1 .45; } .edge:is(.held, .hint) i { opacity: 1; scale: 1.25 1.2; }
+.light.edge { position: fixed; z-index: 10; inset: 0 auto; width: 420px; overflow: visible; contain: none; --ray: #fff; --out: calc(1 - var(--near) * .5); --side: 1; } .light.edge.left { left: -130px; --side: -1; } .light.edge.right { left: auto; right: -130px; } .crossed .edge { display: none; } .edge:is(.held, .hint) { --out: 0; }
+.peek > * { position: absolute; top: clamp(90px, var(--at), 100vh - 90px); transition: translate .45s var(--smooth), rotate .45s var(--smooth); } .right .peek > * { right: 130px; } .left .peek > * { left: 130px; }
+.peek > .orb { width: 92px; translate: calc(var(--side) * (38% + 70% * var(--out))) -50%; }
 .peek img { width: 92px; translate: calc(var(--side) * (38% + 70% * var(--out))) -50%; rotate: calc(var(--side) * (-9deg + 14deg * var(--out))); }
 .peek svg { width: 84px; translate: calc(var(--side) * (34% + 70% * var(--out))) -50%; rotate: calc(var(--side) * -14deg); } .peek svg path { fill: var(--paper); } .peek ellipse { cx: calc(486px - var(--side) * 95px); cy: 481px; rx: 62px; ry: 72px; fill: var(--paper); }
 .peek u { width: 74px; height: 18px; translate: calc(var(--side) * 102% * var(--out)) -50%; background: radial-gradient(circle, var(--ink) 4px, #a7f07e 5px 8px, transparent 8.5px) 0 0 / 18px 18px no-repeat, linear-gradient(#a7f07e, #a7f07e) 14px 50% / 100% 3px no-repeat; } .left .peek u { scale: -1 1; }
-.edge b { position: absolute; top: clamp(90px, var(--at), 100vh - 90px); translate: 0 -50%; padding: 11px 14px; border: var(--hair); background: var(--ink); font-weight: 400; font-size: .8125rem; line-height: 1; letter-spacing: .016em; text-transform: uppercase; white-space: nowrap; opacity: 0; transition: opacity .2s; --in: 160px; } .edge.left b { left: var(--in); } .edge.right b { right: var(--in); } .edge.held b { opacity: 1; } .edge:is([data-part=amplify], [data-part=inkmation], [data-part=rove]) b { --in: 215px; }
+.edge b { position: absolute; top: clamp(90px, var(--at), 100vh - 90px); translate: 0 -50%; padding: 11px 14px; border: var(--hair); background: var(--ink); font-weight: 400; font-size: .8125rem; line-height: 1; letter-spacing: .016em; text-transform: uppercase; white-space: nowrap; opacity: 0; transition: opacity .2s; --in: 215px; } .edge.left b { left: var(--in); } .edge.right b { right: var(--in); } .edge.held b { opacity: 1; }
 
 /* Inkmation: the lines around the page are strokes of a pen, drawn one after the other */
 .ink.ink { position: absolute; inset: 0; display: block; padding: 0; border: 0; background: none; pointer-events: none; } .ink.ink svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: var(--paper); }
