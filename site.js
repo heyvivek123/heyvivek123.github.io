@@ -95,7 +95,7 @@ const find = (what) => document.querySelector(what);
 const slides = find(".slides"), piece = find(".piece"), menu = find(".menu"), list = find(".list"), cta = find(".cta"), title = find(".title"), tuck = find(".tuck");
 let at = 1, here = "", magazine = null, running = null, playing = 0; // which slide is in front (the first project from the start), and which project is open
 
-slides.innerHTML = '<section class="slide hero"><div><h1 class="said">Vivek Sagar, design portfolio</h1></div></section>'
+slides.innerHTML = '<section class="slide hero"><div><h1 class="greeting"><span>Hi, I’m Vivek,</span> <span>a visual designer</span> <span>based in Delhi.</span></h1></div></section>'
   + NAMES.map((n) => `<section class="slide" aria-label="${WORK[n].name}"><div>${MAIN[n]}<div class="intro"><h2>${WORK[n].name}</h2><p>${WORK[n].short} <a href="#${n}">View project <svg viewBox="0 0 11 8" fill="none" stroke="currentColor" aria-hidden="true"><path d="M0 4h10M7 1l3 3-3 3"/></svg></a></p></div></div></section>`).join("");
 const all = [...slides.children], pile = find(".pile"), piled = [...slides.children].indexOf(pile.closest(".slide"));
 find(".list ol").innerHTML = NAMES.map((n, i) => `<li><a href="#${n}"><span>0${i + 1}</span>${WORK[n].name}</a></li>`).join("");
