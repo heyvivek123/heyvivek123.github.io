@@ -65,17 +65,10 @@ const PHONE = `<div class="main hand"><svg viewBox="0 0 512 1054" aria-hidden="t
     <g class="app"><rect width="390" height="844" fill="#fff"/>${picture("home", 0, 40, 390, 884)}</g></g></g>
   <path d="M154 20h204v5q-6 0-6 6v10a24 24 0 0 1-24 24H184a24 24 0 0 1-24-24V31q0-6-6-6z"/><rect x="215" y="11" width="82" height="5" rx="2.5" fill="#1b1b1d"/><circle cx="186" cy="40" r="7" fill="#101820"/><circle cx="186" cy="40" r="2.5" fill="#34566e"/></svg></div>`;
 // The one thing on each slide: the project's main screen, or the magazine's pages in a pile.
-/* A laptop with the app on it, which comes together part by part: each part has its second, then its place in the picture of the app. */
-const PARTS = [[.55, 455, 290, 271, 285], [.9, 726, 290, 284, 285], [1.25, 140, 95, 290, 210], [1.6, 1035, 95, 345, 760], [1.95, 140, 760, 890, 95], [2.3, 0, 0, 140, 875], [2.3, 140, 0, 900, 95], [2.65, 0, 0, 1400, 875]];
-const LAPTOP = `<div class="main lap"><svg viewBox="-150 0 2300 1345" aria-hidden="true">
-  <defs><linearGradient id="silver" x2="0" y2="1"><stop stop-color="#d5d9df"/><stop offset=".25" stop-color="#a5abb4"/><stop offset="1" stop-color="#4e535b"/></linearGradient><clipPath id="glass-wide"><rect x="40" y="46" width="1920" height="1200" rx="26"/></clipPath></defs>
-  <rect width="2000" height="1300" rx="66" fill="#a9afb8"/><rect x="6" y="6" width="1988" height="1294" rx="60"/><circle cx="1000" cy="26" r="6" fill="#26303a"/>
-  <g clip-path="url(#glass-wide)"><image data-at=".2" href="w/desk-empty.webp" x="40" y="46" width="1920" height="1200"/>${PARTS.map(([second, x, y, wide, high]) => `<g data-at="${second}"><svg x="${40 + x * 48 / 35}" y="${46 + y * 48 / 35}" width="${wide * 48 / 35}" height="${high * 48 / 35}" viewBox="${x} ${y} ${wide} ${high}"><image href="w/desk-dark.webp" width="1400" height="875"/></svg></g>`).join("")}</g>
-  <path d="M-150 1284h2300v10q0 46-56 46H-94q-56 0-56-46z" fill="url(#silver)"/><path d="M850 1284h300q0 20-24 20H874q-24 0-24-20z" fill="#6d737c"/></svg></div>`;
 /* Stickers that land one by one: place of the middle and turn, first on a wide slide, then on a high one, and the size of each. They are small files, so none is shown larger than it is. */
 const STICKERS = [["desk", 76, 32, 47, 9, 73, 28, 58], ["eye", 29, 25, 38, -11, 34, 22, 48], ["busy", 50, 47, 51, -5, 45, 47, 74], ["tetrix", 80, 70, 35, 8, 78, 66, 44], ["ears", 21, 56, 31, -9, 18, 65, 37], ["club", 62, 79, 31, 12, 80, 85, 34], ["drawer", 42, 80, 30, -8, 48, 71, 35]];
 const GOODS = `<div class="main goods">${STICKERS.map(([name, x, y, wide, turn, x2, y2, wide2], i) => `<img src="k/${name}.webp" alt="" data-at="${.1 + i * .45}" style="--x:${x}%;--y:${y}%;--w:${wide}cqmin;--x2:${x2}%;--y2:${y2}%;--w2:${wide2}cqmin;--r:${turn}deg;--far:${.5 + i * .4}">`).join("")}</div>`;
-const MAIN = { rybbon: LAPTOP, amplify: '<div class="pile"></div>', inkmation: GOODS, rove: PHONE };
+const MAIN = { rybbon: '<div class="main space"></div>', amplify: '<div class="pile"></div>', inkmation: GOODS, rove: PHONE };
 const quiet = matchMedia("(prefers-reduced-motion: reduce)"), body = document.body;
 const find = (what) => document.querySelector(what);
 const slides = find(".slides"), piece = find(".piece"), menu = find(".menu"), list = find(".list"), cta = find(".cta"), title = find(".title"), tuck = find(".tuck");
@@ -120,7 +113,7 @@ function deal() {
 }
 // A single picture rises from below while its slide comes closer.
 const rises = all.map((s) => {
-  const rise = s.querySelector(".main:not(.goods)")?.animate([{ transform: "translateY(66.6%)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 1500, easing: "cubic-bezier(.3333, 1, .6667, 1)", fill: "both" });
+  const rise = s.querySelector(".main:not(.goods, .space)")?.animate([{ transform: "translateY(66.6%)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 1500, easing: "cubic-bezier(.3333, 1, .6667, 1)", fill: "both" });
   rise?.pause();
   return rise;
 });
@@ -141,8 +134,10 @@ const reel = [...[...film.querySelectorAll("g > g > image")].slice(0, PIECES.len
     if (quiet.matches) part.cancel();
     return part;
   });
+const solar = Solar(find(".space"), quiet), circled = all.indexOf(find(".space").closest(".slide"));
 /** What is on a slide comes in, or goes the way it came. */
 function enter(index, on) {
+  if (index === circled) solar(on);
   if (index === piled) { heap(on); return; }
   if (index === filmed && !quiet.matches) for (const part of reel) { if (on) { part.currentTime = 0; part.play(); } else part.pause(); }
   if (on) for (const come of comes[index]) { come.currentTime = 0; if (quiet.matches) come.finish(); else come.play(); }

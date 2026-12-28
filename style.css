@@ -73,13 +73,13 @@ ol, ul { list-style: none; } h1, h2, h3 { font-weight: 400; } img { display: blo
 /* The one thing on a slide. It drifts away from the pointer and turns a little. */
 .main { position: absolute; translate: calc(-50% - var(--mx, 0) * 2cqmin) calc(-50% - var(--my, 0) * .5cqmin); cursor: pointer; -webkit-user-drag: none; }
 .main svg { display: block; width: 100%; height: 100%; overflow: visible; --lies: 8deg; transform: perspective(max(100vw - 60px, 100vh)) rotate(var(--lies)) rotateY(calc(var(--mx, 0) * 4deg)); } .main svg svg { transform: none; overflow: hidden; }
-.lap { width: min(96cqw, 130cqh); aspect-ratio: 2300 / 1345; left: 68%; top: 52.5%; }
+.space { inset: 0; translate: none; } .space canvas { display: block; width: 100%; height: 100%; } .space.still { background: url(w/solar.webp) 60% 45% / contain no-repeat; }
 .goods { inset: 0; translate: none; pointer-events: none; }
 .goods img { position: absolute; left: var(--x); top: var(--y); width: var(--w); rotate: var(--r); translate: calc(-50% - var(--mx, 0) * var(--far) * 1cqmin) calc(-50% - var(--my, 0) * var(--far) * .4cqmin); pointer-events: auto; -webkit-user-drag: none; }
 /* The phone lies on its side and runs off the bottom */
 .hand { height: 121cqh; aspect-ratio: 512 / 1054; left: 64.3%; top: 77.5%; } .hand svg { --lies: -20deg; }
-@container slide (orientation: portrait) { .lap { width: 150cqw; left: 78%; top: 42%; } .goods img { left: var(--x2); top: var(--y2); width: var(--w2); } .hand { width: 75cqw; height: auto; left: 83%; top: 73%; } .hand svg { --lies: -30deg; } }
-@container slide (max-height: 600px) { .goods [src*=ears] { display: none; } } @container slide (max-height: 600px) and (orientation: portrait) { .goods :is([src*=club], [src*=drawer]) { display: none; } .goods { top: 48px; bottom: 25px; } .goods img { width: calc(var(--w2) * .85); } } @container slide (max-height: 600px) and (orientation: landscape) { .goods [src*=drawer] { display: none; } .lap { width: 118cqh; left: 74%; top: 56%; } .goods { left: 9%; right: -5%; } }
+@container slide (orientation: portrait) { .goods img { left: var(--x2); top: var(--y2); width: var(--w2); } .hand { width: 75cqw; height: auto; left: 83%; top: 73%; } .hand svg { --lies: -30deg; } }
+@container slide (max-height: 600px) { .goods [src*=ears] { display: none; } } @container slide (max-height: 600px) and (orientation: portrait) { .goods :is([src*=club], [src*=drawer]) { display: none; } .goods { top: 48px; bottom: 25px; } .goods img { width: calc(var(--w2) * .85); } } @container slide (max-height: 600px) and (orientation: landscape) { .goods [src*=drawer] { display: none; } .goods { left: 9%; right: -5%; } }
 @container slide (max-width: 340px) { .hand { left: 97%; } }
 /* The magazine's pages in a pile, each lying its own way */
 .pile { position: absolute; inset: var(--step); top: calc(var(--step) + var(--low)); bottom: calc(var(--step) - var(--low)); --low: 0px; display: grid; place-items: center; }
@@ -227,7 +227,6 @@ ol, ul { list-style: none; } h1, h2, h3 { font-weight: 400; } img { display: blo
   .slides { inset: var(--frame) var(--frame) calc(var(--frame) + var(--foot)); }
   /* What a slide shows stands in the room between the bar and the project's name */
   .slide { --above: 64px; --below: 104px; --room: calc(100cqh - var(--above) - var(--below)); }
-  .lap { width: min(150cqw, 1.5 * var(--room)); top: calc(var(--above) + var(--room) / 2); }
   .pile { inset: var(--above) var(--step) var(--below); } .leaf { width: min(76%, .53 * var(--room)); }
   .goods { top: 14px; } .hand { left: 87%; }
   @container slide (max-height: 600px) { .goods { top: 32px; bottom: 45px; } .goods img { width: calc(var(--w2) * .8); } }
@@ -323,8 +322,6 @@ ol, ul { list-style: none; } h1, h2, h3 { font-weight: 400; } img { display: blo
   .intro { translate: 0 calc(var(--open) * (15px + 1.03rem)); } .intro a { opacity: calc(1 - var(--open)); } html:not(.tucked) .intro a { pointer-events: none; visibility: hidden; transition: visibility 0s var(--slow); }
 }
 /* With the whole width the laptop has room to be seen whole. It keeps its size and only moves, which is lighter to draw */
-@media (min-width: 666px) and (orientation: landscape) and (min-height: 601px) { .lap { width: min(.96 * (100vw - 2 * var(--frame) - var(--side)), 130cqh); left: calc(58% + 10% * var(--open)); will-change: translate; } }
-@media (min-width: 666px) { @container slide (orientation: portrait) { .lap { width: calc((112 + 38 * var(--open)) * 1cqw); left: calc(66% + 12% * var(--open)); } } }
 
 /* The logos that stand for titles. All are of one height, and begin level with the text beside them. */
 .logo { position: relative; text-indent: 0; } .logo > .word { display: inline-block; vertical-align: top; text-indent: 0; } .logo .word > span { display: block; } .logo img { display: block; height: 1.42em; width: auto; } .piece h1.logo { margin-top: .19em; } .next .logo { font-size: .85em; }
