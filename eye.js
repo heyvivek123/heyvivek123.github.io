@@ -4,7 +4,7 @@
 const Eye = (() => {
   const SIZE = 48, still = matchMedia("(prefers-reduced-motion: reduce)"), root = document.documentElement;
   let mouse = null; // where it was last, on any page, so that the face is there at once
-  addEventListener("pointermove", (e) => { mouse = e.pointerType === "mouse" ? { x: e.clientX, y: e.clientY } : null; }, { capture: true, passive: true });
+  addEventListener("pointermove", (e) => { mouse = (e.pointerType === "mouse" && !matchMedia("(any-hover: none)").matches) ? { x: e.clientX, y: e.clientY } : null; }, { capture: true, passive: true });
   const face = document.createElement("div");
   face.className = "face";
   face.ariaHidden = "true";

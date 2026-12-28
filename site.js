@@ -206,32 +206,11 @@ function run(place) {
   seen.observe(place);
   return () => { sized.disconnect(); seen.disconnect(); };
 }
-// On a phone the list shows two projects. A swipe up or down goes through all of them, one tick at a time, as on a digital watch. A press opens one.
-let top = 0, grip = null, ticked = false; // the row on top (0 is the heading), where the finger took hold, and whether it moved the list
-const turn = (row) => { top = Math.max(WORK[here] ? 1 : 0, Math.min(row, TOTAL - 1)); list.style.setProperty("--top", top); };
-list.addEventListener("pointerdown", (e) => { grip = e.clientY; ticked = false; });
-addEventListener("pointermove", (e) => {
-  if (grip === null || innerWidth > 665) return;
-  const ticks = Math.trunc((grip - e.clientY) / 24);
-  if (!ticks) return;
-  grip -= ticks * 24;
-  ticked = true;
-  turn(top + ticks);
-});
-list.addEventListener("touchmove", (e) => { if (e.cancelable && innerWidth <= 665) e.preventDefault(); }, { passive: false }); // the page behind stays where it is
-for (const over of ["pointerup", "pointercancel"]) addEventListener(over, () => { grip = null; });
-list.addEventListener("click", (e) => { if (ticked) { e.preventDefault(); e.stopPropagation(); ticked = false; } });
 list.addEventListener("dragstart", (e) => e.preventDefault());
-list.addEventListener("focusin", (e) => { // the keyboard reaches rows that are out of sight
-  const row = NAMES.indexOf(e.target.hash?.slice(1)) + 1;
-  list.scrollTop = 0;
-  if (row && e.target.matches(":focus-visible") && row !== top && row !== top + 1) turn(row);
-});
 /** What stands at the side belongs to the slide in front, or to the open project. */
 function tell() {
   const n = here ? NAMES.indexOf(here) + 1 : at, kinds = n ? WORK[NAMES[n - 1]].kinds : ["Motion", "Visual", "Product"];
   [...list.querySelectorAll("li")].forEach((li, i) => li.setAttribute("aria-current", i + 1 === n));
-  turn(n);
   document.querySelectorAll(".nums a").forEach((a, i) => { a.classList.toggle("dim", !!n && i + 1 !== n); if (i + 1 === n) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current"); }); // the menu marks the same one
   for (const k of document.querySelectorAll(".kinds li")) k.classList.toggle("on", kinds.includes(k.textContent));
   find(".big").textContent = n || TOTAL;

@@ -50,14 +50,14 @@ function Ink() {
     place.append(ink);
     places.push({ ink, draw() {
       const w = ink.clientWidth, h = ink.clientHeight;
-      ink.innerHTML = w && h ? `<svg width="${w}" height="${h}">${Array.from({ length: TAKES }, (_, take) => `<g>${lines(w, h, ink.getBoundingClientRect()).map((l, i) => `<path d="${stroke(l, 97 + wait * 1000 + i * 31, take)}" style="--from:${l[0] > l[2] + 9 ? "100%" : "0%"} ${l[1] > l[3] + 9 ? "100%" : "0%"};--line:${Math.abs(l[2] - l[0]) > Math.abs(l[3] - l[1]) ? "0 1" : "1 0"};--wait:${(wait + i * .13).toFixed(2)}s"/>`).join("")}</g>`).join("")}</svg>` : "";
+      ink.innerHTML = w && h ? `<svg width="${w}" height="${h}">${Array.from({ length: TAKES }, (_, take) => `<g>${lines(w, h).map((l, i) => `<path d="${stroke(l, 97 + wait * 1000 + i * 31, take)}" style="--from:${l[0] > l[2] + 9 ? "100%" : "0%"} ${l[1] > l[3] + 9 ? "100%" : "0%"};--line:${Math.abs(l[2] - l[0]) > Math.abs(l[3] - l[1]) ? "0 1" : "1 0"};--wait:${(wait + i * .13).toFixed(2)}s"/>`).join("")}</g>`).join("")}</svg>` : "";
     } });
   }
   put(find(".frame"), .1, (w, h) => [[-3, 0, w + 4, 0], [w, -4, w, h + 3], [w + 3, h, -4, h], [0, h + 4, 0, -3]]);
   put(find(".top"), .35, (w, h) => [[0, h, w + 3, h]]);
   put(find(".tuck"), .5, (w, h) => [[0, -2, 0, h + 3]]);
-  put(find(".cells"), .55, (w, h, box) => flat.matches ? [...document.querySelectorAll(".cells > a")].map((a) => { const x = a.getBoundingClientRect().left - box.left; return [x, -2, x, h + 3]; }) : [[0, -2, 0, h + 3]]);
-  put(find(".side"), .65, (w, h, box) => { const x = find(".list").getBoundingClientRect().right - box.left; return flat.matches ? [[0, 0, w, 0], [x, -2, x, h + 3]] : [[0, -2, 0, h + 3]]; });
+  put(find(".cells"), .55, (w, h) => [[0, -2, 0, h + 3]]);
+  put(find(".side"), .65, (w, h) => [flat.matches ? [0, 0, w, 0] : [0, -2, 0, h + 3]]);
   const draw = () => places.forEach((p) => p.draw());
   let drawn = false;
   const size = new ResizeObserver(() => { if (drawn) body.classList.add("dry"); draw(); drawn = true; }); // at another size they are there at once
@@ -72,7 +72,7 @@ function Ink() {
 /** The list of projects is a metro line. The train comes from the station one was at. */
 function Line(from) {
   const body = document.body, stops = [...document.querySelectorAll(".list li")], here = stops.at(-1), start = stops[Math.max(0, from)] || stops[0], list = document.querySelector(".list");
-  list.style.setProperty("--trip", `${start.offsetTop - here.offsetTop}px`);
+  list.style.setProperty("--trip", `${start.offsetLeft - here.offsetLeft}px, ${start.offsetTop - here.offsetTop}px`); // down the column, or along the row on a phone
   list.style.setProperty("--time", `${.5 + .3 * (stops.length - 1 - stops.indexOf(start))}s`);
   body.classList.add("lined");
   return () => body.classList.remove("lined");
