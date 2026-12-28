@@ -432,7 +432,7 @@ slides.addEventListener("wheel", (e) => {
   step(way);
 }, { passive: false });
 let held = null;
-slides.addEventListener("pointerdown", (e) => { held = { x: e.clientX, y: e.clientY, main: e.target.closest(".main, .leaf") }; });
+slides.addEventListener("pointerdown", (e) => { if (!at && ROOMY.matches) return; /* on the home page one draws */ held = { x: e.clientX, y: e.clientY, main: e.target.closest(".main, .leaf") }; });
 addEventListener("pointerup", (e) => {
   const was = held;
   held = null;
