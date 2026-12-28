@@ -68,8 +68,8 @@ const GOODS = `<div class="main goods">${STICKERS.map(([name, x, y, wide, turn, 
 const MAIN = { rybbon: LAPTOP, amplify: '<div class="pile"></div>', inkmation: GOODS, rove: PHONE };
 const quiet = matchMedia("(prefers-reduced-motion: reduce)"), body = document.body;
 const find = (what) => document.querySelector(what);
-const slides = find(".slides"), piece = find(".piece"), menu = find(".menu"), list = find(".list"), cta = find(".cta"), title = find(".title");
-let at = 0, here = "", magazine = null, running = null, playing = 0; // which slide is in front, and which project is open
+const slides = find(".slides"), piece = find(".piece"), menu = find(".menu"), list = find(".list"), cta = find(".cta"), title = find(".title"), tuck = find(".tuck");
+let at = 1, here = "", magazine = null, running = null, playing = 0; // which slide is in front (the first project from the start), and which project is open
 
 slides.innerHTML = '<section class="slide hero"><div><h1 class="said">Vivek Sagar, design portfolio</h1></div></section>'
   + NAMES.map((n) => `<section class="slide" aria-label="${WORK[n].name}"><div>${MAIN[n]}<div class="intro"><h2>${WORK[n].name}</h2><p>${WORK[n].short} <a href="#${n}">View project <svg viewBox="0 0 11 8" fill="none" stroke="currentColor" aria-hidden="true"><path d="M0 4h10M7 1l3 3-3 3"/></svg></a></p></div></div></section>`).join("");
@@ -166,9 +166,9 @@ const follow = () => {
 };
 addEventListener("pointermove", (e) => {
   if (e.pointerType !== "mouse" || quiet.matches || here) return;
-  goal.x = e.clientX / innerWidth * 2 - 1;
+  goal.x = Math.min(1, e.clientX / slides.clientWidth * 2 - 1); // from the middle of what is left beside the panel
   goal.y = e.clientY / innerHeight * 2 - 1;
-  if (at) follows ||= requestAnimationFrame(follow);
+  follows ||= requestAnimationFrame(follow);
 });
 
 /** The window of Rybbon itself, with two made-up computers in it. It rests while out of sight. Gives back what ends it. */
@@ -237,7 +237,7 @@ function tell() {
 
 /** Bring a slide to the front. The old one goes back and the new one comes from in front, or the other way round. */
 function slide(to, way = to > at ? 1 : -1) {
-  to = (to + all.length) % all.length;
+  to = (to - 1 + TOTAL) % TOTAL + 1; // the last is followed by the first
   if (to === at) return;
   const old = all[at], next = all[to];
   if (!next.classList.contains("on") && getComputedStyle(next).opacity < .02) { // it waits on the right side
@@ -265,7 +265,7 @@ function open(part, first = false) {
     running?.();
     running = null;
     magazine = null;
-    if (!part && here) { all[at].classList.remove("on"); at = first ? 0 : NAMES.indexOf(here) + 1; all.forEach((s, i) => { s.classList.remove("before", "after"); s.classList.toggle("on", i === at); }); }
+    if (!part && here) { all[at].classList.remove("on"); at = first ? 1 : NAMES.indexOf(here) + 1; all.forEach((s, i) => { s.classList.remove("before", "after"); s.classList.toggle("on", i === at); }); }
     here = part;
     body.classList.toggle("page", !!part);
     body.classList.toggle("home", !part);
@@ -323,8 +323,24 @@ function show(on, fast = false) {
   body.classList.toggle("open", on);
   body.classList.toggle("still", on);
   title.setAttribute("aria-expanded", on);
-  for (const n of [slides, piece, find(".side")]) n.inert = on;
+  for (const n of [slides, piece]) n.inert = on;
+  reach();
 }
+/** The panel goes away to the right and comes back. Its room is the number --open in the styles, so that all beside it moves with it. */
+const wide = matchMedia("(min-width: 666px)"), root = document.documentElement; // on a phone the panel is the bar at the bottom, and stays
+function reach() { // the keyboard passes by what is out of sight
+  const away = wide.matches && root.classList.contains("tucked");
+  find(".side").inert = away || body.classList.contains("open");
+  find(".cells").inert = away;
+}
+tuck.onclick = () => {
+  stop();
+  const away = root.classList.toggle("tucked");
+  tuck.setAttribute("aria-expanded", !away);
+  tuck.title = away ? "Show the panel" : "Hide the panel";
+  reach();
+};
+wide.addEventListener("change", reach);
 const stop = () => { clearInterval(playing); playing = 0; };
 const step = (way) => { stop(); slide(at + way, way); };
 
@@ -335,16 +351,15 @@ document.addEventListener("click", (e) => {
   if (link.closest(".list") && !here) { e.preventDefault(); stop(); slide(index); return; } // the first press shows its slide
   if (!to) {
     e.preventDefault();
-    const first = !link.matches("[data-work]"); // home is the first page, work is where one was, or the first project
-    if (here) { history.pushState(null, "", location.pathname); open("", first); } else if (first || !at) { stop(); slide(first ? 0 : 1); }
+    const first = !link.matches("[data-work]"); // home is the first project, work is where one was
+    if (here) { history.pushState(null, "", location.pathname); open("", first); } else if (first) { stop(); slide(1); }
     show(false, true);
   } else if (to === here) { show(false, true); scrollTo(0, 0); }
   else if (body.classList.contains("open")) { location.hash = to; setTimeout(show, 60, false, true); }
 });
 cta.onclick = () => {
   if (here) location.hash = NAMES[(NAMES.indexOf(here) + 1) % TOTAL];
-  else if (at) location.hash = NAMES[at - 1];
-  else step(1);
+  else location.hash = NAMES[at - 1];
 };
 title.onclick = () => show(!body.classList.contains("open"));
 const read = () => { const to = location.hash.slice(1), part = WORK[to] ? to : ""; if (part !== here) { stop(); open(part); show(false, true); } };
@@ -392,9 +407,10 @@ addEventListener("keydown", (e) => {
 menu.classList.add("up");
 body.className = "home";
 deal();
-all[0].classList.add("on");
+all[at].classList.add("on");
 tell();
 read();
+if (!here) enter(at, true);
 // It leafs through the projects by itself until somebody does something, with the keyboard too.
 document.addEventListener("focusin", stop);
 if (!here && !quiet.matches) playing = setInterval(() => { if (!document.hidden && !body.classList.contains("open")) slide(at + 1, 1); }, 7500);
