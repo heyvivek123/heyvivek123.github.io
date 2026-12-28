@@ -285,7 +285,7 @@ function open(part, first = false) {
       const pages = piece.querySelector(".mag");
       for (const place of piece.querySelectorAll("[data-part]")) Parts[place.dataset.part](place);
       const app = piece.querySelector(".window");
-      if (app) running = run(app);
+      if (app) { const rest = run(app), back = Ball(app.querySelector("iframe"), viewer); running = () => { rest(); back(); }; }
       if (part === "inkmation") running = Eye(piece.querySelector(".shots"), viewer);
       if (pages) magazine = new Magazine(pages, PAGES, name, ease);
     }

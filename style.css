@@ -173,6 +173,8 @@ ol, ul { list-style: none; } h1, h2, h3 { font-weight: 400; } img { display: blo
 
 /* On the Inkmation page the cursor is the face from the Tetrix logo, in the opposite colour of what it is over. See eye.js. */
 .faced, .faced * { cursor: none !important; } .face { position: fixed; z-index: 99; left: 0; top: 0; width: 48px; height: 48px; pointer-events: none; mix-blend-mode: difference; will-change: translate; }
+/* On the Rybbon page it is an orb. See cursor.js. */
+.ball { position: fixed; z-index: 99; left: -13px; top: -13px; width: 26px; pointer-events: none; will-change: translate; } .ball .orb { box-shadow: 0 0 0 1.5px rgb(14 13 13 / .45); transition: scale .25s var(--smooth); } .ball.over .orb { scale: .55; } .ball.down .orb { scale: .8; } .ball.over.down .orb { scale: .42; }
 
 /* The menu comes down from the top */
 .menu { position: fixed; z-index: 7; inset: var(--frame); padding: var(--bar) 0 0; display: grid; grid-template-rows: 1fr min(20vw, 30vh) auto; background: var(--ink); overflow: auto; transition: transform .75s var(--smooth), visibility 0s; }
