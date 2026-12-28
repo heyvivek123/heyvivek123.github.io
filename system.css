@@ -70,3 +70,4 @@
 .system .pine { background: linear-gradient(170deg, #8fb3a2 0%, #42725f 32%, #20443a 64%, #49997a 100%); }
 @container (max-width: 340px) { .sizes p { zoom: .85; } .sizes > div:last-child p { zoom: .62; } .steps i { zoom: .5; } }
 .whole { display: block; min-height: 48px; margin: 0 auto 75px; padding: 0 24px; border-radius: 99px; background: var(--strong); color: var(--on-strong); font-size: 15px; font-weight: 500; }
+@media (max-width: 350px) { .parts > li > div:first-child { padding: 0 12px; } .computers button { gap: 8px; padding: 0 12px; font-size: 14px; } .computers .badge { padding: 4px 9px; } }

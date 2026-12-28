@@ -370,11 +370,11 @@ const WAY = [
   ["Share the camera", "the MacBook’s, in a call on Windows", ["Not listed", "Reopen the program", "then choose Rybbon Camera", true]],
   ["Turn the scene off", "all goes back to how it was"],
 ];
-const ACROSS = matchMedia("(min-width: 666px)");
+const FLAT = matchMedia("(max-width: 665px)");
 let leave = null; // stops the journey of the page that is open
 
-/** On a computer the line runs to the right: the buttons take it a step on or back, and it can be swiped. On a phone it runs down, and is drawn
-    as the page is scrolled. */
+/** The line runs to the right: the buttons take it a step on or back, and it can be swiped. On a phone each step comes to the left edge, so that
+    all of it is in sight. */
 function journey(place) {
   let up = false;
   const text = (what, more) => `<b>${what}</b><span>${more}</span>`;
@@ -388,19 +388,20 @@ function journey(place) {
   let spots = [], long = 1, far = 0, at = 0, frame = 0;
   const reach = () => { back.disabled = at === 0; on.disabled = at === all.length - 1; };
   function draw() {
-    const done = ACROSS.matches ? (far ? within(path.scrollLeft / far, 0, 1) : 1) : still.matches ? 1 : within((innerHeight * .7 - way.getBoundingClientRect().top) / long, 0, 1);
+    const done = far > 0 ? within(path.scrollLeft / far, 0, 1) : 1;
     way.style.setProperty("--done", done);
     let last = 0;
     all.forEach((one, i) => { const there = done * long >= spots[i] - 2; one.classList.toggle("on", there); if (there) last = i; });
     if (!frame) { at = last; reach(); }
   }
   function measure() {
-    const across = ACROSS.matches, first = across ? all[0].offsetLeft : all[0].offsetTop;
-    spots = all.map((one) => (across ? one.offsetLeft : one.offsetTop) - first);
+    const first = all[0].offsetLeft;
+    way.style.paddingRight = FLAT.matches ? `${Math.max(first, path.clientWidth - all.at(-1).offsetWidth - first)}px` : "";
+    spots = all.map((one) => one.offsetLeft - first);
     long = spots.at(-1) || 1;
     far = path.scrollWidth - path.clientWidth;
     way.style.setProperty("--long", `${long}px`);
-    if (across && !frame) path.scrollLeft = spots[at] / long * far; // it stays at the same step
+    if (!frame) path.scrollLeft = spots[at] / long * far; // it stays at the same step
     draw();
   }
   const rest = () => { cancelAnimationFrame(frame); frame = 0; };
@@ -423,13 +424,12 @@ function journey(place) {
   path.addEventListener("scroll", draw, listen);
   path.addEventListener("wheel", (e) => { if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) rest(); }, listen); // a hand on it goes first
   path.addEventListener("pointerdown", rest, listen);
-  addEventListener("scroll", () => { if (!ACROSS.matches) draw(); }, listen);
-  ACROSS.addEventListener("change", measure, listen);
+  FLAT.addEventListener("change", measure, listen);
   const sized = new ResizeObserver(measure);
   sized.observe(place);
   sized.observe(way);
   let begun = false;
-  whenSeen(path, (now) => { if (now && !begun && ACROSS.matches && !stop.signal.aborted) { begun = true; if (at === 0) go(2); } }, .6); // the first steps show how it goes
+  whenSeen(path, (now) => { if (now && !begun && !FLAT.matches && !stop.signal.aborted) { begun = true; if (at === 0) go(2); } }, .6); // the first steps show how it goes
   leave = () => { stop.abort(); sized.disconnect(); rest(); };
 }
 
