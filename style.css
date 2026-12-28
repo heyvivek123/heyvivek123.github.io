@@ -182,7 +182,7 @@ ol, ul { list-style: none; } h1, h2, h3 { font-weight: 400; } img { display: blo
 .three a { min-width: 0; min-height: 0; padding: var(--step); display: flex; flex-direction: column; scroll-snap-align: start; } .three a + a, .low > * + * { border-left: var(--hair); }
 .ways { position: absolute; z-index: 1; right: 0; bottom: 100%; display: flex; } .ways button { width: 48px; height: 44px; display: grid; place-items: center; border: var(--hair); border-width: .5px 0 0 .5px; background: var(--ink); transition: color .3s; } .ways svg { width: 20px; } .ways :disabled { color: #55514d; cursor: default; }
 .three img { width: 100%; flex: 1; min-height: 0; margin-top: var(--step); object-fit: cover; object-position: 50% 0; }
-.low { display: grid; grid-template-columns: repeat(2, 1fr); border-top: var(--hair); font-size: var(--label); line-height: 1; letter-spacing: var(--wide); text-transform: uppercase; } .low > * { padding: 12px var(--step); text-align: left; }
+.low { display: grid; grid-template-columns: repeat(4, 1fr); border-top: var(--hair); font-size: var(--label); line-height: 1; letter-spacing: var(--wide); text-transform: uppercase; } .low > * { padding: 12px var(--step); text-align: left; }
 @media (hover: hover) { .low > :hover, .three a:hover, .ways :enabled:hover { background: var(--paper); color: var(--ink); } }
 
 @media (min-width: 1600px) { html { font-size: 17.6px; } :root { --label: 12px; --wide: .016em; --digits: -.058em; } }
@@ -225,10 +225,10 @@ ol, ul { list-style: none; } h1, h2, h3 { font-weight: 400; } img { display: blo
   .hello h2 { grid-area: 1 / 1 / auto / span 6; margin: 0 0 0 10px; font-size: 2rem; letter-spacing: -.009em; }
   .nums { grid-area: 1 / 8 / auto / span 5; font-size: min(16vw, 10vh); margin-left: -.1em; } .nums i { font-size: .25em; }
   .three { grid-auto-columns: 46%; } .ways { display: none; } /* one swipes here, and a piece of the next picture shows that there is more */
-  .low { grid-template-columns: 46% 1fr; } .low > * { padding: 17px 10px; }
+  .low { grid-template-columns: 46% 1fr; } .low > * { padding: 17px 10px; } .low > :nth-child(odd) { border-left: 0; } .low > :nth-child(n + 3) { border-top: var(--hair); }
 }
 @media (max-width: 350px) { .list span { display: none; } .list a { justify-content: flex-start; } .cta { width: 112px; } .title .words { display: none; } }
-@media (max-width: 665px) and (max-height: 700px) { .go { font-size: 3rem; } .hello h2 { font-size: 1.6rem; } .nums { font-size: 8vh; } }
+@media (max-width: 665px) and (max-height: 700px) { .menu { grid-template-rows: 1fr calc(40vh - 45px) auto; } .go { font-size: 3rem; } .hello h2 { font-size: 1.6rem; } .nums { font-size: 8vh; } }
 /* A project opens and closes the way the slides change. What stands around it stays still. */
 .top { view-transition-name: top; } .side { view-transition-name: side; } .frame { view-transition-name: frame; }
 ::view-transition-group(top), ::view-transition-group(side), ::view-transition-group(frame), ::view-transition-old(top), ::view-transition-old(side), ::view-transition-old(frame) { animation: none; }

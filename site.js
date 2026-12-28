@@ -80,7 +80,7 @@ menu.innerHTML = `<div class="hello"><a class="go" href="#rybbon"><span>See my w
   <div class="nums">${NAMES.map((n, i) => `<a href="#${n}"><i>0</i><b>${i + 1}</b><span>/${WORK[n].name}</span></a>`).join("")}</div></div>
   <div class="strip"><div class="ways">${[-1, 1].map((way) => `<button data-to="${way}" aria-label="${way < 0 ? "Projects before" : "More projects"}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="${way < 0 ? "M20 12H4M10 6l-6 6 6 6" : "M4 12h16M14 6l6 6-6 6"}"/></svg></button>`).join("")}</div>
   <div class="three"><a href="#rybbon">See how Rybbon looks<img src="w/desk-dark.webp" alt=""></a><a href="#amplify">Leaf through Amplify<img src="a/1.webp" alt=""></a><a href="#inkmation">Step into Inkmation<img src="k/cover.webp" alt=""></a><a href="#rove">Ride with Rove<img src="t/0.webp" alt=""></a></div></div>
-  <div class="low">${find(".cells").innerHTML.replace(/^(.*?<\/a>){2}/s, "")}</div>`;
+  <div class="low">${find(".cells").innerHTML.replace(/^(.*?<\/a>){2}/s, "")}<a href="https://www.linkedin.com/in/vivek-s-58764a26a/" target="_blank" rel="noopener">LinkedIn</a><a href="https://www.behance.net/viveksagar8" target="_blank" rel="noopener">Behance</a></div>`;
 
 // The row of pictures goes sideways, one picture at a time. An arrow with nothing more on its side is dimmed.
 const row = find(".three"), ways = [...document.querySelectorAll(".ways button")];
