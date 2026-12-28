@@ -242,3 +242,20 @@ ol, ul { list-style: none; } h1, h2, h3 { font-weight: 400; } img { display: blo
 @keyframes vanish { 25% { opacity: .35; } 50% { opacity: .04; } 75%, 100% { opacity: 0; } }
 @keyframes appear { 0% { opacity: 0; } 25% { opacity: .17; } 50% { opacity: .64; } 75% { opacity: .92; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after, ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { transition: none !important; animation: none !important; } }
+
+/* The panel at the side, calm: names in a column, one line of facts, one light button. On a phone it is a bar and stays as it is. */
+@media (min-width: 666px) {
+  .cells > * { border-left: 0; color: var(--grey); transition: color .2s; } .cells > :first-child { border-left: var(--hair); }
+  .cells > :is(:hover, :active, :focus-visible) { background: none; color: var(--paper); }
+  .list h2 { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
+  .list ol { flex: none; margin: 0; padding: calc(var(--step) * 2) 0; }
+  .list li { flex: none; max-height: none; min-height: 0; }
+  .list a { justify-content: flex-start; align-items: baseline; gap: var(--step); height: auto; padding: 11px var(--step); transition: color .4s; }
+  .list a::before, .list li:last-child a::after { content: none; }
+  .list [aria-current="true"] a { color: var(--paper); background: none; } .list [aria-current=true] a:focus-visible { outline: 1.5px solid var(--paper); outline-offset: -4px; }
+  .count { display: flex; justify-content: space-between; align-items: baseline; gap: var(--step); padding: var(--step) 0; }
+  .kinds { gap: .6em; } .kinds li { flex: none; padding: 0; border: 0 !important; transition: none; } .kinds li:not(.on) { display: none; } .kinds .on { color: var(--grey); }
+  .number { display: flex; padding: 0; line-height: 1; } .big, .of { font-size: inherit; letter-spacing: inherit; padding: 0; } .number { color: var(--paper); } .what { display: none; }
+  .cta { height: 76px; font-size: 1.75rem; letter-spacing: -.03em; -webkit-text-stroke: 0; }
+}
+@media (min-width: 1101px) { .cells { justify-content: space-between; padding: 0 var(--step); border-left: var(--hair); border-bottom: var(--hair); } .cells > * { flex: none; border: 0 !important; } } /* in line with the names below */
