@@ -62,6 +62,24 @@ function Curtain(picture) {
   return () => { clearTimeout(late); node.remove(); };
 }
 
+/** The first screen of the Rove app: dark, with the logo and the little bar. It is swiped up, as in the app, and the page comes up under it.
+    It waits for the first picture. Gives back how to take it away. */
+function Splash(piece, picture) {
+  const screen = el("div", {}, el("img", { src: "l/rove.svg", alt: "" }), el("p", {}, "Swipe up to continue", el("i"))), node = el("div", { className: "splash-up", ariaHidden: "true" }, screen);
+  document.body.append(node);
+  const begun = performance.now(), how = { duration: 1050, delay: 420, easing: "cubic-bezier(.7, 0, .2, 1)", fill: "both" }; // long enough to read the name
+  let frame = 0, moves = [];
+  const clear = () => { cancelAnimationFrame(frame); moves.forEach((move) => { move.onfinish = null; move.cancel(); }); node.remove(); };
+  if (picture) picture.loading = "eager";
+  const wait = (now) => {
+    if ((document.documentElement.dataset.moving || (picture && !picture.complete)) && now - begun < 1500) { frame = requestAnimationFrame(wait); return; } // nobody waits longer than that
+    moves = [piece.animate([{ transform: "translateY(72px)" }, { transform: "translateY(0)" }], how), screen.animate([{ transform: "translateY(0)" }, { transform: "translateY(-101%)" }], { ...how, id: "swipe" })];
+    moves[1].onfinish = clear;
+  };
+  frame = requestAnimationFrame(wait);
+  return clear;
+}
+
 /** The ring of orbs from the Files page of Rybbon. It comes from nothing in the middle, turns and opens past the edges, and the page
     is only seen inside of it. then() is called once it is gone. Gives back how to take it away.
     The ring is one picture that only grows and turns: the graphics card does that by itself, so nothing else can hold it up. */

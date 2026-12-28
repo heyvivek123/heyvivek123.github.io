@@ -282,11 +282,11 @@ function open(part, first = false) {
         running = () => { demo.end(); back(); clear?.(); };
       }
       if (part === "inkmation") { const rest = Eye(piece.querySelector(".shots"), viewer), dry = Ink(), clear = quiet.matches ? () => {} : Curtain(piece.querySelector("img[width], .shots img")); running = () => { rest(); dry(); clear(); }; }
-      if (part === "rove") { const rest = Line(from), back = Prop(part, viewer); running = () => { rest(); back(); }; }
+      if (part === "rove") { const rest = Line(from), back = Prop(part, viewer), clear = quiet.matches ? () => {} : Splash(piece, piece.querySelector(".long img")); running = () => { rest(); back(); clear(); }; }
       if (part === "amplify") running = Prop(part, viewer);
       if (pages) magazine = new Magazine(pages, PAGES, name, ease);
     }
-    if (part) { deal(); Motion(piece, part === "inkmation" || part === "rybbon"); } else enter(at, true);
+    if (part) { deal(); Motion(piece, ["rybbon", "inkmation", "rove"].includes(part)); } else enter(at, true);
     scrollTo(0, 0);
     tell();
     if (WORK[part]) hint();
@@ -297,13 +297,12 @@ function open(part, first = false) {
   root.classList.toggle("back", !part);
   root.classList.toggle("cross", !!way);
   root.classList.toggle("leftward", way < 0);
-  root.dataset.to = way || part === "inkmation" || part === "rybbon" ? part : "";
+  root.dataset.to = way || ["rybbon", "inkmation", "rove"].includes(part) ? part : "";
   if (document.startViewTransition && !quiet.matches && !body.classList.contains("open")) {
-    const ray = way ? el("div", { className: `ray ${part}`, ariaHidden: "true" }) : null;
-    const move = document.startViewTransition(() => { document.querySelector(".ray")?.remove(); change(); if (ray) body.append(ray); }); // a quicker press skips it
+    const move = document.startViewTransition(change); // a quicker press skips it
     root.dataset.moving = "yes"; moving = move;
     move.ready.catch(() => {});
-    move.finished.finally(() => { ray?.remove(); if (moving === move) delete root.dataset.moving; });
+    move.finished.finally(() => { if (moving === move) delete root.dataset.moving; });
   } else change();
 }
 
