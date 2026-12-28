@@ -36,13 +36,17 @@ const WORK = {
   inkmation: { name: "Inkmation", facts: { Role: "Visual designer", With: "Tetrix", Year: "2026" }, kinds: ["Visual"], short: "Branding for a creative event about illustration, animation and visual storytelling.", about: "Inkmation is a creative event centered around illustration, animation, and visual storytelling. The branding was built around the idea that every great story begins with a single stroke of ink and comes alive through imagination.", shots: [HINT, shot("../k/cover", "The Inkmation logo over a wall of drawings"), long("k", 2400, [["Logos and colours", 900], ["Colour palette", 1692], ["The Armfight typeface", 702], ["The logo in a burst of yellow and orange", 858], ["The characters Zizi and Chrome", 1314], ["Three large posters", 1176], ["Eight smaller posters", 1260], ["Stickers", 1440], ["The event banner", 1104], ["Pictures from the event", 1782]])] },
   rove: { name: "Rove", facts: { Role: "From wireframes to finished screens", Kind: "Personal project" }, kinds: ["Product"], short: "A transit app for quick and easy planning, paying and riding across Delhi.", about: "Rove is a Delhi metro and bus app concept that brings planning, ticketing and live updates into one clear, accessible user experience.", shots: [HINT, long("t", 1920, [["The Rove logo behind the app’s home screen", 1507], ["A transit app for quick and easy planning, paying and riding across Delhi", 2020], ["Simplifying metro and bus travel across Delhi: plan and pay", 1236], ["The steps from understanding the task to the prototype, above the home screen", 3290], ["Problem understanding and hypothesis", 1052], ["The logo and the app’s navigation bar", 1309], ["Colours and typefaces: Poppins and DM Sans", 956], ["Four opportunity areas", 948], ["The home screen on a phone", 948], ["Solutions, with the route results and the ticket screen", 2430], ["Wire framing: the layout skeleton of the key screens", 368], ["A wall of wireframes", 1328], ["Eighteen icons", 1029], ["The dark splash screen", 1248], ["Splash, log in, home and search", 2704], ["The route results on a phone", 1079], ["Journey and booking in five steps, from planning the trip to the QR ticket", 3244], ["Commuting Delhi made easy, with the journey details", 1079], ["Wallet, travel alerts, station details, active trip and profile", 3244], ["The ticket with its QR code", 1440]])] },
 };
+// The page about the designer. It opens as a project does, and stands before the first one.
+const ABOUT = { name: "About", facts: { Now: "Visual designer at Tetrix", Studying: "Bachelor’s in design, NSUT", "Based in": "Delhi" }, about: "I design brands, magazines, motion and apps. I made Amplify, a whole magazine, and Rybbon, a free app that makes a Mac and a Windows PC work as one.", after: '<div class="ask"><a href="mailto:viveksagars11@gmail.com">Write to me</a><a href="vivek-sagar-resume.pdf" target="_blank" rel="noopener">Resume</a><a href="https://www.linkedin.com/in/vivek-s-58764a26a/" target="_blank" rel="noopener">LinkedIn</a><a href="https://www.behance.net/viveksagar8" target="_blank" rel="noopener">Behance</a></div>', shots: [
+  `<div class="part"><h2>Tools</h2><ul class="kit">${["Figma", "After Effects", "Illustrator", "Photoshop", "Canva", "Claude"].map((tool) => `<li><button><img src="i/${tool.toLowerCase().replace(" ", "-")}.svg" alt=""><span>${tool}</span></button></li>`).join("")}</ul></div>`] };
+const pageOf = (part) => (part === "about" ? ABOUT : WORK[part]);
 // The magazine's pages, front and back of each sheet. Two are plain red.
 const PAGES = Array.from({ length: 38 }, (_, i) => (i === 1 || i === 37 ? null : `m/${i}.webp`));
 
 // The pages by the colour of their paper. A pile never has the same one twice.
 const COLOURS = { white: [2, 3, 4, 5, 7, 10, 11, 14, 15, 17, 20, 21, 22, 25, 27, 32, 33, 35, 36], blue: [6, 18, 23, 28, 29, 34], red: [8, 13, 26, 30], yellow: [9, 19, 24, 31] };
 
-const NAMES = Object.keys(WORK), TOTAL = NAMES.length, MAIL = document.querySelector(".cells [href^=mailto]").href;
+const NAMES = Object.keys(WORK), TOTAL = NAMES.length, MAIL = "mailto:viveksagars11@gmail.com";
 // A phone on its side in a small film: pieces of the app one by one, its logo, then the app itself. Each piece has its second, place and size.
 const PIECES = [["map", .1, 112, 318, 262, 96], ["ticket", .4, 178, 402, 192, 281], ["train", .5, 16, 292, 222, 67], ["route", .8, 128, 470, 246, 85], ["delay", 1.2, 34, 388, 186, 79], ["diverted", 1.4, 52, 540, 190, 80]];
 const picture = (name, x, y, wide, high) => `<image href="t/${name}.webp" x="${x}" y="${y}" width="${wide}" height="${high}"/>`;
@@ -202,7 +206,7 @@ function run(place) {
 }
 // On a phone the list shows two projects. A swipe up or down goes through all of them, one tick at a time, as on a digital watch. A press opens one.
 let top = 0, grip = null, ticked = false; // the row on top (0 is the heading), where the finger took hold, and whether it moved the list
-const turn = (row) => { top = Math.max(here ? 1 : 0, Math.min(row, TOTAL - 1)); list.style.setProperty("--top", top); };
+const turn = (row) => { top = Math.max(WORK[here] ? 1 : 0, Math.min(row, TOTAL - 1)); list.style.setProperty("--top", top); };
 list.addEventListener("pointerdown", (e) => { grip = e.clientY; ticked = false; });
 addEventListener("pointermove", (e) => {
   if (grip === null || innerWidth > 665) return;
@@ -231,8 +235,9 @@ function tell() {
   find(".big").textContent = n || TOTAL;
   find(".what").textContent = n ? "Project" : "Projects";
   find(".of").textContent = n ? `/${TOTAL}` : "";
-  cta.textContent = here ? "Next" : "View";
-  cta.setAttribute("aria-label", here ? "Next project" : n ? `View ${WORK[NAMES[n - 1]].name}` : "View the first project");
+  cta.textContent = WORK[here] ? "Next" : "View";
+  document.querySelectorAll("[href='#about']").forEach((a) => { if (here === "about") a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+  cta.setAttribute("aria-label", WORK[here] ? "Next project" : n ? `View ${WORK[NAMES[n - 1]].name}` : "View the first project");
 }
 
 /** Bring a slide to the front. The old one goes back and the new one comes from in front, or the other way round. */
@@ -265,18 +270,18 @@ function open(part, first = false) {
     running?.();
     running = null;
     magazine = null;
-    if (!part && here) { all[at].classList.remove("on"); at = first ? 1 : NAMES.indexOf(here) + 1; all.forEach((s, i) => { s.classList.remove("before", "after"); s.classList.toggle("on", i === at); }); }
+    if (!part && here) { all[at].classList.remove("on"); at = first ? 1 : NAMES.indexOf(here) + 1 || at; all.forEach((s, i) => { s.classList.remove("before", "after"); s.classList.toggle("on", i === at); }); }
     here = part;
     body.classList.toggle("page", !!part);
     body.classList.toggle("home", !part);
     piece.hidden = !part;
     piece.replaceChildren();
     title.setAttribute("aria-label", part ? "Vivek Sagar, menu" : "Design portfolio, menu");
-    document.title = part ? `${WORK[part].name}, Vivek Sagar` : "Vivek Sagar, designer";
+    document.title = part ? `${pageOf(part).name}, Vivek Sagar` : "Vivek Sagar, designer";
     if (part) {
-      const { name, kinds, about, facts, link = "", shots } = WORK[part], next = NAMES[(NAMES.indexOf(part) + 1) % TOTAL];
-      piece.innerHTML = `<header><h1>${name}</h1><div class="facts"><p>${about}</p>${link}<dl>${Object.entries({ Work: kinds.join(", "), ...facts }).map(([what, value]) => `<div><dt>${what}</dt><dd>${value}</dd></div>`).join("")}</dl></div></header><div class="shots">${shots.join("")}</div>
-        <footer class="end"><a class="next" href="#${next}"><small>Next project</small><span>${WORK[next].name}${ARROW}</span></a><p>Do you have a project or a job in mind? <a href="${MAIL}">Write to me</a></p></footer>`;
+      const { name, kinds, about, facts, link = "", after = "", shots } = pageOf(part), next = NAMES[(NAMES.indexOf(part) + 1) % TOTAL];
+      piece.innerHTML = `<header><h1>${name}</h1><div class="facts"><p>${about}</p>${link}<dl>${Object.entries({ ...(kinds && { Work: kinds.join(", ") }), ...facts }).map(([what, value]) => `<div><dt>${what}</dt><dd>${value}</dd></div>`).join("")}</dl>${after}</div></header><div class="shots">${shots.join("")}</div>
+        <footer class="end"><a class="next" href="#${next}"><small>${kinds ? "Next" : "First"} project</small><span>${WORK[next].name}${ARROW}</span></a><p>Do you have a project or a job in mind? <a href="${MAIL}">Write to me</a></p></footer>`;
       const pages = piece.querySelector(".mag");
       for (const place of piece.querySelectorAll("[data-part]")) Parts[place.dataset.part](place);
       const app = piece.querySelector(".window");
@@ -305,6 +310,7 @@ function enlarge(button, e) {
   sheet.scrollTo(x * wide - sheet.clientWidth / 2, y * wide * box.height / box.width - sheet.clientHeight / 2);
 }
 piece.addEventListener("click", (e) => { const button = e.target.closest(".large"); if (button) enlarge(button, e); });
+piece.addEventListener("click", (e) => e.target.closest(".kit button")?.focus()); // Safari does not do this by itself, and a phone has no pointer to show a name with
 viewer.addEventListener("click", (e) => { if (e.target.closest("img, button")) viewer.close(); });
 viewer.addEventListener("close", () => sheet.replaceChildren());
 
@@ -362,7 +368,7 @@ cta.onclick = () => {
   else location.hash = NAMES[at - 1];
 };
 title.onclick = () => show(!body.classList.contains("open"));
-const read = () => { const to = location.hash.slice(1), part = WORK[to] ? to : ""; if (part !== here) { stop(); open(part); show(false, true); } };
+const read = () => { const to = location.hash.slice(1), part = pageOf(to) ? to : ""; if (part !== here) { stop(); open(part); show(false, true); } };
 addEventListener("hashchange", read);
 addEventListener("popstate", read);
 
