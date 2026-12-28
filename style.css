@@ -98,6 +98,7 @@ ol, ul { list-style: none; } h1, h2, h3 { font-weight: 400; } img { display: blo
 .part { display: grid; grid-template-columns: 4fr 8fr; padding: min(150px, 17vh) 0 60px; } .part:first-child { padding-top: 30px; }
 .part h2 { font-size: clamp(26px, 4.2cqw, 36px); line-height: .87; letter-spacing: var(--tight); text-transform: uppercase; } .part p { font-size: min(18px, 1.125rem); line-height: 1.24; max-width: 36em; padding-left: var(--step); }
 .facts p { text-wrap: pretty; }
+.idea { display: grid; gap: 30px; padding-left: var(--step); line-height: 1.24; } .idea dt { margin-bottom: 6px; font-size: var(--label); letter-spacing: var(--wide); text-transform: uppercase; color: var(--grey); } .idea dd { font-size: min(18px, 1.125rem); max-width: 36em; text-wrap: pretty; }
 /* The tools stand in one box. The one that is pointed at rises and says its name, and the others step back. */
 .part:has(.kit) { align-items: center; } .kit { position: relative; min-width: 0; max-width: 450px; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: clamp(8px, 2.4cqw, 18px); margin-left: var(--step); padding: clamp(12px, 2.4cqw, 18px); border: var(--thin); }
 .kit li { position: relative; } .kit button { display: block; width: 100%; cursor: default; } .kit img { width: 100%; transition: opacity .3s, transform .3s var(--smooth); }
@@ -228,7 +229,7 @@ ol, ul { list-style: none; } h1, h2, h3 { font-weight: 400; } img { display: blo
   @container slide (max-width: 340px) { .hand { left: 98%; } .goods { bottom: 48px; } .goods img { width: calc(var(--w2) * .72); } }
   .slide h2 { font-size: 2.5rem; }
   .piece { margin: calc(var(--frame) + var(--bar)) var(--frame) calc(var(--frame) + var(--foot)); } .piece > header { grid-template-columns: 1fr; gap: 24px; padding: 40px 0 40px; } .piece h1 { font-size: 42px; } .hint { display: block; margin-bottom: 10px; } .facts dl { margin-top: 30px; gap: 18px 30px; } .next > span { font-size: 16cqw; } .facts { border-left: 0; border-top: var(--thin); padding: 14px 0 0; }
-  .part { grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 90px 0 26px; } .part:first-child { padding-top: 0; } .part h2 { font-size: 30px; } .part p { padding: 0; } .kit { margin: 0; max-width: none; padding: 14px; gap: clamp(8px, 3.4cqw, 26px); } .kit li { position: static; } .kit span { inset: -42px 0 auto auto; translate: none; } /* the name stands at the end of the heading, as below it the bar could be over it */
+  .part { grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 90px 0 26px; } .part:first-child { padding-top: 0; } .part h2 { font-size: 30px; } .part p, .idea { padding: 0; } .kit { margin: 0; max-width: none; padding: 14px; gap: clamp(8px, 3.4cqw, 26px); } .kit li { position: static; } .kit span { inset: -42px 0 auto auto; translate: none; } /* the name stands at the end of the heading, as below it the bar could be over it */
   .phones { padding: 20px 0; } .phones .phone { width: 30%; border-width: 2px; box-shadow: 0 0 0 1px #4c4a48; }
   .mag { height: auto; aspect-ratio: 1; }
   .facts .ask { display: grid; grid-template-columns: 1fr 1fr; } .facts .ask a { margin: 0; text-align: center; } .ask a:nth-child(odd):not(:first-child) { border-left: 1px solid var(--paper); } .ask a:nth-child(n + 3) { border-top: 0; }
