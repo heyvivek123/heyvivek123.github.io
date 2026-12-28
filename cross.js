@@ -62,6 +62,36 @@ function Curtain(picture) {
   return () => { clearTimeout(late); node.remove(); };
 }
 
+/** The ring of orbs from the Files page of Rybbon. The page is only seen inside of it, and it opens past the edges. Gives back how to take it away. */
+function Opening(app) {
+  const looks = ["violet", "ember", "coral", "teal", "meadow", "pink", "lagoon", "amber", "green", "dusk", "aurora", "sunset"], WIDE = 300; // from the middle of the ring to the middle of an orb
+  const cover = el("div", { className: "veil" }), ring = el("div", { className: "round" }), node = el("div", { className: "opening", ariaHidden: "true" }, cover, ring), orbs = looks.map((look, i) => {
+    const orb = new Orb(i * 3 + 1), way = (i * Math.PI) / 6;
+    orb.node.style.translate = `${Math.sin(way) * WIDE}px ${-Math.cos(way) * WIDE}px`;
+    ring.append(orb.node);
+    orb.wear(look, null, true);
+    return orb;
+  });
+  let frame = 0;
+  const clear = () => { cancelAnimationFrame(frame); orbs.forEach((orb) => orb.remove()); node.remove(); };
+  document.body.append(node);
+  const { width, height } = node.getBoundingClientRect();
+  const from = Math.min(170, Math.min(width, height) * .34) / WIDE, to = Math.hypot(width, height) / 2 / (WIDE * .5); // at the end its clear part reaches the corners
+  node.style.setProperty("--wide", from);
+  // It begins once the page has settled: while the app further down loads, the ring would stumble.
+  const begun = performance.now();
+  let last = begun, there = !app;
+  app?.addEventListener("load", () => { there = true; last = performance.now(); }, { once: true });
+  const wait = (now) => {
+    const calm = there && now - begun > 350 && now - last < 45;
+    last = now;
+    if (!calm && now - begun < 1500) { frame = requestAnimationFrame(wait); return; }
+    node.animate([{ "--wide": String(from) }, { "--wide": String(to) }], { id: "widen", duration: 1300, easing: "cubic-bezier(.5, 0, .55, 1)", fill: "both" }).onfinish = clear;
+  };
+  frame = requestAnimationFrame(wait);
+  return clear;
+}
+
 /** The edges. next(way) says what lies on that side, as { part, name, colour }, or nothing; go(way) goes there. */
 function Edges(next, go) {
   const PEEK = { rybbon: "", amplify: '<img src="m/0.webp" alt="">', inkmation: FACE, rove: "<u></u>" };

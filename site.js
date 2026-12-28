@@ -275,13 +275,13 @@ function open(part, first = false) {
       const pages = piece.querySelector(".mag");
       for (const place of piece.querySelectorAll("[data-part]")) Parts[place.dataset.part](place);
       const app = piece.querySelector(".window");
-      if (app) { const rest = run(app), back = Ball(app.querySelector("iframe"), viewer); running = () => { rest(); back(); }; }
+      if (app) { const rest = run(app), back = Ball(app.querySelector("iframe"), viewer), clear = quiet.matches ? () => {} : Opening(app.querySelector("iframe")); running = () => { rest(); back(); clear(); }; }
       if (part === "inkmation") { const rest = Eye(piece.querySelector(".shots"), viewer), dry = Ink(), clear = quiet.matches ? () => {} : Curtain(piece.querySelector("img[width], .shots img")); running = () => { rest(); dry(); clear(); }; }
       if (part === "rove") { const rest = Line(from), back = Prop(part, viewer); running = () => { rest(); back(); }; }
       if (part === "amplify") running = Prop(part, viewer);
       if (pages) magazine = new Magazine(pages, PAGES, name, ease);
     }
-    if (part) { deal(); Motion(piece, part === "inkmation"); } else enter(at, true);
+    if (part) { deal(); Motion(piece, part === "inkmation" || part === "rybbon"); } else enter(at, true);
     scrollTo(0, 0);
     tell();
     if (WORK[part]) hint();
@@ -292,7 +292,7 @@ function open(part, first = false) {
   root.classList.toggle("back", !part);
   root.classList.toggle("cross", !!way);
   root.classList.toggle("leftward", way < 0);
-  root.dataset.to = way || part === "inkmation" ? part : "";
+  root.dataset.to = way || part === "inkmation" || part === "rybbon" ? part : "";
   if (document.startViewTransition && !quiet.matches && !body.classList.contains("open")) {
     const ray = way ? el("div", { className: `ray ${part}`, ariaHidden: "true" }) : null;
     const move = document.startViewTransition(() => { document.querySelector(".ray")?.remove(); change(); if (ray) body.append(ray); }); // a quicker press skips it
