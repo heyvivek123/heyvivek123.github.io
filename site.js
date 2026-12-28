@@ -65,10 +65,31 @@ const PHONE = `<div class="main hand"><svg viewBox="0 0 512 1054" aria-hidden="t
     <g class="app"><rect width="390" height="844" fill="#fff"/>${picture("home", 0, 40, 390, 884)}</g></g></g>
   <path d="M154 20h204v5q-6 0-6 6v10a24 24 0 0 1-24 24H184a24 24 0 0 1-24-24V31q0-6-6-6z"/><rect x="215" y="11" width="82" height="5" rx="2.5" fill="#1b1b1d"/><circle cx="186" cy="40" r="7" fill="#101820"/><circle cx="186" cy="40" r="2.5" fill="#34566e"/></svg></div>`;
 // The one thing on each slide: the project's main screen, or the magazine's pages in a pile.
+/* A laptop as a real thing in space: a base with keys, a lid that turns on its hinge, and both are a pile of thin plates, so that they have an edge. */
+const KEYS = [["esc", 1.5], ..."F1 F2 F3 F4 F5 F6 F7 F8 F9 F10 F11 F12".split(" ").map((k) => [k, 1]), ["", 1]], ROWS = [KEYS,
+  [..."` 1 2 3 4 5 6 7 8 9 0 - =".split(" ").map((k) => [k, 1]), ["delete", 1.5]], [["tab", 1.5], ..."QWERTYUIOP[]\\".split("").map((k) => [k, 1])],
+  [["caps lock", 1.8], ..."ASDFGHJKL;'".split("").map((k) => [k, 1]), ["return", 1.7]], [["shift", 2.3], ..."ZXCVBNM,./".split("").map((k) => [k, 1]), ["shift", 2.2]],
+  [["fn", 1], ["control", 1], ["option", 1], ["command", 1.25], ["", 5.25], ["command", 1.25], ["option", 1], ["", .92], ["", .92], ["", .91]]];
+const typed = ROWS.map((keys, row) => { // each row is 14.5 keys wide
+  let x = 0;
+  const high = row ? 54 : 34, y = row ? 44 + (row - 1) * 60 : 4;
+  return keys.map(([name, wide]) => {
+    const w = wide * 1000 / 14.5, left = x, one = name.length === 1;
+    x += w;
+    return `<rect x="${(left + 3).toFixed(1)}" y="${y}" width="${(w - 6).toFixed(1)}" height="${high}" rx="8" fill="url(#key)"/>${name ? `<text x="${(left + w / 2).toFixed(1)}" y="${y + high / 2 + (one ? 7 : 4)}" font-size="${one ? 20 : row ? 11 : 12}">${name === "&" ? "&amp;" : name}</text>` : ""}`;
+  }).join("");
+}).join("");
+const plates = (n, name) => Array.from({ length: n }, (_, i) => `<i class="${name}" style="--n:${i}"></i>`).join("");
+const LAPTOP = `<div class="main lap"><div class="body">
+  <div class="base">${plates(18, "slab")}<div class="deck"><svg viewBox="0 0 1200 800" aria-hidden="true"><defs><linearGradient id="key" x2="0" y2="1"><stop stop-color="#26282c"/><stop offset="1" stop-color="#141518"/></linearGradient><pattern id="holes" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="4.5" cy="4.5" r="1.7" fill="#2b2d31"/></pattern></defs>
+    <rect x="34" y="62" width="50" height="352" fill="url(#holes)"/><rect x="1116" y="62" width="50" height="352" fill="url(#holes)"/>
+    <rect x="93" y="56" width="1014" height="362" rx="14" fill="#0b0c0d"/><g transform="translate(100 60)" fill="#c9ccd1" text-anchor="middle">${typed}</g>
+    <rect x="368" y="452" width="464" height="306" rx="16" fill="#5a5d63" stroke="#46494e" stroke-width="2"/><rect x="370" y="454" width="460" height="302" rx="15" fill="url(#pad)"/><defs><linearGradient id="pad" x2="1" y2="1"><stop stop-color="#6e7278"/><stop offset="1" stop-color="#5c5f65"/></linearGradient></defs></svg><div class="shine"></div></div></div>
+  <div class="lid"><div class="back"></div>${plates(4, "slab")}<div class="front"><div class="screen"><img src="w/desk-laptop.webp" srcset="w/desk-laptop-small.webp 1440w, w/desk-laptop.webp 2880w" sizes="(max-width: 665px) 90vw, 60vw" alt=""></div><div class="dim"></div></div></div></div></div>`;
 /* Stickers that land one by one: place of the middle and turn, first on a wide slide, then on a high one, and the size of each. They are small files, so none is shown larger than it is. */
 const STICKERS = [["desk", 76, 32, 47, 9, 73, 28, 58], ["eye", 29, 25, 38, -11, 34, 22, 48], ["busy", 50, 47, 51, -5, 45, 47, 74], ["tetrix", 80, 70, 35, 8, 78, 66, 44], ["ears", 21, 56, 31, -9, 18, 65, 37], ["club", 62, 79, 31, 12, 80, 85, 34], ["drawer", 42, 80, 30, -8, 48, 71, 35]];
 const GOODS = `<div class="main goods">${STICKERS.map(([name, x, y, wide, turn, x2, y2, wide2], i) => `<img src="k/${name}.webp" alt="" data-at="${.1 + i * .45}" style="--x:${x}%;--y:${y}%;--w:${wide}cqmin;--x2:${x2}%;--y2:${y2}%;--w2:${wide2}cqmin;--r:${turn}deg;--far:${.5 + i * .4}">`).join("")}</div>`;
-const MAIN = { rybbon: '<div class="main space"></div>', amplify: '<div class="pile"></div>', inkmation: GOODS, rove: PHONE };
+const MAIN = { rybbon: LAPTOP, amplify: '<div class="pile"></div>', inkmation: GOODS, rove: PHONE };
 const quiet = matchMedia("(prefers-reduced-motion: reduce)"), body = document.body;
 const find = (what) => document.querySelector(what);
 const slides = find(".slides"), piece = find(".piece"), menu = find(".menu"), list = find(".list"), cta = find(".cta"), title = find(".title"), tuck = find(".tuck");
@@ -111,9 +132,18 @@ function deal() {
   });
   fresh = true;
 }
+/** The lid of the laptop swings up in one move, and its screen wakes on the way and lights the keys. Going away it shuts again. The parts answer as one animation. */
+function lift(s) {
+  const how = { duration: 1900, delay: 250, easing: "cubic-bezier(.45, 0, .15, 1)", fill: "both" };
+  const parts = [s.querySelector(".lid").animate([{ transform: "rotateX(-90deg)" }, { transform: "rotateX(14deg)" }], how), s.querySelector(".dim").animate([{ opacity: 1 }, { opacity: 1, offset: .45 }, { opacity: 0 }], how), s.querySelector(".shine").animate([{ opacity: 0 }, { opacity: 0, offset: .45 }, { opacity: 1 }], how)];
+  const each = (what) => (...given) => { for (const part of parts) part[what](...given); };
+  each("pause")();
+  return { play: each("play"), finish: each("finish"), reverse: each("reverse"), set playbackRate(rate) { for (const part of parts) part.playbackRate = rate; }, set currentTime(time) { for (const part of parts) part.currentTime = time; } };
+}
 // A single picture rises from below while its slide comes closer.
 const rises = all.map((s) => {
-  const rise = s.querySelector(".main:not(.goods, .space)")?.animate([{ transform: "translateY(66.6%)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 1500, easing: "cubic-bezier(.3333, 1, .6667, 1)", fill: "both" });
+  if (s.querySelector(".lap")) return lift(s);
+  const rise = s.querySelector(".main:not(.goods)")?.animate([{ transform: "translateY(66.6%)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 1500, easing: "cubic-bezier(.3333, 1, .6667, 1)", fill: "both" });
   rise?.pause();
   return rise;
 });
@@ -134,10 +164,8 @@ const reel = [...[...film.querySelectorAll("g > g > image")].slice(0, PIECES.len
     if (quiet.matches) part.cancel();
     return part;
   });
-const solar = Solar(find(".space"), quiet), circled = all.indexOf(find(".space").closest(".slide"));
 /** What is on a slide comes in, or goes the way it came. */
 function enter(index, on) {
-  if (index === circled) solar(on);
   if (index === piled) { heap(on); return; }
   if (index === filmed && !quiet.matches) for (const part of reel) { if (on) { part.currentTime = 0; part.play(); } else part.pause(); }
   if (on) for (const come of comes[index]) { come.currentTime = 0; if (quiet.matches) come.finish(); else come.play(); }
@@ -281,7 +309,7 @@ function open(part, first = false) {
       if (part === "amplify") running = Prop(part, viewer);
       if (pages) magazine = new Magazine(pages, PAGES, name, ease);
     }
-    if (part) { deal(); Motion(piece, ["rybbon", "inkmation", "rove"].includes(part)); } else enter(at, true);
+    if (part) { deal(); Motion(piece, !!WORK[part]); } else enter(at, true);
     scrollTo(0, 0);
     tell();
     if (WORK[part]) hint();
@@ -292,9 +320,12 @@ function open(part, first = false) {
   root.classList.toggle("back", !part);
   root.classList.toggle("cross", !!way);
   root.classList.toggle("leftward", way < 0);
-  root.dataset.to = way || ["rybbon", "inkmation", "rove"].includes(part) ? part : "";
+  root.dataset.to = part && (way || WORK[part]) ? part : "";
   if (document.startViewTransition && !quiet.matches && !body.classList.contains("open")) {
-    const move = document.startViewTransition(change); // a quicker press skips it
+    let sheet = null;
+    const move = document.startViewTransition(() => { change(); if (part === "amplify") sheet = Sheet(way < 0); }); // a quicker press skips it
+    move.ready.then(() => sheet?.start(), () => sheet?.clear());
+    move.finished.finally(() => sheet?.clear());
     root.dataset.moving = "yes"; moving = move;
     move.ready.catch(() => {});
     move.finished.finally(() => { if (moving === move) delete root.dataset.moving; });

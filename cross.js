@@ -42,6 +42,88 @@ function Prop(part, viewer) {
   return stopAll;
 }
 
+/** A page of a magazine that is turned to come to Amplify. It is lifted at its corner and rolls over, so one sees its back, the light on
+    the bend and its shadow on the page below. The browser holds a picture of the page that turns, which is cut along the bend, and the
+    paper is drawn over it. back: the page comes back and lies down. Gives back how to take it away. */
+function Sheet(back) {
+  const dots = Math.min(devicePixelRatio || 1, 2), w = innerWidth, h = innerHeight, LONG = 1250, SOFT = 6;
+  const node = el("canvas", { className: "leaf-over", ariaHidden: "true", width: w * dots, height: h * dots }), g = node.getContext("2d"), dark = el("canvas", { width: Math.ceil(w / SOFT), height: Math.ceil(h / SOFT) }), d = dark.getContext("2d");
+  document.body.append(node);
+  const big = Math.max(w, h * .8), page = [[0, 0], [w, 0], [w, h], [0, h]];
+  const ease = (t) => t < .5 ? 2 * t * t : 1 - 2 * (1 - t) * (1 - t);
+  let frame = 0, cut = null, begun = 0;
+  /** Where the bend is at a moment: its direction, how round it is, how far it has come and where the page ends. */
+  function bend(t) {
+    const turn = (1 - t) ** 1.4 * .62 + .05, x = Math.cos(turn), y = Math.sin(turn), round = big * (.05 + .1 * Math.sin(Math.PI * Math.min(1, t * .8 + .1))), end = w * x + h * y;
+    return { x, y, round, end, at: end - (end + round * 1.5) * t };
+  }
+  const line = ({ x, y }, s) => { const far = 3 * (w + h); return [[s * x - y * far, s * y + x * far], [s * x + y * far, s * y - x * far], [(s - far) * x + y * far, (s - far) * y - x * far], [(s - far) * x - y * far, (s - far) * y + x * far]]; };
+  const clip = (b) => `polygon(${line(b, b.at + b.round * Math.sin(Math.min((b.end - b.at) / b.round, Math.PI / 2))).map(([x, y]) => `${x.toFixed(1)}px ${y.toFixed(1)}px`).join(", ")})`;
+  /** The part of a shape between two lines across the page. */
+  function slice(shape, { x, y }, from, to) {
+    for (const [edge, sign] of [[from, 1], [to, -1]]) {
+      const out = [], side = (p) => sign * (p[0] * x + p[1] * y - edge);
+      shape.forEach((p, i) => { const q = shape[(i + 1) % shape.length], a = side(p), b = side(q); if (a >= 0) out.push(p); if (a >= 0 !== b >= 0) { const k = a / (a - b); out.push([p[0] + (q[0] - p[0]) * k, p[1] + (q[1] - p[1]) * k]); } });
+      shape = out;
+      if (!shape.length) break;
+    }
+    return shape;
+  }
+  const trace = (on, shape) => { on.beginPath(); shape.forEach(([x, y], i) => on[i ? "lineTo" : "moveTo"](x, y)); on.closePath(); };
+  function draw(t) {
+    const b = bend(t), { x, y, round, at, end } = b, over = at + Math.PI * round;
+    const lies = (s) => s >= over ? at - (s - over) : at + round * Math.sin((s - at) / round); // where a line of the paper is seen
+    const moved = (shape) => shape.map((p) => { const s = p[0] * x + p[1] * y, k = lies(s) - s; return [p[0] + k * x, p[1] + k * y]; });
+    g.setTransform(dots, 0, 0, dots, 0, 0);
+    g.clearRect(0, 0, w, h);
+    const parts = [], N = 40, half = at + Math.PI * round / 2;
+    for (let i = 0; i < N; i++) { const from = half + (over - half) * i / N, to = half + (over - half) * (i + 1) / N; if (from < end) parts.push([from, to + .6]); }
+    if (over < end) parts.push([over, end + 1]);
+    // its shadow, soft, on both pages
+    d.setTransform(1 / SOFT, 0, 0, 1 / SOFT, 0, 0);
+    d.clearRect(0, 0, w, h);
+    d.shadowColor = `rgba(0, 0, 0, ${.75 * Math.min(1, (end - at) / (round * 2))})`; d.shadowBlur = round * .55 / SOFT; d.shadowOffsetX = round * .1 / SOFT; d.shadowOffsetY = round * .16 / SOFT; d.fillStyle = "#000";
+    const whole = slice(page, b, half, end + 1);
+    if (whole.length) { d.beginPath(); for (const [from, to] of [[half, over], [over, end + 1]]) { const p = moved(slice(page, b, from, to)); p.forEach(([px, py], i) => d[i ? "lineTo" : "moveTo"](px, py)); if (p.length) d.closePath(); } d.fill(); }
+    g.drawImage(dark, 0, 0, dark.width * SOFT, dark.height * SOFT);
+    // The front of the paper gets darker where it starts to rise
+    const rise = g.createLinearGradient((at - round * .5) * x, (at - round * .5) * y, (at + round) * x, (at + round) * y);
+    rise.addColorStop(0, "#0000"); rise.addColorStop(1, "#000000a0");
+    trace(g, slice(page, b, at - round * .5, Math.min(at + round, end))); g.fillStyle = rise; g.fill();
+    // Its back is black as the site is. Only the bend takes some light, and its edge a hair of it, so that one sees it is paper
+    const last = lies(end), from = at + round, near = Math.min(last, at - round * 1.6), shade = g.createLinearGradient(from * x, from * y, near * x, near * y);
+    const stop = (seen, light) => shade.addColorStop(Math.min(1, Math.max(0, (from - seen) / (from - near))), `rgb(${[14, 13, 13].map((v) => v + light | 0)})`);
+    for (let i = 0; i <= 14; i++) { const k = i / 14; stop(at + round * Math.sin(Math.PI / 2 * (1 + k)), 20 * Math.exp(-(((k - .55) / .36) ** 2)) + 5 * k); }
+    stop(at - round * .8, 3); stop(at - round * 1.6, 0);
+    g.beginPath();
+    for (const [one, two] of parts) { const p = moved(slice(page, b, one, two)); p.forEach(([px, py], i) => g[i ? "lineTo" : "moveTo"](px, py)); if (p.length) g.closePath(); }
+    g.fillStyle = shade; g.fill();
+    g.beginPath();
+    for (const [p, q] of [[page[1], page[2]], [page[2], page[3]], [page[0], page[1]]]) for (let i = 0, pen = false; i <= 60; i++) {
+      const at = [p[0] + (q[0] - p[0]) * i / 60, p[1] + (q[1] - p[1]) * i / 60];
+      if (at[0] * x + at[1] * y < half) { pen = false; continue; }
+      g[pen ? "lineTo" : "moveTo"](...moved([at])[0]); pen = true;
+    }
+    g.strokeStyle = "#ffffff38"; g.lineWidth = 1; g.stroke();
+  }
+  const clear = () => { cancelAnimationFrame(frame); cut?.cancel(); node.remove(); };
+  function step(now) {
+    begun ||= now;
+    const t = Math.min(1, (now - begun) / LONG), k = ease(back ? 1 - t : t);
+    if (t === 1) { cut.finish(); node.remove(); return; }
+    cut.currentTime = t * LONG;
+    cut.effect.setKeyframes({ clipPath: [clip(bend(k)), clip(bend(k))] });
+    draw(k);
+    frame = requestAnimationFrame(step);
+  }
+  return { clear, start() {
+    const first = clip(bend(back ? 1 : 0));
+    cut = document.documentElement.animate({ clipPath: [first, first] }, { duration: LONG, fill: "both", pseudoElement: `::view-transition-${back ? "new" : "old"}(root)`, id: "sheet" });
+    cut.pause();
+    frame = requestAnimationFrame(step);
+  } };
+}
+
 /** The stage curtain from the pictures of the Inkmation event. It is there closed with the page, and opens once the first picture
     is loaded. Gives back how to take it away. */
 function Curtain(picture) {
