@@ -292,7 +292,7 @@ ol, ul { list-style: none; } h1, h2, h3 { font-weight: 400; } img { display: blo
 @media (max-width: 665px) { .curtain { bottom: calc(var(--frame) + var(--foot)); } }
 /* Amplify: a page of the magazine is turned, forwards or back (Sheet in cross.js) */
 [data-to=amplify]::view-transition-old(root), [data-to=amplify]::view-transition-new(root) { animation: none; mix-blend-mode: normal; } [data-to=amplify]::view-transition-old(root) { z-index: 1; } .leftward[data-to=amplify]::view-transition-old(root) { z-index: 0; }
-[data-to=amplify]:not(.leftward)::view-transition-old(root), .leftward[data-to=amplify]::view-transition-new(root) { outline: var(--frame) solid #c03333; outline-offset: calc(-1 * var(--frame)); } /* the red edge its pages have */
+[data-to=amplify] :is(.top, .side, .frame) { view-transition-name: none; } /* the whole page turns as one sheet, with the edge and the panel it has. The red edge is only on the page below */
 .leaf-over { position: fixed; z-index: 9; inset: 0; width: 100vw; height: 100vh; pointer-events: none; view-transition-name: leaf-over; } ::view-transition-group(leaf-over) { z-index: 2; animation: none; } ::view-transition-new(leaf-over) { animation: none; }
 [data-to=amplify] .frame::before, [data-to=amplify] .frame::after { transition: none; }
 /* Rove: the last page is gone first, then the first screen of the app is there and is swiped up (Splash in cross.js) */
