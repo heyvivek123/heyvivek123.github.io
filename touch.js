@@ -3,24 +3,51 @@
    Rybbon the light where the cursor crosses from one screen to the next (Light, called by cursor.js), Inkmation the stroke of ink
    (Ink), and Rove the metro line with a train (Line). Each gives back how to stop. */
 
-/** The line between the page and the panel is the edge between two screens: it lights up near the cursor, and most as it crosses. */
+/** On the page of Rybbon the lines of the site light up where the mouse comes near: those around the page, but for the one at the bottom,
+    and those of the menu and the panel. The line to the panel, the edge between two screens, flares as one crosses it. */
+const Rim = (() => {
+  const REACH = 150, root = document.documentElement, body = document.body, find = (what) => document.querySelector(what), wide = matchMedia("(min-width: 666px)"), calm = matchMedia("(prefers-reduced-motion: reduce)");
+  const place = el("div", { className: "rims", ariaHidden: "true" }), lines = ["top", "left", "right", "bar", "tuck", "panel"].map((name) => { const ray = document.createElement("i"), node = el("div", { className: `rim ${name === "top" || name === "bar" ? "flat" : ""}` }, ray); place.append(node); return { name, node, ray }; });
+  let mouse = null, on = false, frame = 0, side = 0;
+  body.append(place);
+  /** Where each line is now, as x, y and length, or nothing while it is not to be seen. */
+  function places() {
+    const edge = parseFloat(getComputedStyle(root).getPropertyValue("--frame")) || 15, w = root.clientWidth - 2 * edge, h = root.clientHeight - 2 * edge, right = edge + w, open = body.classList.contains("open");
+    const tuck = find(".tuck").getBoundingClientRect(), panel = find(".side").getBoundingClientRect().left, bar = Math.floor(tuck.bottom) - .5, shown = !open && panel < right - 1;
+    return { top: [edge, edge, w], left: [edge, edge, h], right: [right, edge, h], bar: [edge, bar, w], tuck: open ? null : [tuck.left, edge, bar - edge], panel: shown ? [panel, edge, h] : null };
+  }
+  function light() {
+    frame = 0;
+    const at = on && mouse && wide.matches && !find(".viewer").open ? places() : null;
+    for (const { name, node, ray } of lines) {
+      const line = at?.[name];
+      if (!line) { node.style.opacity = 0; continue; }
+      const flat = name === "top" || name === "bar", [x, y, long] = line, along = flat ? mouse.x - x : mouse.y - y, off = Math.hypot(flat ? mouse.y - y : mouse.x - x, Math.max(0, -along, along - long));
+      node.style.opacity = Math.max(0, 1 - off / REACH).toFixed(3);
+      node.style.transform = `translate(${x}px, ${y}px)`;
+      node.style[flat ? "width" : "height"] = `${long}px`;
+      ray.style.translate = flat ? `${along}px 0` : `0 ${along}px`;
+    }
+    const now = at?.panel ? Math.sign(mouse.x - at.panel[0]) || 1 : 0, across = lines.at(-1).ray;
+    if (side && now && now !== side && !calm.matches) across.animate([{ scale: 1, filter: "brightness(1)" }, { scale: 1.5, filter: "brightness(1.7)", offset: .25 }, { scale: 1, filter: "brightness(1)" }], { duration: 700, easing: "ease-out" });
+    side = now;
+  }
+  const near = (to) => { mouse = to; if (on) frame ||= requestAnimationFrame(light); };
+  return { near, start(colour) { on = true; place.style.setProperty("--ray", colour); }, stop() { near(null); on = false; } };
+})();
+
+/** The line to the panel on the page of Rybbon, on a phone: without a mouse the light goes along it by itself now and then, see the
+    styles. With one, the lines have the colour of the orb. */
 function Light(colours) {
-  const side = document.querySelector(".side"), ray = document.createElement("i"), light = el("div", { className: "light", ariaHidden: "true" }, ray), calm = matchMedia("(prefers-reduced-motion: reduce)"), flat = matchMedia("(max-width: 665px)");
-  let was = 0;
+  const light = el("div", { className: "light", ariaHidden: "true" }, document.createElement("i"));
   const rich = (colour) => { const [r, g, b] = colour.match(/\w\w/g).map((n) => parseInt(n, 16)); return (Math.max(r, g, b) - Math.min(r, g, b)) * (.4 + Math.max(r, g, b) / 255); };
-  light.style.setProperty("--ray", colours.slice(0, 4).sort((a, b) => rich(b) - rich(a))[0]); // the fullest colour of the orb
-  side.prepend(light);
+  const ray = colours.slice(0, 4).sort((a, b) => rich(b) - rich(a))[0]; // the fullest colour of the orb
+  light.style.setProperty("--ray", ray);
+  document.querySelector(".side").prepend(light);
+  Rim.start(ray);
   return {
-    near(mouse) { // without a mouse the light goes by itself now and then, see the styles
-      light.classList.toggle("led", !!mouse);
-      if (!mouse) return void (was = 0);
-      const box = side.getBoundingClientRect(), far = flat.matches ? mouse.y - box.top : mouse.x - box.left, way = Math.sign(far) || 1;
-      light.style.setProperty("--at", `${flat.matches ? mouse.x - box.left : mouse.y - box.top}px`);
-      light.style.setProperty("--near", Math.max(0, 1 - Math.abs(far) / 150).toFixed(3));
-      if (was && way !== was && !calm.matches) ray.animate([{ scale: 1, filter: "brightness(1)" }, { scale: 1.5, filter: "brightness(1.7)", offset: .25 }, { scale: 1, filter: "brightness(1)" }], { duration: 700, easing: "ease-out" });
-      was = way;
-    },
-    end() { light.remove(); },
+    near(mouse) { light.classList.toggle("led", !!mouse); Rim.near(mouse); }, // from the cursor, which also knows of the mouse in the window with the app
+    end() { light.remove(); Rim.stop(); },
   };
 }
 
