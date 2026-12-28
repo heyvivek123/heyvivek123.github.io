@@ -17,7 +17,8 @@ const Motion = (() => {
     }));
   }
 
-  return function motion(page) {
+  /** plain: something else shows the page, so the pictures and what is on the first screen are simply there. */
+  return function motion(page, plain = false) {
     stop?.();
     stop = null;
     if (calm.matches) return;
@@ -46,6 +47,7 @@ const Motion = (() => {
     addEventListener("scroll", soon, { passive: true });
     stop = () => { removeEventListener("scroll", soon); sized.disconnect(); cancelAnimationFrame(frame); };
     const wait = (which, kind, order = () => 0) => (typeof which === "string" ? page.querySelectorAll(which) : which).forEach((node, i) => {
+      if (plain && (node.tagName === "IMG" || node.getBoundingClientRect().top + scrollY < innerHeight)) return;
       node.style.setProperty("--nth", order(node, i));
       if (kind) node.classList.add(kind);
       node.classList.add("waits");

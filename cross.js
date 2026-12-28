@@ -2,7 +2,7 @@
 /* Two things that hold all projects together. The cursor is something from the project one is in (Prop for Amplify and Rove, see
    also cursor.js and eye.js). And one crosses at the edge, as in Rybbon: hold the mouse against the left or right side of the page,
    or press there. Something of the next project looks in from that side, and the project then comes in its own way: Rybbon as
-   the screen beside this one, Amplify as a page that turns, Inkmation in a few quick drawings, Rove along its metro line (see .cross in the styles). */
+   the screen beside this one, Amplify as a page that turns, Inkmation behind a curtain, Rove along its metro line (see .cross in the styles). */
 const HAND = { mouse: null }; // where the mouse was last, on any page
 addEventListener("pointermove", (e) => { HAND.mouse = e.pointerType === "mouse" && !matchMedia("(any-hover: none)").matches ? { x: e.clientX, y: e.clientY } : null; }, { capture: true, passive: true });
 
@@ -40,6 +40,26 @@ function Prop(part, viewer) {
   on("pointerleave", () => { HAND.mouse = null; show(); }, root);
   show();
   return stopAll;
+}
+
+/** The stage curtain from the pictures of the Inkmation event. It is there closed with the page, and opens once the first picture
+    is loaded. Gives back how to take it away. */
+function Curtain(picture) {
+  // Folds as strokes of a brush: where each begins, how far down it goes, how thick it is and how it bends.
+  const folds = [[58, 0, 610, 11, 26], [150, 300, 860, 10, -24], [214, 0, 430, 8, 18], [306, 0, 860, 12, 30], [404, 420, 860, 8, -18], [462, 0, 560, 11, 24], [566, 0, 330, 7, 14], [604, 360, 860, 10, 20]];
+  const ink = folds.map(([x, from, to, thick, bend]) => { const m = (from + to) / 2, down = from ? 0 : thick * .55, up = to >= 860 ? thick * .55 : 0; return `<path d="M${x - down} ${from - 6}C${x + bend - thick / 2} ${m - 90} ${x + bend - thick / 2} ${m + 90} ${x - up} ${to + 6}L${x + up} ${to + 6}C${x + bend + thick / 2} ${m + 90} ${x + bend + thick / 2} ${m - 90} ${x + down} ${from - 6}Z"/>`; }).join("");
+  const half = `<svg viewBox="0 0 700 850" preserveAspectRatio="none"><path fill="#c62e30" stroke="#0b0909" stroke-width="9" d="M-20 -20H688C700 90 676 190 686 310S704 520 684 640S690 800 700 870H-20Z"/><g fill="#0b0909">${ink}</g></svg>`;
+  // The drapes over it: three bows of cloth, the one in the middle on top
+  const bow = (x1, x2, low, strokes) => `<path fill="#c62e30" stroke="#0b0909" stroke-width="7" vector-effect="non-scaling-stroke" d="M${x1} -10C${x1 + (x2 - x1) * .2} ${low} ${x2 - (x2 - x1) * .2} ${low} ${x2} -10Z"/><g fill="#0b0909">${strokes.map(([a, b, deep, thick]) => `<path d="M${a} ${deep * .18}Q${(a + b) / 2} ${deep} ${b} ${deep * .3}Q${(a + b) / 2} ${deep + thick * 2} ${a} ${deep * .18}Z"/>`).join("")}</g>`;
+  const swag = `<svg viewBox="0 0 1200 200" preserveAspectRatio="none">${bow(-190, 470, 235, [[-40, 330, 110, 7], [40, 260, 190, 6]])}${bow(730, 1390, 235, [[850, 1230, 110, 7], [930, 1180, 190, 6]])}${bow(250, 950, 265, [[370, 760, 90, 7], [420, 850, 190, 8], [520, 700, 285, 6]])}</svg>`;
+  const node = el("div", { className: "curtain", ariaHidden: "true", innerHTML: `<div>${half}</div><div>${half}</div><div class="swag">${swag}</div>` });
+  document.body.append(node);
+  let late = 0;
+  const open = () => { clearTimeout(late); node.classList.add("open"); };
+  if (picture) picture.loading = "eager";
+  if (!picture || picture.complete) open(); else { picture.addEventListener("load", open, { once: true }); late = setTimeout(open, 1500); } // nobody waits longer than that
+  node.addEventListener("animationend", (e) => { if (e.target === node.children[1]) node.remove(); });
+  return () => { clearTimeout(late); node.remove(); };
 }
 
 /** The edges. next(way) says what lies on that side, as { part, name, colour }, or nothing; go(way) goes there. */

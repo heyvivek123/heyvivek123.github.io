@@ -268,9 +268,17 @@ ol, ul { list-style: none; } h1, h2, h3 { font-weight: 400; } img { display: blo
 :is([data-to=rybbon], [data-to=about])::view-transition-old(root) { animation-name: off, back; }
 .leftward:is([data-to=rybbon], [data-to=about])::view-transition-old(root), .leftward:is([data-to=rybbon], [data-to=about])::view-transition-new(root) { --next: calc(-100vw - 40px); }
 @keyframes over { from { transform: translateX(var(--next)); } } @keyframes off { to { transform: translateX(calc(-1 * var(--next))); } } @keyframes back { 45%, 55% { scale: .84; } }
-/* Inkmation: the page settles in a few drawings, at the pace of the ink lines around it */
-[data-to=inkmation]::view-transition-old(root) { animation: gone .14s linear both; } [data-to=inkmation]::view-transition-new(root) { transform-origin: calc(50% - var(--taken, 0px) / 2) 50%; animation: sketch .62s step-end both; }
-@keyframes gone { to { opacity: 0; } } @keyframes sketch { 0% { opacity: 0; } 22% { opacity: .3; transform: translate(-6px, 4px) rotate(-.45deg); } 48% { opacity: .62; transform: translate(4px, -3px) rotate(.3deg); } 74% { opacity: .88; transform: translate(-2px, 1px) rotate(-.12deg); } 100% { opacity: 1; transform: none; } }
+/* Inkmation: the last page is gone first, then the curtain is there and opens (Curtain in cross.js) */
+[data-to=inkmation]::view-transition-old(root) { animation: gone .16s ease-out both; } [data-to=inkmation]::view-transition-new(root) { animation: come .22s .16s ease-out both; }
+[data-to=inkmation] .frame::before, [data-to=inkmation] .frame::after { transition: none; } /* the red edge of Amplify does not stay beside the red curtain */
+@keyframes gone { to { opacity: 0; } } @keyframes come { from { opacity: 0; } }
+.curtain { position: fixed; z-index: 3; inset: calc(var(--frame) + var(--bar)) calc(var(--frame) + var(--taken, 0px)) var(--frame) var(--frame); overflow: hidden; pointer-events: none; }
+.curtain > div { position: absolute; top: 0; bottom: 0; left: 0; width: 53%; transform-origin: 0 0; } .curtain > div + div { left: auto; right: 0; transform-origin: 100% 0; --way: -1; } .curtain svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; } .curtain > div + div svg { scale: -1 1; }
+.curtain > .swag { top: 0; bottom: auto; left: 0; width: 100%; height: min(24%, 200px); } .curtain > .swag svg { inset: -14px 0 auto; }
+.curtain.open > div { animation: part 1.2s .5s cubic-bezier(.6, 0, .25, 1) both; } .curtain.open > .swag { animation: lift .7s .95s cubic-bezier(.5, 0, .4, 1) both; }
+@keyframes part { 45% { transform: translateX(calc(var(--way, 1) * -12%)) scaleX(.62) skewX(calc(var(--way, 1) * -5deg)); } to { transform: translateX(calc(var(--way, 1) * -60%)) scaleX(.4); } } /* it gathers on its way, and its foot comes a little later */
+@keyframes lift { to { transform: translateY(-115%); } }
+@media (max-width: 665px) { .curtain { bottom: calc(var(--frame) + var(--foot)); } }
 /* Amplify: a page of the magazine is turned, forwards or back */
 [data-to=amplify]::view-transition-old(root) { z-index: 1; transform-origin: 0 50%; animation: turn .85s var(--smooth) both; } [data-to=amplify]::view-transition-new(root) { animation: lit .85s var(--smooth) both; }
 .leftward[data-to=amplify]::view-transition-old(root) { z-index: 0; animation: dim .85s var(--smooth) both; } .leftward[data-to=amplify]::view-transition-new(root) { transform-origin: 0 50%; animation: turn .85s var(--smooth) reverse both; }
