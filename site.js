@@ -278,6 +278,7 @@ function open(part, first = false) {
     here = part;
     body.classList.toggle("page", !!part);
     body.classList.toggle("home", !part);
+    body.classList.toggle("cover", part === "amplify"); // the site gets the red edge of the magazine
     piece.hidden = !part;
     piece.replaceChildren();
     title.setAttribute("aria-label", part ? "Vivek Sagar, menu" : "Design portfolio, menu");
