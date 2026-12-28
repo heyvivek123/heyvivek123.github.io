@@ -180,9 +180,9 @@ addEventListener("pointermove", (e) => {
   follows ||= requestAnimationFrame(follow);
 });
 
-/** The window of Rybbon itself, with two made-up computers in it. It rests while out of sight. Gives back what ends it. */
+/** The window of Rybbon itself, with two made-up computers in it. It rests while out of sight. Gives back what loads and what ends it. */
 function run(place) {
-  const frame = el("iframe", { title: "Rybbon, running on this page with two made-up computers", src: "app/demo/index.html" });
+  const frame = el("iframe", { title: "Rybbon, running on this page with two made-up computers" }); // empty until load()
   let near = true, scale = 1;
   const inside = () => (frame.contentDocument?.readyState === "complete" ? frame.contentWindow.demo : null);
   const tell = () => inside()?.seen(near, scale);
@@ -198,6 +198,7 @@ function run(place) {
   const mark = (page) => { for (const tab of tabs) tab.setAttribute("aria-pressed", tab.dataset.page === page); if (TOUR[page]) words.textContent = TOUR[page]; };
   for (const tab of tabs) tab.onclick = () => { mark(tab.dataset.page); inside()?.go(tab.dataset.page); };
   frame.onload = () => {
+    if (!frame.src) return;
     tell();
     frame.classList.add("ready");
     const now = tabs.find((tab) => tab.ariaPressed === "true").dataset.page;
@@ -207,7 +208,7 @@ function run(place) {
   place.append(frame);
   sized.observe(place);
   seen.observe(place);
-  return () => { sized.disconnect(); seen.disconnect(); };
+  return { load() { frame.src = "app/demo/index.html"; }, end() { sized.disconnect(); seen.disconnect(); } };
 }
 list.addEventListener("dragstart", (e) => e.preventDefault());
 /** What stands at the side belongs to the slide in front, or to the open project. */
@@ -247,6 +248,7 @@ function slide(to, way = to > at ? 1 : -1) {
 }
 /** Open a project. The address says which one, so that Back works and a project can be sent to somebody. */
 const COLOUR = { rybbon: "#4fb9cf", amplify: "#e03a3a", inkmation: "#f08a2c", rove: "#a7f07e" }; // the light at the edge has the colour of where it leads
+let moving = null; // the change from one page to another that is under way
 let crossing = 0; // to which side one goes, while it is asked for at an edge
 let going = ""; // the page that is asked for, which is not there yet while the old one fades
 function open(part, first = false) {
@@ -275,7 +277,10 @@ function open(part, first = false) {
       const pages = piece.querySelector(".mag");
       for (const place of piece.querySelectorAll("[data-part]")) Parts[place.dataset.part](place);
       const app = piece.querySelector(".window");
-      if (app) { const rest = run(app), back = Ball(app.querySelector("iframe"), viewer), clear = quiet.matches ? () => {} : Opening(app.querySelector("iframe")); running = () => { rest(); back(); clear(); }; }
+      if (app) { // it is loaded once the ring has opened, so that it does not hold it up
+        const demo = run(app), back = Ball(app.querySelector("iframe"), viewer), clear = quiet.matches ? demo.load() : Opening(demo.load);
+        running = () => { demo.end(); back(); clear?.(); };
+      }
       if (part === "inkmation") { const rest = Eye(piece.querySelector(".shots"), viewer), dry = Ink(), clear = quiet.matches ? () => {} : Curtain(piece.querySelector("img[width], .shots img")); running = () => { rest(); dry(); clear(); }; }
       if (part === "rove") { const rest = Line(from), back = Prop(part, viewer); running = () => { rest(); back(); }; }
       if (part === "amplify") running = Prop(part, viewer);
@@ -296,8 +301,9 @@ function open(part, first = false) {
   if (document.startViewTransition && !quiet.matches && !body.classList.contains("open")) {
     const ray = way ? el("div", { className: `ray ${part}`, ariaHidden: "true" }) : null;
     const move = document.startViewTransition(() => { document.querySelector(".ray")?.remove(); change(); if (ray) body.append(ray); }); // a quicker press skips it
+    root.dataset.moving = "yes"; moving = move;
     move.ready.catch(() => {});
-    move.finished.finally(() => ray?.remove());
+    move.finished.finally(() => { ray?.remove(); if (moving === move) delete root.dataset.moving; });
   } else change();
 }
 

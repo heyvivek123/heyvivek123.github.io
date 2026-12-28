@@ -62,33 +62,35 @@ function Curtain(picture) {
   return () => { clearTimeout(late); node.remove(); };
 }
 
-/** The ring of orbs from the Files page of Rybbon. The page is only seen inside of it, and it opens past the edges. Gives back how to take it away. */
-function Opening(app) {
-  const looks = ["violet", "ember", "coral", "teal", "meadow", "pink", "lagoon", "amber", "green", "dusk", "aurora", "sunset"], WIDE = 300; // from the middle of the ring to the middle of an orb
-  const cover = el("div", { className: "veil" }), ring = el("div", { className: "round" }), node = el("div", { className: "opening", ariaHidden: "true" }, cover, el("div", {}, ring)), orbs = looks.map((look, i) => {
+/** The ring of orbs from the Files page of Rybbon. It comes from nothing in the middle, turns and opens past the edges, and the page
+    is only seen inside of it. then() is called once it is gone. Gives back how to take it away.
+    The ring is one picture that only grows and turns: the graphics card does that by itself, so nothing else can hold it up. */
+function Opening(then) {
+  const looks = ["violet", "ember", "coral", "teal", "meadow", "pink", "lagoon", "amber", "green", "dusk", "aurora", "sunset"], WIDE = 600, ORB = 260; // from the middle of the ring to the middle of an orb, and how large an orb is
+  const cover = el("div", { className: "veil" }), ring = el("div", { className: "round" }), node = el("div", { className: "opening", ariaHidden: "true" }, cover, el("div", {}, ring));
+  document.body.append(node);
+  const orbs = Opening.drawn ? [] : looks.map((look, i) => {
     const orb = new Orb(i * 3 + 1), way = (i * Math.PI) / 6;
-    orb.node.style.translate = `${Math.sin(way) * WIDE * 2}px ${-Math.cos(way) * WIDE * 2}px`; // twice as large as it is seen at first, so that it stays clear
+    orb.node.style.translate = `${Math.sin(way) * WIDE}px ${-Math.cos(way) * WIDE}px`;
     ring.append(orb.node);
     orb.wear(look, null, true);
     Orb.all = Orb.all.filter((other) => other !== orb); // drawn once: its colours rest while the ring moves
     return orb;
   });
-  let frame = 0;
-  const clear = () => { cancelAnimationFrame(frame); orbs.forEach((orb) => orb.remove()); node.remove(); };
-  document.body.append(node);
-  const { width, height } = cover.getBoundingClientRect();
-  const from = Math.min(170, Math.min(width, height) * .34) / WIDE, to = Math.hypot(width, height) / 2 / (WIDE * .5); // at the end its clear part reaches the corners
-  node.style.setProperty("--wide", from);
-  ring.animate([{ transform: "rotate(0deg)" }, { transform: "rotate(360deg)" }], { duration: 20000, iterations: Infinity }); // slowly from the start
-  // It begins once the page has settled: while the app further down loads, the ring would stumble.
-  const begun = performance.now();
-  let last = begun, there = !app;
-  app?.addEventListener("load", () => { there = true; last = performance.now(); }, { once: true });
+  if (orbs.length && orbs.every((orb) => orb.node.classList.contains("drawn"))) {
+    const side = 2 * WIDE + ORB, sharp = 1.5, whole = el("canvas", { width: side * sharp, height: side * sharp }), g = whole.getContext("2d");
+    orbs.forEach((orb, i) => { const way = (i * Math.PI) / 6; g.drawImage(orb.canvas, (WIDE + Math.sin(way) * WIDE) * sharp, (WIDE - Math.cos(way) * WIDE) * sharp, ORB * sharp, ORB * sharp); orb.remove(); });
+    Opening.drawn = whole; // kept for the next time
+  }
+  if (Opening.drawn) ring.append(Opening.drawn);
+  let frame = 0, done = false;
+  const clear = () => { done = true; cancelAnimationFrame(frame); orbs.forEach((orb) => orb.remove()); node.remove(); };
+  const { width, height } = cover.getBoundingClientRect(), to = Math.hypot(width, height) / 2 / 440; // at the end the clear part of the cover reaches the corners, and the orbs are past them
+  const begun = performance.now(), how = { duration: 1500, easing: "cubic-bezier(.45, 0, .6, 1)", fill: "both" };
   const wait = (now) => {
-    const calm = there && now - begun > 350 && now - last < 45;
-    last = now;
-    if (!calm && now - begun < 1500) { frame = requestAnimationFrame(wait); return; }
-    node.animate([{ "--wide": String(from) }, { "--wide": String(to) }], { id: "widen", duration: 1300, easing: "cubic-bezier(.5, 0, .55, 1)", fill: "both" }).onfinish = clear;
+    if (document.documentElement.dataset.moving && now - begun < 1500) { frame = requestAnimationFrame(wait); return; } // the last page is still going
+    ring.animate([{ transform: "scale(0) rotate(-50deg)" }, { transform: `scale(${to}) rotate(130deg)` }], how);
+    node.animate([{ "--wide": "0" }, { "--wide": String(to) }], { ...how, id: "widen" }).onfinish = () => { if (!done) { clear(); then(); } };
   };
   frame = requestAnimationFrame(wait);
   return clear;
