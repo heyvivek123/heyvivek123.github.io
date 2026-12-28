@@ -275,8 +275,8 @@ ol, ul { list-style: none; } h1, h2, h3 { font-weight: 400; } img { display: blo
 .curtain { position: fixed; z-index: 3; inset: calc(var(--frame) + var(--bar)) calc(var(--frame) + var(--taken, 0px)) var(--frame) var(--frame); overflow: hidden; pointer-events: none; }
 .curtain > div { position: absolute; top: 0; bottom: 0; left: 0; width: 53%; transform-origin: 0 0; } .curtain > div + div { left: auto; right: 0; transform-origin: 100% 0; --way: -1; } .curtain svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; } .curtain > div + div svg { scale: -1 1; }
 .curtain > .swag { top: 0; bottom: auto; left: 0; width: 100%; height: min(24%, 200px); } .curtain > .swag svg { inset: -14px 0 auto; }
-.curtain.open > div { animation: part 1.2s .5s cubic-bezier(.6, 0, .25, 1) both; } .curtain.open > .swag { animation: lift .7s .95s cubic-bezier(.5, 0, .4, 1) both; }
-@keyframes part { 45% { transform: translateX(calc(var(--way, 1) * -12%)) scaleX(.62) skewX(calc(var(--way, 1) * -5deg)); } to { transform: translateX(calc(var(--way, 1) * -60%)) scaleX(.4); } } /* it gathers on its way, and its foot comes a little later */
+.curtain.open > div { animation: part 1.2s .4s cubic-bezier(.65, 0, .25, 1) both; } .curtain.open > .swag { animation-name: lift; } /* one move: the sides and the drapes start and end together */
+@keyframes part { to { transform: translateX(calc(var(--way, 1) * -62%)) scaleX(.6); } }
 @keyframes lift { to { transform: translateY(-115%); } }
 @media (max-width: 665px) { .curtain { bottom: calc(var(--frame) + var(--foot)); } }
 /* Amplify: a page of the magazine is turned, forwards or back */
