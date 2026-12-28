@@ -65,19 +65,21 @@ function Curtain(picture) {
 /** The ring of orbs from the Files page of Rybbon. The page is only seen inside of it, and it opens past the edges. Gives back how to take it away. */
 function Opening(app) {
   const looks = ["violet", "ember", "coral", "teal", "meadow", "pink", "lagoon", "amber", "green", "dusk", "aurora", "sunset"], WIDE = 300; // from the middle of the ring to the middle of an orb
-  const cover = el("div", { className: "veil" }), ring = el("div", { className: "round" }), node = el("div", { className: "opening", ariaHidden: "true" }, cover, ring), orbs = looks.map((look, i) => {
+  const cover = el("div", { className: "veil" }), ring = el("div", { className: "round" }), node = el("div", { className: "opening", ariaHidden: "true" }, cover, el("div", {}, ring)), orbs = looks.map((look, i) => {
     const orb = new Orb(i * 3 + 1), way = (i * Math.PI) / 6;
-    orb.node.style.translate = `${Math.sin(way) * WIDE}px ${-Math.cos(way) * WIDE}px`;
+    orb.node.style.translate = `${Math.sin(way) * WIDE * 2}px ${-Math.cos(way) * WIDE * 2}px`; // twice as large as it is seen at first, so that it stays clear
     ring.append(orb.node);
     orb.wear(look, null, true);
+    Orb.all = Orb.all.filter((other) => other !== orb); // drawn once: its colours rest while the ring moves
     return orb;
   });
   let frame = 0;
   const clear = () => { cancelAnimationFrame(frame); orbs.forEach((orb) => orb.remove()); node.remove(); };
   document.body.append(node);
-  const { width, height } = node.getBoundingClientRect();
+  const { width, height } = cover.getBoundingClientRect();
   const from = Math.min(170, Math.min(width, height) * .34) / WIDE, to = Math.hypot(width, height) / 2 / (WIDE * .5); // at the end its clear part reaches the corners
   node.style.setProperty("--wide", from);
+  ring.animate([{ transform: "rotate(0deg)" }, { transform: "rotate(360deg)" }], { duration: 20000, iterations: Infinity }); // slowly from the start
   // It begins once the page has settled: while the app further down loads, the ring would stumble.
   const begun = performance.now();
   let last = begun, there = !app;

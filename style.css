@@ -267,11 +267,11 @@ ol, ul { list-style: none; } h1, h2, h3 { font-weight: 400; } img { display: blo
 :is([data-to=rybbon], [data-to=about])::view-transition-old(root) { animation: gone .16s ease-out both; } :is([data-to=rybbon], [data-to=about])::view-transition-new(root) { animation: come .3s .16s ease-out both; }
 [data-to=rybbon] .frame::before, [data-to=rybbon] .frame::after { transition: none; }
 @property --wide { syntax: "<number>"; inherits: true; initial-value: 1; } /* how far the ring is open: all of it follows this one number */
-.opening { position: fixed; z-index: 3; inset: calc(var(--frame) + var(--bar)) calc(var(--frame) + var(--taken, 0px)) var(--frame) var(--frame); overflow: hidden; pointer-events: none; }
-.opening .veil { position: absolute; inset: 0; background: radial-gradient(circle, rgb(88 170 200 / .17) calc(var(--wide) * 215px), rgb(88 170 200 / .05) calc(var(--wide) * 400px), transparent calc(var(--wide) * 560px)) #0e0d0d; /* black as the page, with a faint light close to the ring */
-  --hole: radial-gradient(circle, transparent calc(var(--wide) * 150px), #000 calc(var(--wide) * 255px)); -webkit-mask-image: var(--hole); mask-image: var(--hole); }
-.opening .round { position: absolute; left: 50%; top: 50%; width: 0; height: 0; scale: var(--wide); rotate: calc(var(--wide) * 8deg); opacity: calc(1.2 - var(--wide) * .32); } .opening .orb { position: absolute; width: 130px; left: -65px; top: -65px; }
-@media (max-width: 665px) { .opening { bottom: calc(var(--frame) + var(--foot)); } }
+.opening { display: contents; } .opening > div { position: fixed; z-index: 3; inset: calc(var(--frame) + var(--bar)) calc(var(--frame) + var(--taken, 0px)) var(--frame) var(--frame); overflow: hidden; pointer-events: none; }
+.opening .veil { mix-blend-mode: darken; background: radial-gradient(circle, #fff calc(var(--wide) * 150px), var(--ink) calc(var(--wide) * 255px)); } /* it only darkens what stands on the page, so the black itself never changes */
+.opening .round { position: absolute; left: 50%; top: 50%; width: 0; height: 0; scale: calc(var(--wide) / 2); rotate: calc(var(--wide) * 38deg); opacity: calc(1.2 - var(--wide) * .32); } /* it turns as it opens */
+.opening .orb { position: absolute; width: 260px; left: -130px; top: -130px; rotate: calc(var(--wide) * -38deg); } /* its light stays above */
+@media (max-width: 665px) { .opening > div { bottom: calc(var(--frame) + var(--foot)); } }
 /* Inkmation: the last page is gone first, then the curtain is there and opens (Curtain in cross.js) */
 [data-to=inkmation]::view-transition-old(root) { animation: gone .16s ease-out both; } [data-to=inkmation]::view-transition-new(root) { animation: come .22s .16s ease-out both; }
 [data-to=inkmation] .frame::before, [data-to=inkmation] .frame::after { transition: none; } /* the red edge of Amplify does not stay beside the red curtain */
