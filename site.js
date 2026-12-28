@@ -21,6 +21,7 @@ const WORK = {
   rybbon: { name: "Rybbon", facts: { Role: "Idea, design, motion and website", Year: "2026" }, kinds: ["Motion", "Visual", "Product"], short: "One mouse and keyboard for your Mac and PC. Sound, camera and files cross over too.", about: "One mouse and keyboard for your Mac and PC. Sound, camera, files and whole screens cross over too.", link: '<a href="https://rybbon.app" target="_blank" rel="noopener">rybbon.app</a>', shots: [
     part("Try the app", TOUR.desk),
     `<div class="tour"><div class="tabs">${Object.keys(TOUR).map((page) => `<button data-page="${page}" aria-pressed="${page === "desk"}">${page}</button>`).join("")}</div><div class="window"></div></div>`,
+    `<section class="journey"><div class="pin">${part("User journey", "From installing it to the first call across two computers, with the turns it can take on the way.")}<div class="path" data-part="journey"></div></div></section>`,
     part("Send files", "Drop a file or a whole folder on the other computer and it arrives in Downloads. It goes straight across your own network, so nothing is uploaded, and either computer can pause or stop it. Drag an orb into the ring to send it, or press it."), '<div class="stage" data-part="send"></div>',
     part("Share sound", "Hear your PC through the MacBook’s earphones, or the other way round. The microphone can cross too, so you can be in a call on one computer and speak into the other. The button between two orbs swaps the computers."), '<div class="stage" data-part="sound"></div>',
     part("Share camera", "Use the MacBook’s camera in a call on Windows, where it is listed as Rybbon Camera. It is only on while a program uses it. Then the two orbs melt into one, so that you see it at a glance."), '<div class="stage" data-part="camera"></div>',
@@ -80,11 +81,10 @@ slides.innerHTML = '<section class="slide hero"><div><h1 class="said">Vivek Saga
 const all = [...slides.children], pile = find(".pile"), piled = [...slides.children].indexOf(pile.closest(".slide"));
 find(".list ol").innerHTML = NAMES.map((n, i) => `<li><a href="#${n}"><span>0${i + 1}</span>${WORK[n].name}</a></li>`).join("");
 find(".kinds").innerHTML = ["Motion", "Visual", "Product"].map((k) => `<li>${k}</li>`).join("");
-menu.innerHTML = `<div class="hello"><a class="go" href="#rybbon"><span>See my work</span>${ARROW}</a><h2>Motion Visual Product</h2>
+menu.innerHTML = `<div class="hello"><a class="go" href="#rybbon"><span>See my work</span>${ARROW}</a>
   <div class="nums">${NAMES.map((n, i) => `<a href="#${n}"><i>0</i><b>${i + 1}</b><span>/${WORK[n].name}</span></a>`).join("")}</div></div>
   <div class="strip"><div class="ways">${[-1, 1].map((way) => `<button data-to="${way}" aria-label="${way < 0 ? "Projects before" : "More projects"}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="${way < 0 ? "M20 12H4M10 6l-6 6 6 6" : "M4 12h16M14 6l6 6-6 6"}"/></svg></button>`).join("")}</div>
-  <div class="three"><a href="#rybbon">See how Rybbon looks<img src="w/desk-dark.webp" alt=""></a><a href="#amplify">Leaf through Amplify<img src="a/1.webp" alt=""></a><a href="#inkmation">Step into Inkmation<img src="k/cover.webp" alt=""></a><a href="#rove">Ride with Rove<img src="t/0.webp" alt=""></a></div></div>
-  <div class="low">${find(".cells").innerHTML.replace(/^(.*?<\/a>){2}/s, "")}<a href="https://www.linkedin.com/in/vivek-s-58764a26a/" target="_blank" rel="noopener">LinkedIn</a><a href="https://www.behance.net/viveksagar8" target="_blank" rel="noopener">Behance</a></div>`;
+  <div class="three"><a href="#rybbon">See how Rybbon looks<img src="w/desk-dark.webp" alt=""></a><a href="#amplify">Leaf through Amplify<img src="a/1.webp" alt=""></a><a href="#inkmation">Step into Inkmation<img src="k/cover.webp" alt=""></a><a href="#rove">Ride with Rove<img src="t/0.webp" alt=""></a></div></div>`;
 
 // The row of pictures goes sideways, one picture at a time. An arrow with nothing more on its side is dimmed.
 const row = find(".three"), ways = [...document.querySelectorAll(".ways button")];
@@ -262,7 +262,9 @@ function slide(to, way = to > at ? 1 : -1) {
   tell();
 }
 /** Open a project. The address says which one, so that Back works and a project can be sent to somebody. */
+let going = ""; // the page that is asked for, which is not there yet while the old one fades
 function open(part, first = false) {
+  going = part;
   const change = () => {
     if (viewer.open) viewer.close();
     magazine?.remove();
@@ -368,7 +370,7 @@ cta.onclick = () => {
   else location.hash = NAMES[at - 1];
 };
 title.onclick = () => show(!body.classList.contains("open"));
-const read = () => { const to = location.hash.slice(1), part = pageOf(to) ? to : ""; if (part !== here) { stop(); open(part); show(false, true); } };
+const read = () => { const to = location.hash.slice(1), part = pageOf(to) ? to : ""; if (part !== going) { stop(); open(part); show(false, true); } };
 addEventListener("hashchange", read);
 addEventListener("popstate", read);
 

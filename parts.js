@@ -485,7 +485,75 @@ const MORE = [
   ["Low power", "Stops the animations and live graphs on a low battery or at set times. Mouse, sound and files go on.",
     '<svg class="figure" viewBox="0 0 400 220" aria-hidden="true"><rect x="1" y="21" width="358" height="178" rx="40" pathLength="1"/><path d="M385 82v56" pathLength="1"/><rect x="31" y="51" width="298" height="118" rx="18" opacity=".6" pathLength="1"/><rect class="lit" x="47" y="67" width="52" height="86" rx="10"/></svg>']];
 
+/* The way of somebody who uses Rybbon for the first time. A chapter is [name, colours]; a step is [what, more, turn], where a turn is
+   [when, what, more, whether it leads back]. All of it is as the app and its guide have it. */
+const WAY = [
+  ["Connect", "teal"],
+  ["Install Rybbon", "on both computers"],
+  ["Which computer is this?", "the one with the mouse, or the other"],
+  ["Add computer", "it shows a code of six digits", ["After 5 minutes", "The code expires", "add it again for a new one", true]],
+  ["Pick the computer", "the other one finds it nearby", ["Not found", "Enter its address", "it stands under the code"]],
+  ["Enter the code", "once, and never again", ["Not right", "Check the code", "and try again", true]],
+  ["Arrange the desk", "drag the screens as they stand on yours"],
+  ["Cross over", "lagoon"],
+  ["Push against the edge", "a light runs along that side", ["In a game", "Lock the cursor", "Ctrl Alt 0"]],
+  ["You are on the other one", "and the keyboard came along", ["Lost it?", "Bring it back", "Ctrl Alt Esc", true]],
+  ["Share", "ember"],
+  ["Drop a file", "it arrives in Downloads", ["Bad moment", "Pause it", "and go on later", true]],
+  ["Copy here, paste there", "text or an image"],
+  ["Share the sound", "hear one computer on the other", ["Earphones in", "The sound follows", "to where you plug them in"]],
+  ["Take a call", "pink"],
+  ["Turn on a scene", "sound and microphone in one press"],
+  ["Share the camera", "the MacBook’s, in a call on Windows", ["Not listed", "Reopen the program", "then choose Rybbon Camera", true]],
+  ["Turn the scene off", "all goes back to how it was"],
+];
+const ACROSS = matchMedia("(min-width: 666px) and (min-height: 640px) and (prefers-reduced-motion: no-preference)");
+const QUICK = .7; // how far one scrolls for each step to the right, so that it does not take long
+let leave = null; // stops the journey of the page that is open
+
+/** The line is drawn as the page is scrolled. On a computer the page stands still for it and it runs to the right; on a phone it runs down. */
+function journey(place) {
+  let up = false;
+  const text = (what, more) => `<b>${what}</b><span>${more}</span>`;
+  place.innerHTML = `<ol class="way">${WAY.map(([what, more, turn], i) => {
+    if (more in ORBS) return `<li class="chapter"><i class="place"></i><b>${what}</b></li>`;
+    if (turn) up = !up;
+    return `<li class="step"><div class="box">${text(what, more)}</div>${turn ? `<div class="turn ${up ? "up" : "down"}${turn[3] ? " again" : ""}"><div class="box"><small>${turn[0]}</small>${text(turn[1], turn[2])}</div></div>` : ""}</li>`;
+  }).join("")}</ol>`;
+  const way = place.firstChild, all = [...way.children], pin = place.parentNode, room = pin.parentNode, stop = new AbortController();
+  WAY.filter(([, look]) => look in ORBS).forEach(([, look], i) => way.querySelectorAll(".place")[i].append(ball(9 + i * 17.3, look, place, true).node));
+  let spots = [], long = 0, far = 0, drawn = -1;
+  function measure() {
+    const across = ACROSS.matches;
+    spots = all.map((one) => (across ? one.offsetLeft : one.offsetTop));
+    long = spots.at(-1) - spots[0];
+    far = across ? Math.max(0, way.offsetWidth - place.clientWidth) : 0;
+    way.style.setProperty("--long", `${long}px`);
+    room.style.height = across ? `${pin.offsetHeight + far * QUICK}px` : "";
+    drawn = -1;
+    draw();
+  }
+  function draw() {
+    let done = 1;
+    if (ACROSS.matches) done = far ? within((pin.getBoundingClientRect().top - room.getBoundingClientRect().top) / (far * QUICK), 0, 1) : 1;
+    else if (!still.matches) done = within((innerHeight * .7 - way.getBoundingClientRect().top) / long, 0, 1);
+    if (done === drawn) return;
+    drawn = done;
+    way.style.setProperty("--done", done);
+    way.style.translate = ACROSS.matches ? `${-done * far}px` : "";
+    all.forEach((one, i) => one.classList.toggle("on", done * long >= spots[i] - spots[0] - 1));
+  }
+  const sized = new ResizeObserver(measure);
+  sized.observe(place);
+  sized.observe(way);
+  addEventListener("scroll", draw, { passive: true, signal: stop.signal });
+  ACROSS.addEventListener("change", measure, { signal: stop.signal });
+  document.fonts?.ready.then(() => { if (!stop.signal.aborted) measure(); });
+  leave = () => { stop.abort(); sized.disconnect(); };
+}
+
 return {
+  journey,
   send(place) {
     place.innerHTML = `<div class="ring">${"<i></i>".repeat(12)}<p><span class="dots"></span>of 12 files<span>on Windows PC</span></p></div>`;
     sorting(place);
@@ -509,6 +577,6 @@ return {
   /** One small ball for each look, with its name. */
   balls(place, looks, named) { place.append(...looks.map((look, i) => el("li", {}, ball(5 + i * 7.3, look, place, true).node, named(look)))); },
   /** The page is closed: its balls are gone. */
-  end() { for (const one of [...Orb.all]) if (one.remove) one.remove(); Orb.all = []; },
+  end() { leave?.(); leave = null; for (const one of [...Orb.all]) if (one.remove) one.remove(); Orb.all = []; },
 };
 })();
