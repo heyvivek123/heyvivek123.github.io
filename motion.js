@@ -23,6 +23,7 @@ const Motion = (() => {
     if (calm.matches) return;
     let waiting = [], frame = 0;
     const come = async (node) => {
+      node.loading = "eager"; // rolled up, it would never load by itself
       if (node.tagName === "IMG" && !node.complete) await new Promise((done) => { node.onload = node.onerror = done; }); // it unrolls once it is there
       node.classList.add("comes");
       node.offsetWidth;
@@ -34,7 +35,6 @@ const Motion = (() => {
       frame = 0;
       waiting = waiting.filter((node) => {
         const { top, bottom } = node.getBoundingClientRect();
-        if (node.loading === "lazy" && top < innerHeight * 3) node.loading = "eager"; // rolled up, it would never load by itself
         if (top > innerHeight * .93) return true;
         if (bottom < 0) node.classList.remove("waits", "rolls", "opens", "rises"); // passed already, so it is simply there on the way back
         else come(node);
@@ -45,7 +45,7 @@ const Motion = (() => {
     const soon = () => { frame ||= requestAnimationFrame(look); }, sized = new ResizeObserver(soon);
     addEventListener("scroll", soon, { passive: true });
     stop = () => { removeEventListener("scroll", soon); sized.disconnect(); cancelAnimationFrame(frame); };
-    const wait = (which, kind, order = () => 0) => page.querySelectorAll(which).forEach((node, i) => {
+    const wait = (which, kind, order = () => 0) => (typeof which === "string" ? page.querySelectorAll(which) : which).forEach((node, i) => {
       node.style.setProperty("--nth", order(node, i));
       if (kind) node.classList.add(kind);
       node.classList.add("waits");
@@ -61,9 +61,9 @@ const Motion = (() => {
     wait(".facts > p, .facts > a, .facts dl > div, .ask", "rises", (node, i) => i + 1);
     wait(".part > p", "rises", () => 1);
     wait(".kit li", "rises", among);
-    wait(".tour, .stage, figure:not(.sheet) img, .long img", "rolls");
-    wait(".phone", "rolls", among);
-    wait(".sheet img", "opens");
+    // Only the first picture of a project: the others are there at once, so that nobody waits for them.
+    const first = page.querySelector(".tour, .shots figure img, .long img");
+    if (first) wait([first], first.closest(".sheet") ? "opens" : "rolls");
     sized.observe(page); // looks at once, and again when something above changes its height
   };
 })();

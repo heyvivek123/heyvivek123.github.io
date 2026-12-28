@@ -300,8 +300,8 @@ ol, ul { list-style: none; } h1, h2, h3 { font-weight: 400; } img { display: blo
 }
 @media (hover: hover) { .onward :enabled:hover { background: var(--paper); color: var(--ink); } }
 
-/* What comes into sight moves into its place, once. See motion.js. Words rise out of a line, pictures unroll as paper does, and the pages of
-   the magazine open from their fold. */
+/* What comes into sight moves into its place, once. See motion.js. Words rise out of a line. The first picture of a project unrolls as paper
+   does, and the first pages of the magazine open from their fold. */
 @media (prefers-reduced-motion: no-preference) {
   .word { display: inline-block; text-indent: 0; clip-path: inset(-.12em -.1em); } .word > span { display: inline-block; } .waits .word > span { transform: translateY(125%); } .comes .word > span { transition: transform .9s cubic-bezier(.2, .7, .2, 1) calc(var(--nth) * 70ms); }
   .rises.waits { opacity: 0; translate: 0 22px; } .rises.comes { transition: opacity .7s ease calc(var(--nth) * 80ms), translate .9s cubic-bezier(.2, .7, .2, 1) calc(var(--nth) * 80ms); }
