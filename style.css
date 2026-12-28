@@ -280,8 +280,8 @@ ol, ul { list-style: none; } h1, h2, h3 { font-weight: 400; } img { display: blo
 @media (min-width: 666px) and (orientation: landscape) and (min-height: 601px) { .lap { width: min(.96 * (100vw - 2 * var(--frame) - var(--side)), 130cqh); left: calc(58% + 10% * var(--open)); will-change: translate; } }
 @media (min-width: 666px) { @container slide (orientation: portrait) { .lap { width: calc((112 + 38 * var(--open)) * 1cqw); left: calc(66% + 12% * var(--open)); } } }
 
-/* The logos that stand for titles. Their width follows the size of the text they replace. */
-.logo { position: relative; text-indent: 0; } .logo > .word { display: inline-block; vertical-align: top; text-indent: 0; } .logo .word > span { display: block; } .logo img { display: block; height: auto; max-width: 100%; }
+/* The logos that stand for titles. All are of one height, and begin level with the text beside them. */
+.logo { position: relative; text-indent: 0; } .logo > .word { display: inline-block; vertical-align: top; text-indent: 0; } .logo .word > span { display: block; } .logo img { display: block; height: 1.42em; width: auto; } .piece h1.logo { margin-top: .19em; } .next .logo { font-size: .85em; }
 
 /* The user journey: a line through the steps. It runs down and draws itself as one scrolls. On a computer it runs to the right, with two buttons. */
 .way { --gap: 26px; position: relative; display: grid; gap: var(--gap); justify-items: start; } .way::before, .way::after { content: ""; position: absolute; left: 24px; top: 0; width: 1px; height: var(--long); background: var(--line); } .way::after { background: var(--paper); transform-origin: 0 0; transform: scaleY(var(--done)); }
