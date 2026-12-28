@@ -285,6 +285,28 @@ ol, ul { list-style: none; } h1, h2, h3 { font-weight: 400; } img { display: blo
 /* The logos that stand for titles. All are of one height, and begin level with the text beside them. */
 .logo { position: relative; text-indent: 0; } .logo > .word { display: inline-block; vertical-align: top; text-indent: 0; } .logo .word > span { display: block; } .logo img { display: block; height: 1.42em; width: auto; } .piece h1.logo { margin-top: .19em; } .next .logo { font-size: .85em; }
 
+/* Rybbon: the line to the panel lights up where the cursor comes near. It lies behind all that is in the panel. */
+.light { position: absolute; z-index: -1; inset: 0 auto 0 -60px; width: 120px; overflow: hidden; pointer-events: none; --at: 45%; --near: 0; --core: color-mix(in srgb, var(--ray) 20%, #fff); transition: opacity .3s; } .tucked .light { opacity: 0; }
+.light i { position: absolute; left: 0; top: var(--at); width: 120px; height: 460px; margin-top: -230px; opacity: var(--near); background: linear-gradient(transparent, var(--ray) 30%, var(--core) 50%, var(--ray) 70%, transparent) 50% 0 / 3px 100% no-repeat, radial-gradient(50% 50%, color-mix(in srgb, var(--ray) 34%, transparent), color-mix(in srgb, var(--ray) 12%, transparent) 50%, transparent); }
+@media (max-width: 665px) { .light { inset: -45px 0 auto; width: auto; height: 90px; } .light i { left: var(--at); top: 0; width: 300px; height: 90px; margin: 0 0 0 -150px; background: linear-gradient(90deg, transparent, var(--ray) 30%, var(--core) 50%, var(--ray) 70%, transparent) 0 50% / 100% 3px no-repeat, radial-gradient(50% 50%, color-mix(in srgb, var(--ray) 34%, transparent), color-mix(in srgb, var(--ray) 12%, transparent) 50%, transparent); } }
+@media (hover: none) { .light:not(.led) i { animation: pass 9s 1.5s ease-in-out infinite; } }
+@keyframes pass { 0% { top: 0; opacity: 0; } 12% { opacity: .9; } 24% { opacity: .9; } 36%, 100% { top: 100%; opacity: 0; } }
+@media (max-width: 665px) { @keyframes pass { 0% { left: 0; opacity: 0; } 12% { opacity: .9; } 24% { opacity: .9; } 36%, 100% { left: 100%; opacity: 0; } } }
+
+/* Inkmation: the lines around the page are strokes of a pen, drawn one after the other */
+.ink.ink { position: absolute; inset: 0; display: block; padding: 0; border: 0; background: none; pointer-events: none; } .ink.ink svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: var(--paper); }
+.ink path { transform-box: fill-box; transform-origin: var(--from); animation: ink .7s var(--wait) var(--smooth) both; } .dry .ink path { animation: none; }
+@keyframes ink { from { scale: var(--line); } }
+.inked :is(.frame, .top)::after, .inked :is(.side, .cells, .tuck, .list), .inked .cells > * { border-color: transparent; } .inked :is(.cells, .tuck) { position: relative; }
+
+/* Rove: the list of projects is a metro line. The full stop is where one is, and the train comes there from the last one. */
+.lined .list { --metro: #a7f07e; --mid: calc(var(--step) + 6px); } .lined .list li { position: relative; }
+.lined .list li + li::before { content: ""; position: absolute; left: calc(var(--mid) - 1.5px); top: -50%; width: 3px; height: 100%; background: var(--metro); }
+.lined .list a { justify-content: flex-start; gap: var(--step); } .lined .list span { position: relative; display: block; flex: none; align-self: stretch; width: 14px; color: transparent; }
+.lined .list span::before, .lined .list span::after { content: ""; position: absolute; left: 6px; top: 50%; box-sizing: border-box; width: 11px; height: 11px; margin: -5.5px; border-radius: 50%; background: var(--ink); border: 2.5px solid var(--metro); }
+.lined .list span::after { display: none; } .lined .list [aria-current=true] span::before { width: 17px; height: 17px; margin: -8.5px; border-width: 1.5px; } .lined .list [aria-current=true] span::after { display: block; width: 9px; height: 9px; margin: -4.5px; border: 0; background: var(--metro); animation: ride var(--time) .35s ease-in-out both; }
+@keyframes ride { from { transform: translateY(var(--trip)); } }
+
 /* The user journey: a line through the steps. It runs down and draws itself as one scrolls. On a computer it runs to the right, with two buttons. */
 .way { --gap: 26px; position: relative; display: grid; gap: var(--gap); justify-items: start; } .way::before, .way::after { content: ""; position: absolute; left: 24px; top: 0; width: 1px; height: var(--long); background: var(--line); } .way::after { background: var(--paper); transform-origin: 0 0; transform: scaleY(var(--done)); }
 .way > li { position: relative; z-index: 1; } .chapter { display: flex; align-items: center; gap: 14px; padding: 8px 0; } .chapter:not(:first-child) { margin-top: 20px; } .place { display: block; width: 48px; border-radius: 50%; background: var(--ink); } .chapter b { font-weight: 400; font-size: 24px; line-height: 1; letter-spacing: var(--tight); text-transform: uppercase; white-space: nowrap; }

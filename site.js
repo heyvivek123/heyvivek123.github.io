@@ -275,6 +275,7 @@ function open(part, first = false) {
     running = null;
     magazine = null;
     if (!part && here) { all[at].classList.remove("on"); at = first ? 1 : NAMES.indexOf(here) + 1 || at; all.forEach((s, i) => { s.classList.remove("before", "after"); s.classList.toggle("on", i === at); }); }
+    const from = NAMES.indexOf(here);
     here = part;
     body.classList.toggle("page", !!part);
     body.classList.toggle("home", !part);
@@ -291,7 +292,8 @@ function open(part, first = false) {
       for (const place of piece.querySelectorAll("[data-part]")) Parts[place.dataset.part](place);
       const app = piece.querySelector(".window");
       if (app) { const rest = run(app), back = Ball(app.querySelector("iframe"), viewer); running = () => { rest(); back(); }; }
-      if (part === "inkmation") running = Eye(piece.querySelector(".shots"), viewer);
+      if (part === "inkmation") { const rest = Eye(piece.querySelector(".shots"), viewer), dry = Ink(); running = () => { rest(); dry(); }; }
+      if (part === "rove") running = Line(from);
       if (pages) magazine = new Magazine(pages, PAGES, name, ease);
     }
     if (part) { deal(); Motion(piece); } else enter(at, true);

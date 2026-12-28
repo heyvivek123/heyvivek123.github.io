@@ -13,10 +13,12 @@ const Ball = (() => {
     const rest = LOOKS.filter((look) => look !== last), orb = new Orb(Math.random() * 50), place = el("div", { className: "ball", ariaHidden: "true" }, orb.node);
     last = rest[Math.floor(Math.random() * rest.length)];
     orb.wear(last, null, true);
+    const light = Light(ORBS[last]); // of the colour of the orb
     let inside = null; // the page in the frame
     function show(over) {
       root.classList.toggle("faced", !!mouse);
       inside?.documentElement.classList.toggle("faced", !!mouse);
+      light.near(mouse);
       if (!mouse) return place.remove();
       const home = viewer.open ? viewer : document.body; // an open picture lies over all of the page
       if (place.parentNode !== home) { home.append(place); Orb.go(); }
@@ -45,6 +47,6 @@ const Ball = (() => {
       on("pointerleave", gone, inside.documentElement);
     }, frame);
     show();
-    return () => { stop.abort(); orb.remove(); place.remove(); root.classList.remove("faced"); };
+    return () => { stop.abort(); light.end(); orb.remove(); place.remove(); root.classList.remove("faced"); };
   };
 })();
