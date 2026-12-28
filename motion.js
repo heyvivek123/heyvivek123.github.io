@@ -52,11 +52,7 @@ const Motion = (() => {
       waiting.push(node);
     });
     const among = (node) => [...node.parentNode.children].indexOf(node);
-    page.querySelectorAll("h1, .part h2").forEach(words);
-    const next = page.querySelector(".next span"), arrow = next.querySelector("svg"), name = document.createElement("b");
-    name.textContent = next.textContent;
-    next.replaceChildren(name, arrow);
-    words(name);
+    page.querySelectorAll("h1:not(.logo), .part h2").forEach(words); // a logo rises as one
     wait("h1, .part h2, .next b", "");
     wait(".facts > p, .facts > a, .facts dl > div, .ask", "rises", (node, i) => i + 1);
     wait(".part > p", "rises", () => 1);

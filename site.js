@@ -17,6 +17,9 @@ const TOUR = {
   camera: "Use the MacBook’s camera in a call on Windows. It is only on while a program uses it.",
   scenes: "Set where sound and the microphone go for calls, work and films, in one press.",
 };
+// Each project has its own logo for a title, drawn after its artwork, all in the off-white of the site: how high for its width, and how wide beside the others.
+const LOGOS = { rybbon: [98 / 257, 3.9], amplify: [242 / 600, 4.3], inkmation: [202 / 600, 4.5], rove: [177 / 600, 3.7] };
+const logo = (n) => `<span class="said">${WORK[n].name}</span><span class="word"><span><img src="l/${n}.svg" alt="" width="600" height="${Math.round(600 * LOGOS[n][0])}" style="width:${LOGOS[n][1]}em"></span></span>`;
 const WORK = {
   rybbon: { name: "Rybbon", facts: { Role: "Idea, design, motion and website", Year: "2026" }, kinds: ["Motion", "Visual", "Product"], short: "One mouse and keyboard for your Mac and PC. Sound, camera and files cross over too.", about: "One mouse and keyboard for your Mac and PC. Sound, camera, files and whole screens cross over too.", link: '<a href="https://rybbon.app" target="_blank" rel="noopener">rybbon.app</a>', shots: [
     part("Try the app", TOUR.desk),
@@ -76,7 +79,7 @@ const slides = find(".slides"), piece = find(".piece"), menu = find(".menu"), li
 let at = 1, here = "", magazine = null, running = null, playing = 0; // which slide is in front (the first project from the start), and which project is open
 
 slides.innerHTML = '<section class="slide hero"><div><h1 class="said">Vivek Sagar, design portfolio</h1></div></section>'
-  + NAMES.map((n) => `<section class="slide" aria-label="${WORK[n].name}"><div>${MAIN[n]}<div class="intro"><h2>${WORK[n].name}</h2><p>${WORK[n].short} <a href="#${n}">View project <svg viewBox="0 0 11 8" fill="none" stroke="currentColor" aria-hidden="true"><path d="M0 4h10M7 1l3 3-3 3"/></svg></a></p></div></div></section>`).join("");
+  + NAMES.map((n) => `<section class="slide" aria-label="${WORK[n].name}"><div>${MAIN[n]}<div class="intro"><h2 class="logo">${logo(n)}</h2><p>${WORK[n].short} <a href="#${n}">View project <svg viewBox="0 0 11 8" fill="none" stroke="currentColor" aria-hidden="true"><path d="M0 4h10M7 1l3 3-3 3"/></svg></a></p></div></div></section>`).join("");
 const all = [...slides.children], pile = find(".pile"), piled = [...slides.children].indexOf(pile.closest(".slide"));
 find(".list ol").innerHTML = NAMES.map((n, i) => `<li><a href="#${n}"><span>0${i + 1}</span>${WORK[n].name}</a></li>`).join("");
 find(".kinds").innerHTML = ["Motion", "Visual", "Product"].map((k) => `<li>${k}</li>`).join("");
@@ -281,8 +284,8 @@ function open(part, first = false) {
     document.title = part ? `${pageOf(part).name}, Vivek Sagar` : "Vivek Sagar, designer";
     if (part) {
       const { name, kinds, about, facts, link = "", after = "", shots } = pageOf(part), next = NAMES[(NAMES.indexOf(part) + 1) % TOTAL];
-      piece.innerHTML = `<header><h1>${name}</h1><div class="facts"><p>${about}</p>${link}<dl>${Object.entries({ ...(kinds && { Work: kinds.join(", ") }), ...facts }).map(([what, value]) => `<div><dt>${what}</dt><dd>${value}</dd></div>`).join("")}</dl>${after}</div></header><div class="shots">${shots.join("")}</div>
-        <footer class="end"><a class="next" href="#${next}"><small>${kinds ? "Next" : "First"} project</small><span>${WORK[next].name}${ARROW}</span></a><p>Do you have a project or a job in mind? <a href="${MAIL}">Write to me</a></p></footer>`;
+      piece.innerHTML = `<header>${LOGOS[part] ? `<h1 class="logo">${logo(part)}</h1>` : `<h1>${name}</h1>`}<div class="facts"><p>${about}</p>${link}<dl>${Object.entries({ ...(kinds && { Work: kinds.join(", ") }), ...facts }).map(([what, value]) => `<div><dt>${what}</dt><dd>${value}</dd></div>`).join("")}</dl>${after}</div></header><div class="shots">${shots.join("")}</div>
+        <footer class="end"><a class="next" href="#${next}"><small>${kinds ? "Next" : "First"} project</small><span><b class="logo">${logo(next)}</b>${ARROW}</span></a><p>Do you have a project or a job in mind? <a href="${MAIL}">Write to me</a></p></footer>`;
       const pages = piece.querySelector(".mag");
       for (const place of piece.querySelectorAll("[data-part]")) Parts[place.dataset.part](place);
       const app = piece.querySelector(".window");
