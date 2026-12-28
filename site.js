@@ -21,13 +21,12 @@ const WORK = {
   rybbon: { name: "Rybbon", facts: { Role: "Idea, design, motion and website", Year: "2026" }, kinds: ["Motion", "Visual", "Product"], short: "One mouse and keyboard for your Mac and PC. Sound, camera and files cross over too.", about: "One mouse and keyboard for your Mac and PC. Sound, camera, files and whole screens cross over too.", link: '<a href="https://rybbon.app" target="_blank" rel="noopener">rybbon.app</a>', shots: [
     part("Try the app", TOUR.desk),
     `<div class="tour"><div class="tabs">${Object.keys(TOUR).map((page) => `<button data-page="${page}" aria-pressed="${page === "desk"}">${page}</button>`).join("")}</div><div class="window"></div></div>`,
-    `<section class="journey"><div class="pin">${part("User journey", "From installing it to the first call across two computers, with the turns it can take on the way.")}<div class="path" data-part="journey"></div></div></section>`,
+    part("User journey", "From installing it to the first call across two computers, with the turns it can take on the way."), '<div class="journey" data-part="journey"></div>',
     part("Send files", "Drop a file or a whole folder on the other computer and it arrives in Downloads. It goes straight across your own network, so nothing is uploaded, and either computer can pause or stop it. Drag an orb into the ring to send it, or press it."), '<div class="stage" data-part="send"></div>',
     part("Share sound", "Hear your PC through the MacBook’s earphones, or the other way round. The microphone can cross too, so you can be in a call on one computer and speak into the other. The button between two orbs swaps the computers."), '<div class="stage" data-part="sound"></div>',
     part("Share camera", "Use the MacBook’s camera in a call on Windows, where it is listed as Rybbon Camera. It is only on while a program uses it. Then the two orbs melt into one, so that you see it at a glance."), '<div class="stage" data-part="camera"></div>',
     part("Switch scenes", "A scene sets where your sound and microphone go, in one press: for a call, for work or for a film. Turn it off and everything goes back to how it was. Three are ready, and you can add your own with your own colours."), '<div class="stage" data-part="scenes"></div>',
     part("More features", "The smaller things that come with it, for what gets in the way when you work on two computers."), '<ul class="more" data-part="more"></ul>',
-    part("Private", "There is no account and no cloud. Your computers talk to each other directly, and only to the ones you paired with a code of six digits. All that goes between them is encrypted."), '<div class="stage" data-part="lock"></div>',
     part("Website", "rybbon.app shows each feature by letting you use it: a tray that turns, a ring you scroll and computers you can move."), shot("website-dark", "The first screen of rybbon.app"),
     part("On a phone", "The website has its own form there, with the same orbs to press."),
     `<div class="phones">${["The website on a phone", "Sending files, on a phone", "Sharing sound, on a phone"].map((about, i) => `<div class="phone"><img src="w/phone-${i}.webp" alt="${about}"></div>`).join("")}</div>`,
@@ -291,7 +290,7 @@ function open(part, first = false) {
       if (part === "inkmation") running = Eye(piece.querySelector(".shots"), viewer);
       if (pages) magazine = new Magazine(pages, PAGES, name, ease);
     }
-    if (part) deal(); else enter(at, true);
+    if (part) { deal(); Motion(piece); } else enter(at, true);
     scrollTo(0, 0);
     tell();
   };
