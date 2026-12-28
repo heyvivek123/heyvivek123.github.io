@@ -245,12 +245,19 @@ function tell() {
   find(".of").textContent = n ? `/${TOTAL}` : "";
   cta.textContent = WORK[here] ? "Next" : "View";
   document.querySelectorAll("[href='#about']").forEach((a) => { if (here === "about") a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+  for (const [where, on] of [["home", !here && !at], ["work", !here && !!at]]) document.querySelectorAll(`[data-${where}]`).forEach((a) => { if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
   cta.setAttribute("aria-label", WORK[here] ? "Next project" : n ? `View ${WORK[NAMES[n - 1]].name}` : "View the first project");
 }
 
 /** Bring a slide to the front. The old one goes back and the new one comes from in front, or the other way round. */
 function slide(to, way = to > at ? 1 : -1) {
+  if (at === 0 && to < 0) to = TOTAL; // back from the home page
   to = (to - 1 + TOTAL) % TOTAL + 1; // the last is followed by the first
+  bring(to, way);
+}
+/** The home page: black, with nothing on it yet. Only its button leads there. */
+const home = () => bring(0, -1);
+function bring(to, way) {
   if (to === at) return;
   const old = all[at], next = all[to];
   if (!next.classList.contains("on") && getComputedStyle(next).opacity < .02) { // it waits on the right side
@@ -283,7 +290,7 @@ function open(part, first = false) {
     running?.();
     running = null;
     magazine = null;
-    if (!part && here) { all[at].classList.remove("on"); at = first ? 1 : NAMES.indexOf(here) + 1 || at; all.forEach((s, i) => { s.classList.remove("before", "after"); s.classList.toggle("on", i === at); }); }
+    if (!part && here) { all[at].classList.remove("on"); at = first ? 0 : NAMES.indexOf(here) + 1 || at; all.forEach((s, i) => { s.classList.remove("before", "after"); s.classList.toggle("on", i === at); }); }
     const from = NAMES.indexOf(here);
     here = part;
     body.classList.toggle("page", !!part);
@@ -392,15 +399,15 @@ document.addEventListener("click", (e) => {
   if (link.closest(".list") && !here) { e.preventDefault(); stop(); slide(index); return; } // the first press shows its slide
   if (!to) {
     e.preventDefault();
-    const first = !link.matches("[data-work]"); // home is the first project, work is where one was
-    if (here) { history.pushState(null, "", location.pathname); open("", first); } else if (first) { stop(); slide(1); }
+    const first = !link.matches("[data-work]"); // home is a page of its own, work is the project where one was, or the first
+    if (here) { history.pushState(null, "", location.pathname); open("", first); } else { stop(); if (first) home(); else if (!at) slide(1); }
     show(false, true);
   } else if (to === here) { show(false, true); scrollTo(0, 0); }
   else if (body.classList.contains("open")) { location.hash = to; setTimeout(show, 60, false, true); }
 });
 cta.onclick = () => {
   if (here) location.hash = NAMES[(NAMES.indexOf(here) + 1) % TOTAL];
-  else location.hash = NAMES[at - 1];
+  else location.hash = NAMES[Math.max(at, 1) - 1];
 };
 title.onclick = () => show(!body.classList.contains("open"));
 const read = () => { const to = location.hash.slice(1), part = pageOf(to) ? to : ""; if (part !== going) { stop(); open(part); show(false, true); } };
@@ -447,7 +454,7 @@ addEventListener("keydown", (e) => {
 
 const beside = (way) => { // what lies past the left or the right edge
   if (body.classList.contains("open") || viewer.open) return null;
-  const index = here ? NAMES.indexOf(here) : at - 1, name = NAMES[here === "about" ? (way > 0 ? 0 : TOTAL - 1) : (index + way + TOTAL) % TOTAL];
+  const index = here ? NAMES.indexOf(here) : at || way > 0 ? at - 1 : 0, name = NAMES[here === "about" ? (way > 0 ? 0 : TOTAL - 1) : (index + way + TOTAL) % TOTAL];
   return { part: name, name: WORK[name].name, colour: COLOUR[name] };
 };
 const hint = Edges(beside, (way) => {

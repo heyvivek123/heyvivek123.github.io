@@ -17,10 +17,10 @@ ol, ul { list-style: none; } h1, h2, h3 { font-weight: 400; } img { display: blo
 :focus-visible { outline: 1.5px solid var(--paper); outline-offset: -4px; } :is(.cta, .list [aria-current=true] a, .tabs [aria-pressed=true]):focus-visible { outline: 2px solid var(--ink); outline-offset: -8px; } /* dark on what is light itself */
 [hidden] { display: none !important; }
 
-.frame { position: fixed; inset: 0; z-index: 9; pointer-events: none; border: var(--frame) solid var(--ink); transition: border-color .9s ease; }
-.frame::after { content: ""; position: absolute; inset: 0; border: var(--hair); transition: border-color .9s ease; }
+.frame { position: fixed; inset: 0; z-index: 9; pointer-events: none; border: var(--frame) solid var(--ink); }
+.frame::after { content: ""; position: absolute; inset: 0; border: var(--hair); }
 /* On the page of Amplify the edge of the site is the red edge of its cover. It ends at the line at the bottom. */
-.frame::before { content: ""; position: absolute; inset: calc(var(--frame) * -1) calc(var(--frame) * -1) 0; border: solid #c03333; border-width: var(--frame) var(--frame) 0; opacity: 0; transition: opacity .9s ease; } .cover .frame::before { opacity: 1; }
+.frame::before { content: ""; position: absolute; inset: calc(var(--frame) * -1) calc(var(--frame) * -1) 0; border: solid #c03333; border-width: var(--frame) var(--frame) 0; opacity: 0; } .cover .frame::before { opacity: 1; }
 .cover .frame::after { border-color: transparent transparent var(--paper); } .cover .viewer { height: calc(100% - var(--frame)); margin: 0; border-color: #c03333; border-bottom-width: 0; }
 
 /* Along the top */
@@ -260,7 +260,7 @@ ol, ul { list-style: none; } h1, h2, h3 { font-weight: 400; } img { display: blo
 ::view-transition-old(top), ::view-transition-old(side), ::view-transition-old(frame) { display: none; } ::view-transition-new(top), ::view-transition-new(side), ::view-transition-new(frame) { animation: none; }
 ::view-transition-old(root), ::view-transition-new(root) { mix-blend-mode: normal; transform-origin: calc(50% - var(--taken, 0px) / 2) 50%; animation: var(--slow) both ease; }
 ::view-transition-old(root) { animation-name: shrink, vanish; } ::view-transition-new(root) { animation-name: land, appear; }
-.back::view-transition-old(root) { animation-name: near, vanish; } .back::view-transition-new(root) { animation-name: grow, appear; }
+
 ::view-transition-old(root), ::view-transition-new(root) { animation-timing-function: ease, linear; }
 @keyframes shrink { to { transform: scale(.79); } } @keyframes near { to { transform: scale(2.18); } }
 @keyframes land { from { transform: scale(2.18); } } @keyframes grow { from { transform: scale(.79); } }
@@ -279,6 +279,8 @@ ol, ul { list-style: none; } h1, h2, h3 { font-weight: 400; } img { display: blo
 .opening .round { position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform: scale(0); will-change: transform; } .opening .round > canvas { position: absolute; left: -730px; top: -730px; width: 1460px; height: 1460px; }
 .opening .orb { position: absolute; width: 260px; left: -130px; top: -130px; }
 @media (max-width: 665px) { .opening > div { bottom: calc(var(--frame) + var(--foot)); } }
+/* Back to the start: the last page is gone first, with its edge, then the start is there. The two are never seen through one another */
+.back::view-transition-old(root) { animation: gone .16s ease-out both; } .back::view-transition-new(root) { animation: come .3s .16s ease-out both; }
 /* Inkmation: the last page is gone first, then the curtain is there and opens (Curtain in cross.js) */
 [data-to=inkmation]::view-transition-old(root) { animation: gone .16s ease-out both; } [data-to=inkmation]::view-transition-new(root) { animation: come .22s .16s ease-out both; }
 [data-to=inkmation] .frame::before, [data-to=inkmation] .frame::after { transition: none; } /* the red edge of Amplify does not stay beside the red curtain */
