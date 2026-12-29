@@ -1,6 +1,6 @@
 "use strict";
 /* The home page: a film made of small signs on the right. Soft shapes and a picture from each project take turns. The mouse pushes the signs aside, and they come back. Where a browser cannot draw it, the sentence stands alone. */
-function Dots(host) {
+function Dots(host, room) { // room is as large as the page, and stays when the film hangs in the menu
   const calm = matchMedia("(prefers-reduced-motion: reduce)"), SIGNS = " .:-=+*x#%@", LONG = 6.5, FADE = 1.4; // seconds for a scene, and to the next
   const node = el("canvas", { className: "dots", ariaHidden: "true" }), gl = node.getContext("webgl", { alpha: true, antialias: false, powerPreference: "low-power" });
   host.querySelector(".greeting").before(node);
@@ -93,7 +93,7 @@ function Dots(host) {
     for (const name of SHOTS) if (pictures[name]) pictures[name].on = texture(2, pictures[name].image, true);
   }
   function fit() {
-    wide = host.clientWidth; tall = host.clientHeight;
+    wide = room.clientWidth; tall = room.clientHeight;
     if (!wide || !tall || !program) return;
     dpr = Math.min(2, devicePixelRatio || 1);
     node.width = Math.round(wide * dpr); node.height = Math.round(tall * dpr);
@@ -158,16 +158,17 @@ function Dots(host) {
   for (const name of SHOTS) { const image = el("img", { src: `d/${name}.webp` }); image.onload = () => { pictures[name] = { image, on: program && texture(2, image, true) }; if (Object.keys(pictures).length === SHOTS.length && since < LONG - 1 && now === 0) shuffle(); }; }
   addEventListener("pointermove", (e) => {
     if (!on || calm.matches) return;
-    const box = node.getBoundingClientRect(), x = e.clientX - box.left, y = e.clientY - box.top;
+    const box = node.getBoundingClientRect(), x = (e.clientX - box.left) * wide / box.width, y = (e.clientY - box.top) * tall / box.height;
     if (x < 0 || y < 0 || x > wide || y > tall) { mouse = null; return; }
     mouse = { ox: mouse?.ox ?? x, oy: mouse?.oy ?? y, x, y, moved: true };
   }, { passive: true });
   node.addEventListener("webglcontextlost", (e) => { e.preventDefault(); program = null; });
   node.addEventListener("webglcontextrestored", () => { at = {}; make(); fit(); });
   shuffle(); make();
-  new ResizeObserver(() => { clearTimeout(late); late = setTimeout(fit, wide ? 120 : 0); }).observe(host);
+  new ResizeObserver(() => { clearTimeout(late); late = setTimeout(fit, wide ? 120 : 0); }).observe(room);
   return {
-    start(whole) { if (on) return; on = true; began = whole ? 9 : 0; before = 0; mouse = null; if (calm.matches) draw(); else frame = requestAnimationFrame(run); },
+    node, draw,
+    start(whole) { if (whole) began = 9; if (on) return; on = true; if (!whole) began = 0; before = 0; mouse = null; if (calm.matches) draw(); else frame = requestAnimationFrame(run); },
     stop() { on = false; cancelAnimationFrame(frame); frame = 0; },
   };
 }

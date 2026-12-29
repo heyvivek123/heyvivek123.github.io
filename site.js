@@ -105,8 +105,8 @@ find(".list ol").innerHTML = NAMES.map((n, i) => `<li><a href="#${n}"><span>0${i
 find(".kinds").innerHTML = ["Motion", "Visual", "Product"].map((k) => `<li>${k}</li>`).join("");
 /** The menu: a card for each page, see deck.js */
 const CARDS = [["home", "Home"], ...NAMES.map((n) => [n, WORK[n].name]), ["about", "About"]];
-menu.innerHTML = `<nav class="shelf" aria-label="Pages">${CARDS.map(([n, name], i) => `<a class="card" href="#${n === "home" ? "" : n}"${n === "home" ? " data-home" : ""}><span class="held"><span class="look">${n === "about" ? `<span class="who"><span>${ABOUT.about}</span>${Object.entries(ABOUT.facts).map(([what, value]) => `<small>${what}</small><span>${value}</span>`).join("")}</span>` : '<span class="view"></span>'}</span><span class="name"><b>${name}</b></span>${WORK[n] ? `<i>0${i}</i>` : ""}</span></a>`).join("")}</nav>`;
-const deck = Deck(menu, () => here ? [piece, find(".side")] : [slides, find(".side")], () => here ? CARDS.findIndex(([n]) => n === here) : at);
+menu.innerHTML = `<nav class="shelf" aria-label="Pages">${CARDS.map(([n, name], i) => `<a class="card" href="#${n === "home" ? "" : n}"${n === "home" ? " data-home" : ""}><span class="held"><span class="look">${n === "about" ? `<span class="who"><span>${ABOUT.about}</span>${Object.entries(ABOUT.facts).map(([what, value]) => `<small>${what}</small><span>${value}</span>`).join("")}</span>` : i ? '<span class="view"></span>' : '<span class="reeled"></span><span class="says"></span>'}</span><span class="name"><b>${name}</b></span>${WORK[n] ? `<i>0${i}</i>` : ""}</span></a>`).join("")}</nav>`;
+const deck = Deck(menu, () => here ? [piece, find(".side")] : [slides, find(".side")], () => here ? CARDS.findIndex(([n]) => n === here) : at, (...given) => hang(...given));
 
 let leaves = [], fresh = false; // how each page of the pile lands, and whether they still wait
 /** Another pile: a page of each colour by chance and the cover on top, each lying its own way. */
@@ -173,17 +173,30 @@ function small(peep, film) {
 }
 small(peep, film);
 /** What is on a slide comes in, or goes the way it came. */
-const signs = Dots(all[0]);
+const signs = Dots(all[0], find(".room"));
+/** The home page and its card are one: the film itself hangs in the card while the menu is open, and moves with it, and the sentence too. */
+const stage = menu.querySelector(".reeled"), words = menu.querySelector(".says"), room = find(".room");
+words.append(all[0].querySelector(".greeting").cloneNode(true)); words.innerHTML = words.innerHTML.replaceAll("h1", "div");
+/** k is how far the menu is open, box where the card is in it (x, y, w, h), and size how large the page is by now. */
+function hang(k, { x, y, w, h, size, all, card }) {
+  if (signs.node && signs.node.parentNode !== stage) stage.append(signs.node);
+  const W = room.clientWidth, H = room.clientHeight, at = room.getBoundingClientRect(), mix = (a, b) => a + (b - a) * k, low = W < H, step = 15;
+  const left = (at.left - all.left) * size, top = (at.top - all.top) * size, middle = low ? [.6, .4] : [.7, .46]; // where the film has its middle, see dots.js
+  const small = low ? card.width / W : card.width / (Math.min(W, H) * .86), scale = mix(size, small);
+  const across = mix(left + middle[0] * W * size, card.width * (low ? .56 : .5)), down = mix(top + middle[1] * H * size, card.height * .42);
+  const text = words.firstChild, long = text.offsetWidth || 1, big = mix(size, Math.min(1, (card.width - 2 * step) / long * .94)), edge = parseFloat(getComputedStyle(text).left) || step;
+  for (const node of [stage, words]) Object.assign(node.style, { width: `${W}px`, height: `${H}px` });
+  stage.style.transform = `translate(${(across - middle[0] * W * scale).toFixed(2)}px, ${(down - middle[1] * H * scale).toFixed(2)}px) scale(${scale.toFixed(5)})`;
+  stage.style.setProperty("--soft", `${(Math.min(1, k * 2.5) * 22).toFixed(2)}%`); // on the page the panel ends it at the right, in the card nothing does
+  words.style.transform = `translate(${mix(left, step - edge * big).toFixed(2)}px, ${(mix(top + H * size, h - step + edge * big) - H * big).toFixed(2)}px) scale(${big.toFixed(5)})`;
+}
+/** Back on its page. */
+function unhang() { if (signs.node && signs.node.parentNode === stage) { all[0].querySelector(".greeting").before(signs.node); signs.draw(); } }
 /** The cards of the menu live: each has what its slide has, whole from the start, and it moves while the menu is open and the card is in sight. */
 const lives = CARDS.map(([n], i) => {
   const card = menu.querySelectorAll(".card")[i], view = card.querySelector(".view"), eased = "cubic-bezier(.45, 0, .2, 1)", ever = (node, frames, duration) => { const a = node.animate(frames, { duration, easing: "linear", iterations: Infinity }); a.cancel(); return a; };
-  if (!view) return null;
-  if (!i) {
-    view.append(all[0].querySelector(".greeting").cloneNode(true));
-    view.firstChild.outerHTML = view.firstChild.outerHTML.replaceAll("h1", "div");
-    const film = Dots(view);
-    return { card, fresh() { film.start(true); this.goes = true; }, start: () => film.start(true), stop: film.stop }; // there from the first moment
-  }
+  if (!view && i) return null;
+  if (!i) return { card, start: () => signs.start(true), stop: signs.stop }; // the film and the sentence of the page itself, see hang
   view.innerHTML = MAIN[n].replace(/(id="|url\(#|href="#)([\w-]+)/g, "$1$2-card"); // names of its own for its colours
   if (n === "amplify") { // its first page lies there already, and the others land on it, the cover last. A while later comes another round
     const own = view.querySelector(".pile"), any = () => Math.random() * 2 - 1, kinds = ["white", "blue", "yellow", "red"];
@@ -226,7 +239,8 @@ for (const life of lives) sight.observe(life.card);
 let awake = false; // whether the menu is open, and all has come to its place
 function live(on = awake) {
   awake = on;
-  for (const life of lives) { const go = on && life.seen && !quiet.matches; if (go !== !!life.goes) { life.goes = go; if (go) life.start(); else life.stop(); } }
+  if (body.classList.contains("open") && !(on && !lives[0].seen)) lives[0].start(); else if (here || at || on) lives[0].stop();
+  for (const life of lives.slice(1)) { const go = on && life.seen && !quiet.matches; if (go !== !!life.goes) { life.goes = go; if (go) life.start(); else life.stop(); } }
 }
 function enter(index, on) {
   if (!index) { if (on) signs.start(); else signs.stop(); return; }
@@ -441,6 +455,7 @@ function ease(t) {
 
 function show(on) {
   if (on === body.classList.contains("open")) return;
+  const anew = menu.hidden; // not if it was still closing
   if (on) { menu.hidden = false; menu.offsetWidth; }
   menu.classList.toggle("shut", !on);
   body.classList.toggle("open", on);
@@ -448,9 +463,8 @@ function show(on) {
   title.setAttribute("aria-expanded", on);
   for (const n of [slides, piece]) n.inert = on;
   reach();
-  if (on) lives.forEach((life) => { if (!quiet.matches || life === lives[0]) life.fresh?.(); });
-  if (on) deck.open(() => { if (!here && !at) signs.stop(); live(true); }); // the page is out of sight now
-  else { live(false); if (!here && !at) signs.start(true); deck.close(() => lives.forEach((life) => life.rest?.())); }
+  if (on) { if (anew) lives.forEach((life) => { if (!quiet.matches) life.fresh?.(); }); live(false); deck.open(() => live(true)); }
+  else { live(false); if (!here && !at) signs.start(true); deck.close(() => { unhang(); menu.hidden = true; lives.forEach((life) => life.rest?.()); }); } // gone in the same moment, so that nothing of it shows once more
 }
 /** The panel goes away to the right and comes back. Its room is the number --open in the styles, so that all beside it moves with it. */
 const wide = matchMedia("(min-width: 666px)"), root = document.documentElement; // on a phone the panel is the bar at the bottom, and stays
@@ -516,7 +530,8 @@ addEventListener("pointerup", (e) => {
   held = null;
   if (!was || here) return;
   const x = was.x - e.clientX, y = was.y - e.clientY, far = Math.abs(x) > Math.abs(y) ? x : y;
-  if (Math.abs(far) > 36) step(Math.sign(far));
+  if (Math.abs(far) > 36 && !at && !wide.matches && far === y) show(true); // on a phone a swipe up or down on the home page opens the menu
+  else if (Math.abs(far) > 36) step(Math.sign(far));
   else if (Math.hypot(x, y) < 6 && was.main) cta.click();
 });
 addEventListener("pointercancel", () => { held = null; });
