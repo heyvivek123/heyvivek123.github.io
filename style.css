@@ -495,3 +495,13 @@ ol, ul { list-style: none; } h1, h2, h3 { font-weight: 400; } img { display: blo
 @media (max-width: 665px) { .list .soon { display: none; } }
 @media (min-width: 666px) and (min-height: 621px) { .soon i { display: block; grid-area: 2 / 2; height: 100%; aspect-ratio: 4 / 3; max-width: 100%; border: 1px dashed #4a4643; border-radius: 6px; } }
 .music { border-top: var(--thin); padding: 18px 0 60px; } .music h2 { font-size: var(--label); line-height: 1; letter-spacing: var(--wide); text-transform: uppercase; color: var(--grey); } .music iframe { display: block; max-width: 620px; margin-top: 24px; border: 0; color-scheme: normal; }
+
+/* How the page about the designer comes, see me.js */
+.when b { display: block; font-weight: inherit; } .when i { font-style: normal; }
+.me-line { display: block; clip-path: inset(-.1em -.2em -.16em); } .me-line > span { display: block; white-space: nowrap; }
+.me-digit { position: relative; display: inline-block; clip-path: inset(.12em -.05em); } .me-digit > span:first-child { visibility: hidden; } .me-strip { position: absolute; left: 0; top: 0; } .when .me-strip i { display: block; margin: 0; color: inherit; }
+.lists section, .skills, .likes, .music { position: relative; } .me-unruled { border-top-color: transparent !important; } .me-rule { position: absolute; left: 0; right: 0; top: -.5px; height: .5px; background: var(--line); transform-origin: 0 0; }
+.ask { position: relative; --drawn: 1; color: var(--paper); } .portrait, .tools .kit { --drawn: .5; }
+.me-unframed, .me-unframed > a, .me-unframed > li { border-color: transparent !important; } .portrait.me-unframed, .tools .kit.me-unframed { color: var(--line); }
+.me-frame { position: absolute; inset: 0; overflow: visible; pointer-events: none; } .me-frame path { fill: none; stroke: currentColor; stroke-dasharray: 1; }
+.skills li button { transition: color .45s; } .skills ul.me-nearing:not(.lit) button { color: #5c5752; } .skills ul.me-nearing:not(.lit) .me-near button { color: var(--paper); }

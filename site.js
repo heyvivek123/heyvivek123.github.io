@@ -484,6 +484,7 @@ function open(part, first = false, work = false, dark = false) {
       if (part === "rybbon") Parts.arrive(piece);
       if (part === "amplify") Parts.climb(piece);
       if (part === "inkmation") Parts.stick(piece);
+      if (part === "about") Parts.me(piece);
       const app = piece.querySelector(".window");
       if (app) { // it is loaded once the ring has opened, so that it does not hold it up
         const demo = run(app), back = Ball(app.querySelector("iframe"), viewer), rest = Grow(piece.querySelector(".tour")), later = calm && !quiet.matches && setTimeout(demo.load, 1000), clear = quiet.matches ? demo.load() : later ? () => clearTimeout(later) : Opening(demo.load);

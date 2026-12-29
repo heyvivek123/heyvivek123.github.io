@@ -56,10 +56,8 @@ const Motion = (() => {
     const among = (node) => [...node.parentNode.children].indexOf(node);
     page.querySelectorAll("h1:not(.logo), .part h2").forEach(words); // a logo rises as one
     wait("h1, .part h2", "");
-    wait(".facts > p, .facts > a, .facts dl > div, .ask", "rises", (node, i) => i + 1);
+    if (!page.querySelector(".me")) wait(".facts > p, .facts > a, .facts dl > div", "rises", (node, i) => i + 1);
     wait(".part > p", "rises", () => 1);
-    wait(".kit li", "rises", among);
-    wait(".portrait, .tools h2, .lists section, .skills h2, .skills li, .likes", "rises", among);
     // Only the first picture of a project: the others are there at once, so that nobody waits for them.
     const first = page.querySelector(".tour, .shots figure img, .long img");
     if (first && !first.matches(".grows")) wait([first], first.closest(".sheet") ? "opens" : "rolls");
