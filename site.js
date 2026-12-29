@@ -117,8 +117,7 @@ let at = 0, here = "", magazine = null, running = null; // which slide is in fro
 slides.innerHTML = '<section class="slide hero"><div><h1 class="greeting"><span>Hi, I’m Vivek,</span> <span>a visual designer</span> <span>based in Delhi.</span></h1></div></section>'
   + NAMES.map((n, i) => `<section class="slide panel" aria-label="${WORK[n].name}" style="z-index: ${i + 1}"><div><p class="corner"><span>(${i + 1})</span> ${WORK[n].kinds.join(", ")}</p>${MAIN[n]}<div class="intro"><h2>${WORK[n].name}</h2><p>${WORK[n].short} <a href="#${n}">View project <svg viewBox="0 0 11 8" fill="none" stroke="currentColor" aria-hidden="true"><path d="M0 4h10M7 1l3 3-3 3"/></svg></a></p></div></div></section>`).join("");
 const all = [...slides.children], pile = find(".pile"), piled = [...slides.children].indexOf(pile.closest(".slide"));
-find(".list ol").innerHTML = NAMES.map((n, i) => `<li><a href="#${n}"><span>0${i + 1}</span>${WORK[n].name}</a></li>`).join("");
-find(".kinds").innerHTML = ["Motion", "Visual", "Product"].map((k) => `<li>${k}</li>`).join("");
+find(".list ol").innerHTML = NAMES.map((n, i) => `<li><a href="#${n}"><span>0${i + 1}</span>${WORK[n].name}<img src="bar-${n}.webp" alt="" loading="lazy" draggable="false"></a></li>`).join("");
 /** The menu: a card for each page, see deck.js */
 const CARDS = [["home", "Home"], ...NAMES.map((n) => [n, WORK[n].name]), ["about", "About"]];
 menu.innerHTML = `<nav class="shelf" aria-label="Pages">${CARDS.map(([n, name], i) => `<a class="card" href="#${n === "home" ? "" : n}"${n === "home" ? " data-home" : ""}><span class="held"><span class="look">${n === "about" ? `<span class="who"><span>${ABOUT.about}</span>${Object.entries(ABOUT.facts).map(([what, value]) => `<small>${what}</small><span>${value}</span>`).join("")}</span>` : i ? '<span class="view"></span>' : '<span class="reeled"></span><span class="says"></span>'}</span><span class="name"><b>${name}</b></span>${WORK[n] ? `<i>0${i}</i>` : ""}</span></a>`).join("")}</nav>`;
@@ -346,19 +345,34 @@ function run(place) {
   return { load() { frame.src = "app/demo/index.html"; }, end() { sized.disconnect(); seen.disconnect(); } };
 }
 list.addEventListener("dragstart", (e) => e.preventDefault());
+/** Which project the button opens: the next one, or the one in front. */
+const aim = () => here ? (NAMES.indexOf(here) + 1) % TOTAL : Math.max(at, 1) - 1;
+/** The line under the names at the top goes to the one that is on. */
+const cells = find(".cells");
+function underline() {
+  const on = cells.querySelector("[aria-current]");
+  cells.style.setProperty("--x", `${on ? on.offsetLeft : 0}px`);
+  cells.style.setProperty("--w", on ? on.offsetWidth : 0);
+}
+new ResizeObserver(underline).observe(cells);
+document.fonts?.ready.then(underline);
+/** The address says where one is: the home page, the work or a project. So Back and a reload lead to the same place. */
+function mark() {
+  const hash = here ? `#${here}` : at ? "#work" : "";
+  if (location.hash !== hash) history.pushState({ at }, "", location.pathname + location.search + hash);
+  else if (!here) history.replaceState({ at }, "");
+}
 /** What stands at the side belongs to the slide in front, or to the open project. */
 function tell() {
-  const n = here ? NAMES.indexOf(here) + 1 : at, kinds = n ? WORK[NAMES[n - 1]].kinds : ["Motion", "Visual", "Product"];
+  const n = here ? NAMES.indexOf(here) + 1 : at;
   [...list.querySelectorAll("li")].forEach((li, i) => li.setAttribute("aria-current", i + 1 === n));
   NAMES.forEach((name, i) => { const card = menu.querySelector(`.card[href="#${name}"]`); if (i + 1 === n) card.setAttribute("aria-current", "true"); else card.removeAttribute("aria-current"); }); // the menu marks the same one
-  for (const k of document.querySelectorAll(".kinds li")) k.classList.toggle("on", kinds.includes(k.textContent));
-  find(".big").textContent = n || TOTAL;
-  find(".what").textContent = n ? "Project" : "Projects";
-  find(".of").textContent = n ? `/${TOTAL}` : "";
-  cta.textContent = WORK[here] ? "Next" : "View";
+  const word = WORK[here] ? "Next" : "View", what = here || at ? WORK[NAMES[aim()]].name : "Work"; // the button says what it opens
+  cta.innerHTML = `<span><small>${word}</small> <b>${what}</b></span>${ARROW}`;
+  cta.classList.toggle("start", !here && !at);
   document.querySelectorAll("[href='#about']").forEach((a) => { if (here === "about") a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
-  for (const [where, on] of [["home", !here && !at], ["work", !here && !!at]]) document.querySelectorAll(`[data-${where}]`).forEach((a) => { if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
-  cta.setAttribute("aria-label", WORK[here] ? "Next project" : n ? `View ${WORK[NAMES[n - 1]].name}` : "View the first project");
+  for (const [where, on] of [["home", !here && !at], ["work", !!WORK[here] || !here && !!at]]) document.querySelectorAll(`[data-${where}]`).forEach((a) => { if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+  underline();
 }
 
 /** Where each panel is. Those up to the one in front lie on each other, the older ones further back, so that their upper edges show. The
@@ -390,6 +404,7 @@ function bring(to) {
   stack(old);
   if (to && !shown.has(to)) enter(to, true);
   tell();
+  mark();
 }
 /** Open a project. The address says which one, so that Back works and a project can be sent to somebody. */
 const COLOUR = { rybbon: "#4fb9cf", amplify: "#e03a3a", inkmation: "#f08a2c", rove: "#a7f07e" }; // the light at the edge has the colour of where it leads
@@ -570,25 +585,33 @@ tuck.onclick = () => {
 wide.addEventListener("change", reach);
 const step = (way) => slide(at + way, way);
 
+/** From a page to the work, or to the home page. */
+function leave(work) {
+  history.pushState(null, "", location.pathname + location.search + (work ? "#work" : ""));
+  open("", !work, work);
+}
 document.addEventListener("click", (e) => {
   const link = e.target.closest("a[href^='#']");
   if (!link) return;
   const to = link.hash.slice(1), index = NAMES.indexOf(to) + 1;
   if (link.closest(".list") && !here) { e.preventDefault(); slide(index); return; } // the first press shows its slide
-  if (!to) {
+  if (!to || to === "work") {
     e.preventDefault();
-    const first = !link.matches("[data-work]"); // home is a page of its own, work is the project where one was, or the first
-    if (here) { history.pushState(null, "", location.pathname); open("", first, !first); } else { if (first) home(); else if (!at) slide(1); }
+    const first = !to; // home is a page of its own, work is the project where one was, or the first
+    if (here) { leave(!first); } else { if (first) home(); else if (!at) slide(1); }
     show(false);
   } else if (to === here) { scrollTo(0, 0); show(false); }
   else if (body.classList.contains("open")) { location.hash = to; read(); } // at once, so that the card grows into the page
 });
 cta.onclick = () => {
-  if (here) location.hash = NAMES[(NAMES.indexOf(here) + 1) % TOTAL];
-  else location.hash = NAMES[Math.max(at, 1) - 1];
+  if (here || at) location.hash = NAMES[aim()];
+  else slide(1);
 };
 title.onclick = () => show(!body.classList.contains("open"));
-const read = () => { const to = location.hash.slice(1), part = pageOf(to) ? to : ""; if (part !== going) { open(part); show(false); } };
+const read = () => { const to = location.hash.slice(1), part = pageOf(to) ? to : "", work = to === "work";
+  if (part !== going) { open(part, !work, work); show(false); }
+  else if (!part && !here) { if (!work) home(); else if (!at) slide(1); }
+};
 addEventListener("hashchange", read);
 addEventListener("popstate", read);
 
@@ -625,7 +648,7 @@ addEventListener("pointerup", (e) => {
 addEventListener("pointercancel", () => { held = null; });
 addEventListener("keydown", (e) => {
   if (viewer.open) return;
-  if (e.key === "Escape") { if (body.classList.contains("open")) { show(false); title.focus(); } else if (here) { history.pushState(null, "", location.pathname); open(""); } }
+  if (e.key === "Escape") { if (body.classList.contains("open")) { show(false); title.focus(); } else if (here) leave(!!WORK[here] || !!at); }
   if (here || body.classList.contains("open") || e.metaKey || e.ctrlKey || e.altKey) return;
   const way = { ArrowDown: 1, ArrowRight: 1, PageDown: 1, ArrowUp: -1, ArrowLeft: -1, PageUp: -1 }[e.key];
   if (way) { e.preventDefault(); if (!e.repeat) step(way); }
@@ -644,6 +667,7 @@ const hint = Edges(beside, (way) => {
 });
 menu.classList.add("shut");
 body.className = "home";
+if (location.hash === "#work") at = Math.min(TOTAL, history.state?.at || 1); // where one was before a reload
 deal();
 stack();
 tell();
