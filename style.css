@@ -27,7 +27,7 @@ ol, ul { list-style: none; } h1, h2, h3 { font-weight: 400; } img { display: blo
 .top { position: fixed; z-index: 8; inset: var(--frame) var(--frame) auto; height: var(--bar); display: flex; justify-content: space-between; font-size: .8125rem; line-height: .8; letter-spacing: .016em; text-transform: uppercase; pointer-events: none; }
 .top > * { pointer-events: auto; }
 .page:not(.open) .top { background: var(--ink); }
-/* The line under it draws itself from the left while the menu comes down behind */
+/* The line under it draws itself from the left while the menu opens */
 .top::after { content: ""; position: absolute; inset: auto 0 0; border-top: var(--hair); transform: scaleX(0); transform-origin: 0 0; transition: transform .75s var(--smooth); } :is(.page, .open) .top::after { transform: none; }
 .title { display: flex; align-items: center; gap: 7.5px; padding: 0 var(--step); white-space: nowrap; } .tag { color: var(--grey); margin-left: 7.5px; }
 .lines { display: grid; gap: 4px; } .lines i { width: 22.5px; height: .5px; min-height: .5px; background: currentColor; transition: transform .5s ease; }
@@ -207,33 +207,24 @@ ol, ul { list-style: none; } h1, h2, h3 { font-weight: 400; } img { display: blo
 .issue { position: absolute; left: -2px; top: -2px; width: 30px; aspect-ratio: 1200 / 1697; rotate: calc(-8deg + var(--lean)); transform-origin: 0 0; perspective: 160px; transition: scale .25s var(--smooth); } .issue img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; } .issue img + img { transform-origin: 0 50%; transition: transform .35s var(--smooth); } .over .issue img + img { transform: rotateY(-62deg); } .down .issue { scale: .88; }
 .mark { position: absolute; right: -1px; top: -1px; width: 32px; overflow: hidden; rotate: calc(var(--lean) * .6); transform-origin: 100% 0; transition: scale .25s var(--smooth); } .mark path { stroke: rgb(14 13 13 / .6); stroke-width: 6px; paint-order: stroke; } .over .mark { scale: 1.3; } .down .mark { scale: .88; }
 
-/* The menu comes down from the top */
-.menu { position: fixed; z-index: 7; inset: var(--frame); padding: var(--bar) 0 0; display: grid; grid-template-rows: 1fr min(25vw, 38vh); background: var(--ink); overflow: auto; transition: transform .75s var(--smooth), visibility 0s; }
-.menu.fast { transition-duration: .325s, 0s; } /* after a choice it goes quicker */
-.menu.up { transform: translateY(-101%); visibility: hidden; transition-delay: 0s, .75s; }
-.hello { position: relative; display: grid; grid-template: 1fr / repeat(12, 1fr); column-gap: var(--step); align-items: end; padding: var(--step) var(--step) 45px; text-transform: uppercase; line-height: .81; letter-spacing: -.039em; }
-.go { grid-area: 1 / 1 / auto / span 8; margin-left: var(--step); display: flex; align-items: center; font-size: min(12.5vh, 7.8vw); line-height: .75; } .go svg { height: .8em; margin-left: .333em; overflow: visible; } .go path { vector-effect: non-scaling-stroke; } .go:hover path { fill: currentColor; }
-/* The projects as large figures, one over the other */
-.nums { grid-area: 1 / 9 / auto / span 4; font-size: min(13.4vw, 12.5vh); } .nums a { display: flex; align-items: last baseline; height: .76em; line-height: .75; letter-spacing: -.0045em; } .nums .dim { color: var(--grey); }
-.nums i { font-size: .4em; font-style: normal; width: .56em; } .nums b { font-weight: 400; } .nums span { font-size: max(11px, .6875rem); line-height: 1; letter-spacing: var(--wide); margin-left: .5em; }
-@media (hover: hover) { .nums:hover a { color: var(--grey); } .nums a:hover { color: var(--paper); } }
-/* The pictures of the projects, in a row that goes sideways */
-.strip { position: relative; min-height: 0; border-top: var(--hair); } .three { height: 100%; display: grid; grid-auto-flow: column; grid-auto-columns: calc(100% / 3); overflow: auto hidden; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; font-size: var(--label); line-height: 1; letter-spacing: var(--wide); text-transform: uppercase; }
-.three a { min-width: 0; min-height: 0; padding: var(--step); display: flex; flex-direction: column; scroll-snap-align: start; } .three a + a { border-left: var(--hair); }
-.ways { position: absolute; z-index: 1; right: 0; bottom: 100%; display: flex; } .ways button { width: 48px; height: 44px; display: grid; place-items: center; border: var(--hair); border-width: .5px 0 0 .5px; background: var(--ink); transition: color .3s; } .ways svg { width: 20px; } .ways :disabled { color: #55514d; cursor: default; }
-.three img { width: 100%; flex: 1; min-height: 0; margin-top: var(--step); object-fit: cover; object-position: 50% 0; }
-@media (hover: hover) { .three a:hover, .ways :enabled:hover { background: var(--paper); color: var(--ink); } }
+/* The menu: the page becomes a card and stands in a row with the others, see deck.js */
+.menu { position: fixed; z-index: 7; inset: var(--frame); padding-top: var(--bar); overflow: hidden; }
+.menu.shut { visibility: hidden; pointer-events: none; transition: visibility 0s .95s; }
+.shelf { height: 100%; display: flex; align-items: center; gap: var(--step); padding: 0 var(--step); overflow: auto hidden; overscroll-behavior: contain; scrollbar-width: none; isolation: isolate; } .shelf::-webkit-scrollbar { display: none; }
+.card { position: relative; flex: none; --tall: min(.8 * (100vh - 2 * var(--frame) - var(--bar)), 46vw); height: var(--tall); width: calc(var(--tall) * .55); container-type: size; user-select: none; -webkit-user-select: none; -webkit-user-drag: none; }
+.held { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: hidden; background: var(--ink); } .held::after { content: ""; position: absolute; inset: 0; border: var(--hair); }
+.look { position: absolute; inset: 0; background: var(--ink); }
+/* What a project has on its slide, living, on a slide as large as a phone, made smaller */
+.view { position: absolute; left: calc(50% - 50cqw); top: 0; width: 125cqw; height: 125cqh; scale: .8; transform-origin: 0 0; overflow: hidden; container: slide / size; perspective: 420px; pointer-events: none; } .view .lid { transform: rotateX(14deg); } .view .dim { opacity: 0; } .view .goods { scale: .84; translate: 0 2%; } .view .pile { top: 76px; bottom: 20px; } .view .leaf { width: min(74%, 37cqh); } .view .leaf img { opacity: 1; }
+.card:first-child .view { left: 0; transform-origin: 0 100%; top: auto; bottom: 0; }
+.name { position: absolute; left: 4.5cqw; top: 4.5cqw; overflow: hidden; font-size: 9.7cqw; line-height: 1.1; letter-spacing: -.045em; text-transform: uppercase; white-space: nowrap; } .name b { display: block; font-weight: 400; transition: color .3s; } .held > i { position: absolute; right: 4.5cqw; top: 5.4cqw; font-size: 12px; font-style: normal; line-height: 1; color: var(--grey); }
+.who { position: absolute; left: 4.5cqw; bottom: 4.5cqw; width: 91cqw; display: grid; font-size: max(12px, 4.8cqw); line-height: 1.35; } .who small { margin-top: 1.1em; font-size: 11px; line-height: 1.5; letter-spacing: var(--wide); text-transform: uppercase; color: var(--grey); }
+@container (max-height: 420px) { .who > :not(:first-child) { display: none; } .who { font-size: 10.5px; } }
+/* The card of the page one is on or goes to: the page shows through it, and it lies over the others */
+.card.live { z-index: 1; } .live .held { background: none; } .live .held::after { opacity: var(--line, 1); } .live :is(.look, .name, i) { opacity: var(--in, 1); } .live .greeting { opacity: calc(var(--in, 1) * 3 - 2); } /* never two sentences at once */
+@media (hover: hover) { .shelf:has(.card:hover) .card:not(:hover) .name b { color: var(--grey); } }
 
-@media (min-width: 1600px) { html { font-size: 17.6px; } :root { --label: 12px; --wide: .016em; --digits: -.058em; } }
-@media (min-width: 2000px) { html { font-size: 19.2px; } :root { --label: 13px; } }
-@media (min-width: 666px) and (max-width: 1100px) { :root { --side: 210px; } }
-@media (max-width: 899px) { html { font-size: 14px; } }
-@media (min-width: 666px) and (max-height: 850px) { .list h2 { padding-bottom: var(--step); } .list ol { margin-bottom: 0; } .list a { padding-block: 11px; } .cta { height: 110px; } .kinds li { padding-top: 22px; } .number { padding: 15px 0 30px; } .big { font-size: 6rem; } .of { font-size: 2.4rem; } }
 @media (min-width: 666px) and (max-height: 620px) { .count { display: none; } .cta { height: 76px; } .list ol { margin-bottom: var(--step); } }
-@media (min-width: 666px) and (max-width: 1023px) and (orientation: portrait) {
-  .go { grid-column-end: span 12; align-self: start; margin: var(--step) var(--step) 0; justify-content: space-between; font-size: min(10vh, 10vw); }
-  .nums { grid-column: 1 / span 12; margin-left: var(--step); font-size: min(20vw, 15vh); } .menu { grid-template-rows: 1fr 30vw; }
-}
 @media (max-width: 665px) {
   :root { --hair: .67px solid var(--paper); --thin: .67px solid var(--line); --step: 10px; --frame: 10px; --side: 154px; --bar: 44px; --label: 11px; --slow: .5s; --foot: 52px; }
   .title { padding: 0 10px; min-width: 44px; } .lines i { width: 16px; } .tag { display: none; }
@@ -260,13 +251,9 @@ ol, ul { list-style: none; } h1, h2, h3 { font-weight: 400; } img { display: blo
   .phones { padding: 20px 0; } .phones .phone { width: 30%; border-width: 2px; box-shadow: 0 0 0 1px #4c4a48; }
   .mag { height: auto; aspect-ratio: 1; }
   .facts .ask { display: grid; grid-template-columns: 1fr 1fr; } .facts .ask a { margin: 0; text-align: center; } .ask a:nth-child(odd):not(:first-child) { border-left: 1px solid var(--paper); } .ask a:nth-child(n + 3) { border-top: 0; }
-  .menu { grid-template-rows: 1fr 42vh; }
-  .hello { grid-template: 1fr / repeat(12, 1fr); padding: 10px 10px 20px; } .go { grid-area: 1 / 1 / auto / span 12; align-self: start; margin: 10px 10px 0; justify-content: space-between; font-size: 10.4vw; letter-spacing: var(--tight); white-space: nowrap; }
-  .nums { grid-area: 1 / 1 / auto / span 12; font-size: min(24vw, 12vh); margin-left: 10px; } .nums i { font-size: .25em; }
-  .three { grid-auto-columns: 46%; } .ways { display: none; } /* one swipes here, and a piece of the next picture shows that there is more */
+  .shelf { scroll-snap-type: x mandatory; } .card { --tall: min(.82 * (100svh - 2 * var(--frame) - var(--bar)), 131vw); scroll-snap-align: center; } /* one swipes here, and a piece of the next card shows that there is more */
 }
 @media (max-width: 350px) { .list ol { padding: 0 4px; } .list a { padding: 0 6px; font-size: 11px; } .lined .list span { left: 6px !important; } .lined .list li:last-child::before { right: calc(100% - 11px) !important; } .cta { width: 68px; font-size: 1rem; } .title .words { display: none; } }
-@media (max-width: 665px) and (max-height: 700px) { .menu { grid-template-rows: 1fr 40vh; } .nums { font-size: 8vh; } }
 /* A project opens and closes the way the slides change. What stands around it stays still. */
 .top { view-transition-name: top; } .side { view-transition-name: side; } .frame { view-transition-name: frame; }
 ::view-transition-group(top), ::view-transition-group(side), ::view-transition-group(frame), ::view-transition-old(top), ::view-transition-old(side), ::view-transition-old(frame) { animation: none; }
@@ -424,15 +411,14 @@ ol, ul { list-style: none; } h1, h2, h3 { font-weight: 400; } img { display: blo
   .word { display: inline-block; text-indent: 0; clip-path: inset(-.12em -.1em); } .word > span { display: inline-block; } .waits .word > span { transform: translateY(125%); } .comes .word > span { transition: transform .9s cubic-bezier(.2, .7, .2, 1) calc(var(--nth) * 70ms); }
   .rises.waits { opacity: 0; translate: 0 22px; } .rises.comes { transition: opacity .7s ease calc(var(--nth) * 80ms), translate .9s cubic-bezier(.2, .7, .2, 1) calc(var(--nth) * 80ms); }
   /* A wide soft edge goes over the picture. --shown is how far it has come; at 160% all of it is past. */
-  .rolls, .three img { --edge: linear-gradient(#000 calc(var(--shown) - 60%), transparent var(--shown)); -webkit-mask-image: var(--edge); mask-image: var(--edge); }
+  .rolls { --edge: linear-gradient(#000 calc(var(--shown) - 60%), transparent var(--shown)); -webkit-mask-image: var(--edge); mask-image: var(--edge); }
   .opens { --stops: #000 calc(var(--shown) - 60%), transparent var(--shown); --edge: linear-gradient(to left, var(--stops)), linear-gradient(to right, var(--stops)); -webkit-mask: var(--edge); mask: var(--edge); -webkit-mask-size: 50.1% 100%; mask-size: 50.1% 100%; -webkit-mask-position: 0 0, 100% 0; mask-position: 0 0, 100% 0; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
   :is(.rolls, .opens).waits { --shown: 0%; } :is(.rolls, .opens).comes { transition: --shown 1.5s cubic-bezier(.35, 0, .25, 1); }
   .fades.waits { opacity: 0; } .fades.comes { transition: opacity .9s ease .45s; }
-  /* The menu: its lines rise and its pictures come in while it comes down */
-  .go, .nums a { clip-path: inset(-.08em 0); } .menu :is(.go, .nums a) > * { transition: transform .9s cubic-bezier(.2, .7, .2, 1) calc(.3s + var(--nth, 0) * 60ms), translate .5s var(--smooth); } .nums a:nth-child(2) { --nth: 1; } .nums a:nth-child(3) { --nth: 2; } .nums a:nth-child(4) { --nth: 3; }
-  .three img { transition: --shown 1.3s cubic-bezier(.35, 0, .25, 1) calc(.35s + var(--nth, 0) * 110ms); } .three a:nth-child(2) { --nth: 1; } .three a:nth-child(3) { --nth: 2; } .three a:nth-child(4) { --nth: 3; }
-  .menu.up :is(.go, .nums a) > * { transform: translateY(130%); transition: transform 0s .75s; } .menu.up .three img { --shown: 0%; transition: --shown 0s .75s; }
+  /* The menu: the names rise in their cards */
+  .name b { transition: color .3s, transform .75s cubic-bezier(.2, .7, .2, 1) calc(.5s + var(--nth, 0) * 60ms); } .card:nth-child(2) { --nth: 1; } .card:nth-child(3) { --nth: 2; } .card:nth-child(4) { --nth: 3; } .card:nth-child(5) { --nth: 4; } .card:nth-child(6) { --nth: 5; }
+  .menu.shut .card:not(.live) .name b { transform: translateY(110%); transition: transform 0s .95s; }
   .next svg { transition: translate .5s var(--smooth); }
 }
-@media (hover: hover) and (prefers-reduced-motion: no-preference) { .next:hover svg { translate: 12px; } .go:hover svg { translate: 14px; } }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) { .next:hover svg { translate: 12px; } }
 @media (hover: hover) and (min-width: 666px) and (prefers-reduced-motion: no-preference) { .list a { transition: color .4s, translate .4s var(--smooth); } .list a:hover { translate: 6px; } }

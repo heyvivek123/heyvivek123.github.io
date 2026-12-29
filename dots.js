@@ -167,7 +167,7 @@ function Dots(host) {
   shuffle(); make();
   new ResizeObserver(() => { clearTimeout(late); late = setTimeout(fit, wide ? 120 : 0); }).observe(host);
   return {
-    start() { if (on) return; on = true; began = 0; before = 0; mouse = null; if (calm.matches) draw(); else frame = requestAnimationFrame(run); },
+    start(whole) { if (on) return; on = true; began = whole ? 9 : 0; before = 0; mouse = null; if (calm.matches) draw(); else frame = requestAnimationFrame(run); },
     stop() { on = false; cancelAnimationFrame(frame); frame = 0; },
   };
 }

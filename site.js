@@ -103,17 +103,10 @@ slides.innerHTML = '<section class="slide hero"><div><h1 class="greeting"><span>
 const all = [...slides.children], pile = find(".pile"), piled = [...slides.children].indexOf(pile.closest(".slide"));
 find(".list ol").innerHTML = NAMES.map((n, i) => `<li><a href="#${n}"><span>0${i + 1}</span>${WORK[n].name}</a></li>`).join("");
 find(".kinds").innerHTML = ["Motion", "Visual", "Product"].map((k) => `<li>${k}</li>`).join("");
-menu.innerHTML = `<div class="hello"><a class="go" href="#rybbon"><span>See my work</span>${ARROW}</a>
-  <div class="nums">${NAMES.map((n, i) => `<a href="#${n}"><i>0</i><b>${i + 1}</b><span>/${WORK[n].name}</span></a>`).join("")}</div></div>
-  <div class="strip"><div class="ways">${[-1, 1].map((way) => `<button data-to="${way}" aria-label="${way < 0 ? "Projects before" : "More projects"}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="${way < 0 ? "M20 12H4M10 6l-6 6 6 6" : "M4 12h16M14 6l6 6-6 6"}"/></svg></button>`).join("")}</div>
-  <div class="three"><a href="#rybbon">See how Rybbon looks<img src="w/desk-dark.webp" alt=""></a><a href="#amplify">Leaf through Amplify<img src="a/1.webp" alt=""></a><a href="#inkmation">Step into Inkmation<img src="k/cover.webp" alt=""></a><a href="#rove">Ride with Rove<img src="t/0.webp" alt=""></a></div></div>`;
-
-// The row of pictures goes sideways, one picture at a time. An arrow with nothing more on its side is dimmed.
-const row = find(".three"), ways = [...document.querySelectorAll(".ways button")];
-const ends = () => { ways[0].disabled = row.scrollLeft < 4; ways[1].disabled = row.scrollLeft > row.scrollWidth - row.clientWidth - 4; };
-for (const way of ways) way.onclick = () => row.scrollBy({ left: way.dataset.to * row.firstElementChild.offsetWidth, behavior: quiet.matches ? "auto" : "smooth" });
-row.addEventListener("scroll", ends);
-new ResizeObserver(ends).observe(row);
+/** The menu: a card for each page, see deck.js */
+const CARDS = [["home", "Home"], ...NAMES.map((n) => [n, WORK[n].name]), ["about", "About"]];
+menu.innerHTML = `<nav class="shelf" aria-label="Pages">${CARDS.map(([n, name], i) => `<a class="card" href="#${n === "home" ? "" : n}"${n === "home" ? " data-home" : ""}><span class="held"><span class="look">${n === "about" ? `<span class="who"><span>${ABOUT.about}</span>${Object.entries(ABOUT.facts).map(([what, value]) => `<small>${what}</small><span>${value}</span>`).join("")}</span>` : '<span class="view"></span>'}</span><span class="name"><b>${name}</b></span>${WORK[n] ? `<i>0${i}</i>` : ""}</span></a>`).join("")}</nav>`;
+const deck = Deck(menu, () => here ? [piece, find(".side")] : [slides, find(".side")], () => here ? CARDS.findIndex(([n]) => n === here) : at);
 
 let leaves = [], fresh = false; // how each page of the pile lands, and whether they still wait
 /** Another pile: a page of each colour by chance and the cover on top, each lying its own way. */
@@ -167,7 +160,7 @@ const reel = [...[...film.querySelectorAll("g > g > image")].map((node, i) => [n
     return part;
   });
 /** The top of the page itself, small, behind the glass: so opening it is only coming closer. It has a room of its own, so that nothing else on the site finds it. */
-{
+function small(peep, film) {
   const inside = peep.attachShadow({ mode: "open" }), sheet = find('link[href^="style.css"]').cloneNode(), page = el("article", { className: "piece", inert: true });
   page.innerHTML = opening("rove");
   [...page.querySelectorAll(".long img")].slice(3).forEach((img) => img.remove());
@@ -178,8 +171,63 @@ const reel = [...[...film.querySelectorAll("g > g > image")].map((node, i) => [n
   sized.observe(film); sized.observe(page);
   sheet.onload = fit;
 }
+small(peep, film);
 /** What is on a slide comes in, or goes the way it came. */
 const signs = Dots(all[0]);
+/** The cards of the menu live: each has what its slide has, whole from the start, and it moves while the menu is open and the card is in sight. */
+const lives = CARDS.map(([n], i) => {
+  const card = menu.querySelectorAll(".card")[i], view = card.querySelector(".view"), eased = "cubic-bezier(.45, 0, .2, 1)", ever = (node, frames, duration) => { const a = node.animate(frames, { duration, easing: "linear", iterations: Infinity }); a.cancel(); return a; };
+  if (!view) return null;
+  if (!i) {
+    view.append(all[0].querySelector(".greeting").cloneNode(true));
+    view.firstChild.outerHTML = view.firstChild.outerHTML.replaceAll("h1", "div");
+    const film = Dots(view);
+    return { card, fresh() { film.start(true); this.goes = true; }, start: () => film.start(true), stop: film.stop }; // there from the first moment
+  }
+  view.innerHTML = MAIN[n].replace(/(id="|url\(#|href="#)([\w-]+)/g, "$1$2-card"); // names of its own for its colours
+  if (n === "amplify") { // its first page lies there already, and the others land on it, the cover last. A while later comes another round
+    const own = view.querySelector(".pile"), any = () => Math.random() * 2 - 1, kinds = ["white", "blue", "yellow", "red"];
+    let timer = 0, left = [], round = 0;
+    const lay = (src, turned) => { const leaf = el("div", { className: "leaf", innerHTML: `<img src="${src}" alt="">` }); leaf.style.cssText = `--i:1;--x:${any()};--y:${any() * 5}%;--turn:${turned}deg`; own.append(leaf); return leaf.firstChild; };
+    const page = (kind) => PAGES[COLOURS[kind][round % COLOURS[kind].length]];
+    const begin = () => { clearTimeout(timer); own.replaceChildren(); left = [...kinds.slice(1), ""]; lay(page("white"), 14); };
+    const next = async () => {
+      if (!left.length) { round++; left = [...kinds, ""]; }
+      const kind = left.shift(), img = lay(kind ? page(kind) : PAGES[0], 25 + any() * 15), side = any() * 50, turned = any() * 10;
+      const land = img.animate(Array.from({ length: 41 }, (_, k) => { const at = 1 - (1 - k / 40) ** 3, rest = (1 - at) ** 3; return { opacity: Math.min(1, (at * 2) ** 3), transform: `translateX(${side * rest}%) rotate(${turned * rest}deg) scale(${1 + rest / 3})` }; }), { duration: 1250, fill: "both" });
+      land.pause();
+      await img.decode().catch(() => {});
+      if (!img.isConnected) return;
+      land.play();
+      if (own.children.length > 6) { const old = own.firstChild; old.animate({ opacity: [1, 0] }, { duration: 400, delay: 900, fill: "both" }).finished.then(() => old.remove(), () => {}); }
+      timer = setTimeout(next, left.length ? 500 : 6000);
+    };
+    begin();
+    if (quiet.matches) lay(PAGES[0], 22);
+    return { card, fresh: begin, start() { clearTimeout(timer); timer = setTimeout(next, 200); }, stop() { clearTimeout(timer); } };
+  }
+  let parts;
+  if (n === "rybbon") { // the lid goes down a little and up again, and the screen with it
+    parts = [ever(view.querySelector(".lid"), [{ transform: "rotateX(14deg)", easing: eased }, { transform: "rotateX(-58deg)", offset: .3, easing: eased }, { transform: "rotateX(14deg)", offset: .65 }, { transform: "rotateX(14deg)" }], 5200),
+      ever(view.querySelector(".dim"), [{ opacity: 0, easing: eased }, { opacity: .85, offset: .3, easing: eased }, { opacity: 0, offset: .65 }, { opacity: 0 }], 5200)];
+  } else if (n === "inkmation") { // one sticker is there, and the others come after it as they do on the slide
+    const others = [...view.querySelectorAll(".goods img")].filter((img) => !img.src.includes("busy"));
+    parts = others.map((img, k) => { const a = img.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 250, delay: 100 + k * 450, easing: "ease-in-out", fill: "both" }); if (quiet.matches) a.finish(); else a.pause(); return a; });
+    return { card, fresh() { for (const a of parts) { a.pause(); a.currentTime = 0; } }, start() { for (const a of parts) if (a.playState !== "finished") a.play(); }, stop() { for (const a of parts) if (a.playState === "running") a.pause(); } };
+  } else { // the page goes down, the app is there, and the page comes up again
+    const peep = view.querySelector(".peep > div");
+    parts = [ever(peep, [{ transform: "none" }, { transform: "none", offset: .2, easing: eased }, { transform: "translateY(101%)", offset: .4 }, { transform: "translateY(101%)", offset: .7, easing: eased }, { transform: "none", offset: .9 }, { transform: "none" }], 5600)];
+    small(peep, view.querySelector(".hand"));
+  }
+  return { card, start() { for (const a of parts) a.play(); }, stop() { for (const a of parts) a.pause(); }, rest() { for (const a of parts) a.cancel(); } };
+}).filter(Boolean);
+const sight = new IntersectionObserver((seen) => { for (const { target, isIntersecting } of seen) { const life = lives.find((l) => l.card === target); life.seen = isIntersecting; live(); } }, { root: menu.querySelector(".shelf") });
+for (const life of lives) sight.observe(life.card);
+let awake = false; // whether the menu is open, and all has come to its place
+function live(on = awake) {
+  awake = on;
+  for (const life of lives) { const go = on && life.seen && !quiet.matches; if (go !== !!life.goes) { life.goes = go; if (go) life.start(); else life.stop(); } }
+}
 function enter(index, on) {
   if (!index) { if (on) signs.start(); else signs.stop(); return; }
   if (on) shown.add(index);
@@ -255,7 +303,7 @@ list.addEventListener("dragstart", (e) => e.preventDefault());
 function tell() {
   const n = here ? NAMES.indexOf(here) + 1 : at, kinds = n ? WORK[NAMES[n - 1]].kinds : ["Motion", "Visual", "Product"];
   [...list.querySelectorAll("li")].forEach((li, i) => li.setAttribute("aria-current", i + 1 === n));
-  document.querySelectorAll(".nums a").forEach((a, i) => { a.classList.toggle("dim", !!n && i + 1 !== n); if (i + 1 === n) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current"); }); // the menu marks the same one
+  NAMES.forEach((name, i) => { const card = menu.querySelector(`.card[href="#${name}"]`); if (i + 1 === n) card.setAttribute("aria-current", "true"); else card.removeAttribute("aria-current"); }); // the menu marks the same one
   for (const k of document.querySelectorAll(".kinds li")) k.classList.toggle("on", kinds.includes(k.textContent));
   find(".big").textContent = n || TOTAL;
   find(".what").textContent = n ? "Project" : "Projects";
@@ -309,6 +357,7 @@ function open(part, first = false, work = false, dark = false) {
     setTimeout(() => { if (going === part && !here) open(part, first, work, true); slides.classList.remove("dark"); }, 200);
     return;
   }
+  const calm = quiet.matches || body.classList.contains("open"); // a card of the menu that grows is arrival enough
   const change = () => {
     if (viewer.open) viewer.close();
     magazine?.remove();
@@ -334,11 +383,11 @@ function open(part, first = false, work = false, dark = false) {
       for (const place of piece.querySelectorAll("[data-part]")) Parts[place.dataset.part](place);
       const app = piece.querySelector(".window");
       if (app) { // it is loaded once the ring has opened, so that it does not hold it up
-        const demo = run(app), back = Ball(app.querySelector("iframe"), viewer), rest = Grow(piece.querySelector(".tour")), clear = quiet.matches ? demo.load() : Opening(demo.load);
+        const demo = run(app), back = Ball(app.querySelector("iframe"), viewer), rest = Grow(piece.querySelector(".tour")), later = calm && !quiet.matches && setTimeout(demo.load, 1000), clear = quiet.matches ? demo.load() : later ? () => clearTimeout(later) : Opening(demo.load);
         running = () => { demo.end(); back(); rest(); clear?.(); };
       }
-      if (part === "inkmation") { const rest = Eye(piece.querySelector(".shots"), viewer), dry = Ink(), clear = quiet.matches ? () => {} : Curtain(piece.querySelector("img[width], .shots img")); running = () => { rest(); dry(); clear(); }; }
-      if (part === "rove") { const rest = Line(from), back = Prop(part, viewer), clear = quiet.matches ? () => {} : Handset(piece, piece.querySelector(".long img"), held); running = () => { rest(); back(); clear(); }; }
+      if (part === "inkmation") { const rest = Eye(piece.querySelector(".shots"), viewer), dry = Ink(), clear = calm ? () => {} : Curtain(piece.querySelector("img[width], .shots img")); running = () => { rest(); dry(); clear(); }; }
+      if (part === "rove") { const rest = Line(from), back = Prop(part, viewer), clear = calm ? () => {} : Handset(piece, piece.querySelector(".long img"), held); running = () => { rest(); back(); clear(); }; }
       if (part === "amplify") running = Prop(part, viewer);
       if (pages) magazine = new Magazine(pages, PAGES, name, ease);
     }
@@ -390,16 +439,18 @@ function ease(t) {
   return 3 * u * u * (1 - u) + u ** 3;
 }
 
-function show(on, fast = false) {
+function show(on) {
   if (on === body.classList.contains("open")) return;
   if (on) { menu.hidden = false; menu.offsetWidth; }
-  menu.classList.toggle("fast", fast);
-  menu.classList.toggle("up", !on);
+  menu.classList.toggle("shut", !on);
   body.classList.toggle("open", on);
   body.classList.toggle("still", on);
   title.setAttribute("aria-expanded", on);
   for (const n of [slides, piece]) n.inert = on;
   reach();
+  if (on) lives.forEach((life) => { if (!quiet.matches || life === lives[0]) life.fresh?.(); });
+  if (on) deck.open(() => { if (!here && !at) signs.stop(); live(true); }); // the page is out of sight now
+  else { live(false); if (!here && !at) signs.start(true); deck.close(() => lives.forEach((life) => life.rest?.())); }
 }
 /** The panel goes away to the right and comes back. Its room is the number --open in the styles, so that all beside it moves with it. */
 const wide = matchMedia("(min-width: 666px)"), root = document.documentElement; // on a phone the panel is the bar at the bottom, and stays
@@ -426,16 +477,16 @@ document.addEventListener("click", (e) => {
     e.preventDefault();
     const first = !link.matches("[data-work]"); // home is a page of its own, work is the project where one was, or the first
     if (here) { history.pushState(null, "", location.pathname); open("", first, !first); } else { if (first) home(); else if (!at) slide(1); }
-    show(false, true);
-  } else if (to === here) { show(false, true); scrollTo(0, 0); }
-  else if (body.classList.contains("open")) { location.hash = to; setTimeout(show, 60, false, true); }
+    show(false);
+  } else if (to === here) { scrollTo(0, 0); show(false); }
+  else if (body.classList.contains("open")) { location.hash = to; read(); } // at once, so that the card grows into the page
 });
 cta.onclick = () => {
   if (here) location.hash = NAMES[(NAMES.indexOf(here) + 1) % TOTAL];
   else location.hash = NAMES[Math.max(at, 1) - 1];
 };
 title.onclick = () => show(!body.classList.contains("open"));
-const read = () => { const to = location.hash.slice(1), part = pageOf(to) ? to : ""; if (part !== going) { open(part); show(false, true); } };
+const read = () => { const to = location.hash.slice(1), part = pageOf(to) ? to : ""; if (part !== going) { open(part); show(false); } };
 addEventListener("hashchange", read);
 addEventListener("popstate", read);
 
@@ -489,7 +540,7 @@ const hint = Edges(beside, (way) => {
   crossing = way;
   location.hash = to.part;
 });
-menu.classList.add("up");
+menu.classList.add("shut");
 body.className = "home";
 deal();
 stack();
