@@ -144,7 +144,7 @@ function Dots(host, room) { // room is as large as the page, and stays when the 
     gl.useProgram(page.program); gl.uniform2f(page.size, node.width, node.height); gl.uniform2f(page.cell, w, h); gl.uniform2f(page.count, cols, rows);
     gl.useProgram(film.program); gl.uniform2f(film.size, node.width, node.height); gl.uniform2f(film.cell, w, h); gl.uniform1f(film.low, wide < tall ? 1 : 0);
     gl.uniform2f(film.pic, ...(wide < tall ? [.6, .4] : [.7, .46]));
-    draw();
+    press(0); draw(); // without a push yet, or all of it is pushed away for one picture
   }
   /** Shapes and pictures in turn: the flower first, the rest in another order each time, with a picture after each shape. */
   function shuffle() {
@@ -201,10 +201,25 @@ function Dots(host, room) { // room is as large as the page, and stays when the 
   node.addEventListener("webglcontextlost", (e) => { e.preventDefault(); program = null; });
   node.addEventListener("webglcontextrestored", () => { at = {}; make(); fit(); });
   shuffle(); make();
-  new ResizeObserver(() => { clearTimeout(late); late = setTimeout(fit, wide ? 120 : 0); }).observe(room);
+  new ResizeObserver(() => { cancelAnimationFrame(late); late = requestAnimationFrame(fit); }).observe(room);
+  /** Safari loses the drawing of a page that is left a moment before the page itself goes. So a flat copy of it stands there by then. */
+  let copy = null;
+  const clear = () => { copy?.remove(); copy = null; node.style.opacity = ""; };
+  function still() {
+    if (!on || !program || !cols) return Promise.resolve();
+    clear();
+    const flat = copy = el("canvas", { className: "dots", ariaHidden: "true", width: node.width, height: node.height });
+    node.after(flat);
+    setTimeout(() => { if (copy === flat) clear(); }, 1500);
+    return new Promise((done) => requestAnimationFrame(() => {
+      draw();
+      flat.getContext("2d").drawImage(node, 0, 0);
+      requestAnimationFrame(() => requestAnimationFrame(() => { if (copy === flat) node.style.opacity = 0; done(); }));
+    }));
+  }
   return {
-    node, draw,
-    start(whole) { if (whole) began = 9; if (on) return; on = true; if (!whole) began = 0; before = 0; mouse = null; if (calm.matches) draw(); else frame = requestAnimationFrame(run); },
+    node, draw, still,
+    start(whole) { if (!on) clear(); if (whole) began = 9; if (on) return; on = true; if (!whole) began = 0; before = 0; mouse = null; if (calm.matches) draw(); else frame = requestAnimationFrame(run); },
     stop() { on = false; cancelAnimationFrame(frame); frame = 0; },
   };
 }

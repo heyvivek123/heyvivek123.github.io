@@ -133,7 +133,7 @@ ol, ul { list-style: none; } h1, h2, h3 { font-weight: 400; } img { display: blo
 .viewer button { position: fixed; top: var(--frame); right: var(--frame); padding: 16px 20px; border: var(--hair); background: var(--ink); font-size: .8125rem; line-height: 1; letter-spacing: .016em; text-transform: uppercase; } .viewer button:is(:hover, :active) { background: var(--paper); color: var(--ink); }
 /* The end of a project: the next one, and a way to write */
 /* The end of a page: a bar that gets up from the lower edge of the window, over the space left free for it, see Rise in motion.js. .stay keeps to that edge, and .hold lets it do so from the start */
-.end { --high: 88px; position: relative; overflow: clip; height: calc(clamp(28px, 3vw, 44px) + var(--high)); margin: 0 calc(-1 * var(--pad)) calc(-1 * var(--step)); } .hold { position: absolute; left: 0; right: 0; bottom: 0; height: 200%; display: flex; flex-direction: column; justify-content: flex-end; } .stay { position: sticky; bottom: var(--frame); height: var(--high); overflow: clip; }
+.end { --high: 88px; position: relative; overflow: clip; height: calc(clamp(28px, 3vw, 44px) + var(--high)); margin: 0 calc(-1 * var(--pad)) calc(-1 * var(--step)); } .end .hold { position: absolute; left: 0; right: 0; bottom: 0; height: 200%; display: flex; flex-direction: column; justify-content: flex-end; } .stay { position: sticky; bottom: var(--frame); height: var(--high); overflow: clip; }
 .low { --in: clamp(20px, 2.4vw, 34px); height: 100%; display: grid; grid-template-columns: 1fr auto; border-top: var(--hair); background: var(--ink); }
 .low small { font-size: var(--label); line-height: 1; letter-spacing: var(--wide); text-transform: uppercase; color: var(--grey); white-space: nowrap; }
 .next { display: flex; align-items: center; gap: 24px; min-width: 0; padding: 0 var(--in); } .next svg { flex: none; height: 24px; margin-left: auto; overflow: visible; } .next path { vector-effect: non-scaling-stroke; }
@@ -175,7 +175,7 @@ ol, ul { list-style: none; } h1, h2, h3 { font-weight: 400; } img { display: blo
 /* Files: a ring with twelve hollows, and the balls beside it. */
 [data-part=send] { --file: min(7.4cqw, 11vh, 104px); }
 .ring { position: relative; display: grid; place-items: center; width: calc(var(--file) * 5.72); aspect-ratio: 1; } .ring p { display: grid; justify-items: center; font-size: min(20px, 1.25rem); } .ring p span:last-child { margin-top: 9px; }
-.dots { display: inline-flex; gap: calc(var(--file) * .1); height: calc(var(--file) * .84); margin-bottom: 18px; } .dots svg { width: auto; height: 100%; fill: currentColor; }
+:is(p, span).dots { display: inline-flex; gap: calc(var(--file) * .1); height: calc(var(--file) * .84); margin-bottom: 18px; } .dots svg { width: auto; height: 100%; fill: currentColor; }
 .ring i { position: absolute; width: var(--file); aspect-ratio: 1; border-radius: 50%; border: var(--thin); color: var(--grey); } .ring i::before, .ring i::after { content: ""; position: absolute; inset: 0; margin: auto; transition: opacity .3s, scale .3s; }
 .ring i::before { width: 17%; height: 17%; background: linear-gradient(currentColor 0 0) center / 100% 1px no-repeat, linear-gradient(currentColor 0 0) center / 1px 100% no-repeat; }
 .ring i::after { width: 58%; height: 58%; border-radius: 50%; background: radial-gradient(var(--lime) 0 5.5px, transparent 6.5px); box-shadow: 0 0 0 2px var(--lime); opacity: 0; scale: .7; } .ring .next::before { opacity: 0; } .ring .next::after { opacity: 1; scale: 1; }
@@ -284,9 +284,9 @@ ol, ul { list-style: none; } h1, h2, h3 { font-weight: 400; } img { display: blo
 .cross::view-transition-old(root), .cross::view-transition-new(root) { animation: none; } .cross::view-transition-old(root) { animation: dim .8s var(--smooth) both; }
 @keyframes dim { to { opacity: .35; } }
 .prop, .ball, .face { view-transition-name: hand; } ::view-transition-group(hand) { animation: none; z-index: 9; } ::view-transition-old(hand) { display: none; } ::view-transition-new(hand) { animation: none; } /* the cursor stays in the hand */
-/* Rybbon: the last page is gone first, then a ring of orbs opens on it (Opening in cross.js). The page about the designer simply fades in. */
+/* Rybbon: the last page is gone first, then a ring of orbs opens on it (Opening in cross.js). The page about the designer and the wall simply fade in. */
 ::view-transition { background: var(--ink); } /* or Safari shows its white below a page that fades */
-:is([data-to=rybbon], [data-to=about])::view-transition-old(root) { animation: gone .3s ease both; } :is([data-to=rybbon], [data-to=about])::view-transition-new(root) { animation: come .5s .15s ease both; } [data-to=rybbon]::view-transition-new(root) { animation: none; } [data-to=rybbon]::view-transition-old(root) { z-index: 1; mix-blend-mode: normal; } [data-to=rybbon]::view-transition-group(root) { animation-duration: .3s; }
+:is([data-to=rybbon], [data-to=about], [data-to=wall])::view-transition-old(root) { animation: gone .3s ease both; } :is([data-to=rybbon], [data-to=about], [data-to=wall])::view-transition-new(root) { animation: come .5s .28s ease both; } [data-to=rybbon]::view-transition-new(root) { animation: none; } [data-to=rybbon]::view-transition-old(root) { z-index: 1; mix-blend-mode: normal; } [data-to=rybbon]::view-transition-group(root) { animation-duration: .3s; }
 [data-to=rybbon] .frame::before, [data-to=rybbon] .frame::after { transition: none; }
 @property --wide { syntax: "<number>"; inherits: true; initial-value: 0; } /* how far the ring is open: all of it follows this one number */
 .opening { display: contents; } .opening > div { position: fixed; z-index: 3; inset: calc(var(--frame) + var(--bar)) calc(var(--frame) + var(--taken, 0px)) var(--frame) var(--frame); overflow: hidden; pointer-events: none; }
@@ -295,9 +295,9 @@ ol, ul { list-style: none; } h1, h2, h3 { font-weight: 400; } img { display: blo
 .opening .orb { position: absolute; width: 260px; left: -130px; top: -130px; }
 @media (max-width: 665px) { .opening > div { bottom: calc(var(--frame) + var(--foot)); } }
 /* Back to the start: the last page is gone first, with its edge, then the start is there. The two are never seen through one another */
-.back::view-transition-old(root) { animation: gone .3s ease both; } .back::view-transition-new(root) { animation: come .5s .15s ease both; }
+.back::view-transition-old(root) { animation: gone .3s ease both; } .back::view-transition-new(root) { animation: come .5s .28s ease both; }
 /* Inkmation: the last page is gone first, then the curtain is there and opens (Curtain in cross.js) */
-[data-to=inkmation]::view-transition-old(root) { animation: gone .3s ease both; } [data-to=inkmation]::view-transition-new(root) { animation: come .4s .12s ease both; }
+[data-to=inkmation]::view-transition-old(root) { animation: gone .3s ease both; } [data-to=inkmation]::view-transition-new(root) { animation: come .4s .28s ease both; }
 [data-to=inkmation] .frame::before, [data-to=inkmation] .frame::after { transition: none; } /* the red edge of Amplify does not stay beside the red curtain */
 @keyframes gone { to { opacity: 0; } } @keyframes come { from { opacity: 0; } }
 .curtain { position: fixed; z-index: 3; inset: calc(var(--frame) + var(--bar)) calc(var(--frame) + var(--taken, 0px)) var(--frame) var(--frame); overflow: hidden; pointer-events: none; }
@@ -313,8 +313,9 @@ ol, ul { list-style: none; } h1, h2, h3 { font-weight: 400; } img { display: blo
 .leaf-over { position: fixed; z-index: 9; inset: 0; width: 100vw; height: 100vh; pointer-events: none; view-transition-name: leaf-over; } ::view-transition-group(leaf-over) { z-index: 2; animation: none; } ::view-transition-new(leaf-over) { animation: none; }
 [data-to=amplify] .frame::before, [data-to=amplify] .frame::after { transition: none; }
 /* Rove: the last page is gone first, then a phone comes closer until its screen is the page (Handset in cross.js). From its own slide the phone is there already */
-[data-to=rove]::view-transition-old(root) { animation: gone .3s ease both; } [data-to=rove]::view-transition-new(root) { animation: come .4s .12s ease both; }
+[data-to=rove]::view-transition-old(root) { animation: gone .3s ease both; } [data-to=rove]::view-transition-new(root) { animation: come .4s .28s ease both; }
 [data-to=rove]:not(.cross)::view-transition-old(root) { animation: gone .2s linear both; mix-blend-mode: plus-lighter; } [data-to=rove]:not(.cross)::view-transition-new(root) { animation: come .2s linear both; mix-blend-mode: plus-lighter; }
+[data-to=rove][data-from=wall]:not(.cross)::view-transition-old(root) { animation: gone .3s ease both; mix-blend-mode: normal; } [data-to=rove][data-from=wall]:not(.cross)::view-transition-new(root) { animation: come .4s .3s ease both; mix-blend-mode: normal; } /* the wall is gone before the phone comes */
 [data-to=rove] .frame::before, [data-to=rove] .frame::after { transition: none; }
 .handset { position: fixed; z-index: 3; inset: calc(var(--frame) + var(--bar)) calc(var(--frame) + var(--taken, 0px)) var(--frame) var(--frame); overflow: hidden; pointer-events: none; }
 .handset > div { position: absolute; left: 50%; top: 50%; width: 1024px; height: 2108px; margin: -1054px -512px; will-change: transform; }
@@ -457,7 +458,7 @@ ol, ul { list-style: none; } h1, h2, h3 { font-weight: 400; } img { display: blo
 .tools { position: relative; border-top: var(--thin); padding: 18px 0 60px; } .tools .kit span { inset: 0 auto auto calc(100% + 18px); height: 100%; display: grid; place-items: center; translate: none; color: var(--paper); }
 .lists { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 60px; padding-bottom: 60px; } .lists section { border-top: var(--thin); padding-top: 18px; } .lists ul { margin-top: 24px; display: grid; gap: 9px; font-size: min(18px, 1.125rem); line-height: 1.24; } .lists ul:has(.when) { gap: 18px; }
 .when { display: grid; grid-template-columns: 84px minmax(0, 1fr); align-items: baseline; } .when i { display: block; margin-top: 3px; font-style: normal; color: var(--grey); }
-@media (max-width: 665px) { .tools .kit { grid-template-columns: repeat(6, 44px); } .tools .kit button { height: 44px; } .tools .kit img { width: 24px; } .tools .kit { position: static; } .tools .kit span { inset: 18px 0 auto auto; height: auto; } .piece > .me { grid-template-columns: minmax(0, 1fr); gap: 36px; } .me h1 { margin-bottom: 24px; } .portrait { aspect-ratio: 1; } .lists { grid-template-columns: minmax(0, 1fr); gap: 42px; padding-bottom: 42px; } }
+@media (max-width: 665px) { .tools .kit { grid-template-columns: repeat(6, 44px); } .tools .kit button { height: 44px; } .tools .kit img { width: 24px; } .tools .kit { position: static; } .tools .kit span { inset: 18px 0 auto auto; height: auto; } .piece > .me { grid-template-columns: minmax(0, 1fr); gap: 36px; } .me h1 { margin-bottom: 24px; } .portrait { aspect-ratio: 1; } .portrait:not(:has(img)) { aspect-ratio: 3; } .lists { grid-template-columns: minmax(0, 1fr); gap: 42px; padding-bottom: 42px; } }
 
 /* Booking a trip in Rove: the steps at the left, and a phone that shows the one that is on. See steps in parts.js. */
 .trip { container-type: inline-size; display: grid; grid-template-columns: 1fr 1fr; padding-bottom: min(150px, 17vh); --go: var(--smooth); }
@@ -505,3 +506,11 @@ ol, ul { list-style: none; } h1, h2, h3 { font-weight: 400; } img { display: blo
 .me-unframed, .me-unframed > a, .me-unframed > li { border-color: transparent !important; } .portrait.me-unframed, .tools .kit.me-unframed { color: var(--line); }
 .me-frame { position: absolute; inset: 0; overflow: visible; pointer-events: none; } .me-frame path { fill: none; stroke-dasharray: 1; }
 .skills li button { transition: color .45s; } .skills ul.me-nearing:not(.lit) button { color: #5c5752; } .skills ul.me-nearing:not(.lit) .me-near button { color: var(--paper); }
+:is(.holds, .leaves) > div > :is(.main, .pile) { visibility: hidden; } /* until the page has changed, see site.js */
+.mag .flat { position: absolute; inset: 0; pointer-events: none; }
+.wall { isolation: isolate; } /* its pieces lie on each other, but never on the bars */
+html { -webkit-tap-highlight-color: transparent; } /* no blue or grey box over what a finger touches */
+/* Narrow windows and phones held sideways */
+@media (hover: none) { html:has(.menu:not([hidden])) { overflow: hidden; } html:has(.menu:not([hidden])) main { overflow-x: clip; } } /* a page that comes from the right would make the whole layout wider on a phone, until the menu is shut */
+@media (min-width: 666px) and (max-width: 860px) { .lists { grid-template-columns: minmax(0, 1fr); gap: 42px; } }
+@media (min-width: 666px) and (max-height: 480px) { .slide .lap { --w: min(40cqw, 84cqh); left: 75%; } }

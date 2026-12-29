@@ -186,18 +186,32 @@ const Wall = (() => {
     stage.onpointerleave = () => { if (!view?.open) light(null); };
     stage.onfocusin = (e) => { const s = whose(e); if (s && e.target.matches(":focus-visible")) light(s); };
     stage.onfocusout = () => { if (!view?.open) light(null); };
-    const shutFolder = () => { const k = inside; change(() => { inside = null; }); folders[k].box.firstChild.focus({ preventScroll: true }); };
+    const shutFolder = () => { const k = inside; change(() => { inside = null; }).then(() => { if (k && !inside) folders[k].box.firstChild.focus({ preventScroll: true }); }); };
     head.onclick = ({ target }) => {
       const to = target.closest("button")?.textContent; if (!to || (to === order && !inside)) return;
       change(() => { order = to; inside = null; });
     };
     /** Another order, or into a folder and out of it: the pieces go to their new places. */
-    function change(what) {
+    let fading = null, near = null;
+    /** Every picture is there before it is asked for, so that none pops in on the way. */
+    const load = () => near ??= Promise.all([...tiles.values()].map((b) => { const img = b.firstChild; img.loading = "eager"; return img.decode().catch(() => {}); }));
+    setTimeout(() => { if (!ended) load(); }, 1500);
+    let asked = 0;
+    async function change(what) {
+      const mine = ++asked;
+      await Promise.race([load(), new Promise((done) => setTimeout(done, 700))]);
+      if (!ended && mine === asked) turn(what);
+    }
+    function turn(what) {
       const was = order !== "Kind" ? "" : inside || "shut"; what(); delete stage.dataset.fan; light(null, 0);
       for (const b of head.children) b.setAttribute("aria-pressed", b.textContent === order);
       const before = stage.getBoundingClientRect().top;
       const line = head.parentNode.offsetTop - parseFloat(getComputedStyle(head.parentNode).top || 0); if (scrollY > line) scrollTo(0, Math.max(0, line));
-      put(places, before - stage.getBoundingClientRect().top, was);
+      if (fading) return; // the page is on its way out and comes back in the order that is asked for by then
+      if (was === "" || order === "Kind" || calm.matches) { put(places, before - stage.getBoundingClientRect().top, was); return; }
+      // Out of the folders all goes as one, and all comes as one: pieces that fade one by one are glass where they lie on each other.
+      fading = stage.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 240, easing: "ease", fill: "forwards" });
+      fading.finished.then(() => { const gone = fading; fading = null; if (ended) return; put(); gone.cancel(); stage.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 450, easing: "ease" }); }, () => { fading = null; });
     }
     // They come from where they lay on the panel, and gather.
     const W = stage.clientWidth, come = api.from, at = stage.getBoundingClientRect(), from = come && new Map(EVERY.map((p) => { const a = come.get(p.f); return [p, a && { x: a.left - at.left - a.w / 2, y: a.top - at.top - a.h / 2, w: a.w, h: a.h, r: a.r }]; }));

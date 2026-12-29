@@ -23,13 +23,15 @@ Parts.me = (piece) => {
     }
     if (led.size || texts.size) requestAnimationFrame(lead); else { then = 0; running = false; }
   };
+  let waits = 1; // how much of the pauses is kept: little of them if somebody has scrolled there quickly, so that the screen is not empty
   const move = (node, frames, duration, delay = 0, easing = SOFT) => {
+    delay *= waits;
     const m = node.animate(frames, { duration, delay, easing, fill: "both" });
     m.pause(); m.currentTime = 0;
     led.set(m, duration + delay); run();
     return m;
   };
-  const lift = (node, far, long, delay) => new Promise((done) => { node.style.transform = `translateY(${far}px)`; texts.add({ node, far, long, delay, at: 0, done }); run(); });
+  const lift = (node, far, long, delay) => new Promise((done) => { node.style.transform = `translateY(${far}px)`; texts.add({ node, far, long, delay: delay * waits, at: 0, done }); run(); });
 
   /** Its text comes up line by line from behind an edge. */
   async function rise(node, delay = 0, step = 90) {
@@ -72,9 +74,13 @@ Parts.me = (piece) => {
 
   /** Each does its part once it is well in sight. */
   const turn = (node, act, share = .88) => {
-    const look = () => { if (gone()) return; if (node.getBoundingClientRect().top < innerHeight * share || scrollY + innerHeight > root.scrollHeight - 4) { off.abort(); act(); } }, off = new AbortController();
-    addEventListener("scroll", look, { signal: AbortSignal.any ? AbortSignal.any([signal, off.signal]) : off.signal, passive: true });
-    addEventListener("resize", look, { signal: off.signal }); signal.addEventListener("abort", () => off.abort());
+    let done = false; // one time only: Safari can forget to end a listener that ends with two signals
+    const look = () => {
+      if (done || gone()) return;
+      const y = node.getBoundingClientRect().top, small = innerWidth < 666;
+      if (y < innerHeight * (small ? 1 : share) || scrollY + innerHeight > root.scrollHeight - 4) { done = true; removeEventListener("scroll", look); removeEventListener("resize", look); waits = y < innerHeight * .7 ? .2 : small ? .5 : 1; act(); waits = 1; }
+    };
+    addEventListener("scroll", look, { signal, passive: true }); addEventListener("resize", look, { signal });
     look();
   };
   const top = (part, delay = 0) => { rule(part, delay); rise(one("h2", part), delay + 250); };

@@ -120,6 +120,8 @@ Parts.desks = (place) => {
   /** Safari loses the perspective of a display in the picture it takes of a page that is left. So each is drawn once more, flat, right before. */
   Parts.still = () => {
     const faces = Object.values(both).map((one) => one.face);
+    if (!faces.length || faces.some((face) => !face.style.transform)) return Promise.resolve(); // left before they were drawn once
+    for (const old of place.querySelectorAll(".flat")) old.remove();
     for (const { node, face } of Object.values(both)) {
       const W = 640, H = 386, stand = face.parentNode, { clientWidth: w, clientHeight: h } = stand, sharp = Math.min(2, devicePixelRatio || 1), m = new DOMMatrix(getComputedStyle(face).transform), pc = face.className === "glass-pc";
       const from = el("canvas", { width: W * 2, height: H * 2 }), g = from.getContext("2d"), to = el("canvas", { className: "flat", width: w * sharp, height: h * sharp }), t = to.getContext("2d");
@@ -231,7 +233,7 @@ Parts.vault = (place) => {
   Parts.dots(place.querySelector(".dots"), "482 915", "A pairing code of six digits");
   const canvas = place.firstChild, gl = canvas.getContext("webgl", { alpha: true, antialias: false, powerPreference: "low-power" });
   if (!gl) return place.classList.add("bare");
-  signal.addEventListener("abort", () => gl.getExtension("WEBGL_lose_context")?.loseContext());
+  signal.addEventListener("abort", () => setTimeout(() => gl.getExtension("WEBGL_lose_context")?.loseContext(), 2000)); // the page that is left is still seen for a moment
   const SHAPE = `
 precision highp float;
 uniform vec2 size, turn;  // of the picture; to the side and up
@@ -423,9 +425,9 @@ Parts.arrive = (piece) => {
   for (const list of area) {
     list.addEventListener("pointermove", (e) => {
       if (e.pointerType !== "mouse") return;
-      for (const cell of cells) { const r = cell.getBoundingClientRect(); cell.style.setProperty("--x", `${e.clientX - r.left}px`); cell.style.setProperty("--y", `${e.clientY - r.top}px`); cell.classList.add("near"); }
+      for (const cell of cells) { const r = cell.getBoundingClientRect(); cell.style.setProperty("--x", `${e.clientX - r.left}px`); cell.style.setProperty("--y", `${e.clientY - r.top}px`); cell.classList.add("lit-cell"); }
     });
-    list.addEventListener("pointerleave", () => { for (const cell of cells) cell.classList.remove("near"); });
+    list.addEventListener("pointerleave", () => { for (const cell of cells) cell.classList.remove("lit-cell"); });
   }
 };
 }

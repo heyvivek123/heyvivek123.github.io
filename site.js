@@ -109,7 +109,7 @@ const STICKERS = [["desk", 76, 32, 47, 9, 73, 28, 58], ["eye", 29, 25, 38, -11, 
 const GOODS = `<div class="main goods">${STICKERS.map(([name, x, y, wide, turn, x2, y2, wide2], i) => `<img src="k/${name}.webp" alt="" data-at="${.1 + i * .45}" style="--x:${x}%;--y:${y}%;--w:${wide}cqmin;--x2:${x2}%;--y2:${y2}%;--w2:${wide2}cqmin;--r:${turn}deg;--far:${.5 + i * .4}">`).join("")}</div>`;
 const MAIN = { wall: Wall.panel, rybbon: LAPTOP, amplify: '<div class="pile"></div>', inkmation: GOODS, rove: PHONE };
 /** What a page starts with: its title, its facts and its pictures. */
-let turned = 0; // counts the pages that were asked for
+let turned = 0, gone = []; // counts the pages that were asked for; what fades the one that is left
 function opening(part) {
   const { name, kinds, about, facts, link = "", after = "", shots } = pageOf(part);
   if (part === "wall") return `<header><h1>Wall</h1></header><div class="orders-bar"><div class="orders" role="group" aria-label="Order"></div><span>${Wall.many} pieces</span></div><div class="wall"></div>`;
@@ -144,7 +144,7 @@ function deal() {
     // From larger, turned and at one side to its place. It can be seen long before it lies still.
     const side = any() * 50, turned = any() * 10, frames = Array.from({ length: 41 }, (_, k) => {
       const at = soft(k / 40), rest = 1 - at;
-      return { opacity: Math.min(1, at * 2.5), transform: `translateX(${side * rest}%) rotate(${turned * rest}deg) scale(${1 + rest / 3})` };
+      return { opacity: Math.min(1, at * 12), transform: `translateX(${side * rest}%) rotate(${turned * rest}deg) scale(${1 + rest / 3})` };
     });
     const leaf = img.animate(frames, { duration: 1300, delay: 250 + i * 1000, endDelay: (4 - i) * 1000, fill: "both" }); // one by one: the next comes when the last one lies
     leaf.pause();
@@ -170,7 +170,7 @@ const rises = all.map((s) => {
 });
 // Parts that come one after another, each in its place at once and quickly there.
 const comes = all.map((s) => [...s.querySelectorAll("[data-at]")].map((node) => {
-  const come = node.animate([{ opacity: 0, scale: .82 }, { opacity: 1, offset: .55 }, { opacity: 1, scale: 1 }], { duration: 1500, delay: 350 + node.dataset.at * 290, easing: SOFT, fill: "both" });
+  const come = node.animate([{ opacity: 0, scale: .82 }, { opacity: 1, offset: .2 }, { opacity: 1, scale: 1 }], { duration: 1500, delay: 350 + node.dataset.at * 290, easing: SOFT, fill: "both" });
   come.pause();
   return come;
 }));
@@ -210,8 +210,8 @@ function hang(k, { x, y, w, h, size, all, card }) {
   const left = (at.left - all.left) * size, top = (at.top - all.top) * size, middle = low ? [.6, .4] : [.7, .46]; // where the film has its middle, see dots.js
   const small = low ? card.width / W : card.width / (Math.min(W, H) * .86), scale = mix(size, small);
   const across = mix(left + middle[0] * W * size, card.width * (low ? .56 : .5)), down = mix(top + middle[1] * H * size, card.height * .42);
+  for (const node of [stage, words]) Object.assign(node.style, { width: `${W}px`, height: `${H}px` }); // before the sentence is measured
   const text = words.firstChild, long = text.offsetWidth || 1, big = mix(size, Math.min(1, (card.width - 2 * step) / long * .94)), edge = parseFloat(getComputedStyle(text).left) || step;
-  for (const node of [stage, words]) Object.assign(node.style, { width: `${W}px`, height: `${H}px` });
   stage.style.transform = `translate(${(across - middle[0] * W * scale).toFixed(2)}px, ${(down - middle[1] * H * scale).toFixed(2)}px) scale(${scale.toFixed(5)})`;
   stage.style.setProperty("--soft", `${(Math.min(1, k * 2.5) * 22).toFixed(2)}%`); // on the page the panel ends it at the right, in the card nothing does
   words.style.transform = `translate(${mix(left, step - edge * big).toFixed(2)}px, ${(mix(top + H * size, h - step + edge * big) - H * big).toFixed(2)}px) scale(${big.toFixed(5)})`;
@@ -234,7 +234,7 @@ const lives = CARDS.map(([n], i) => {
     const next = async () => {
       if (!left.length) { round++; left = [...kinds, ""]; }
       const kind = left.shift(), img = lay(kind ? page(kind) : PAGES[0], 25 + any() * 15), side = any() * 50, turned = any() * 10;
-      const land = img.animate(Array.from({ length: 41 }, (_, k) => { const at = soft(k / 40), rest = 1 - at; return { opacity: Math.min(1, at * 2.5), transform: `translateX(${side * rest}%) rotate(${turned * rest}deg) scale(${1 + rest / 3})` }; }), { duration: 1170, fill: "both" });
+      const land = img.animate(Array.from({ length: 41 }, (_, k) => { const at = soft(k / 40), rest = 1 - at; return { opacity: Math.min(1, at * 12), transform: `translateX(${side * rest}%) rotate(${turned * rest}deg) scale(${1 + rest / 3})` }; }), { duration: 1170, fill: "both" });
       land.pause();
       await img.decode().catch(() => {});
       if (!img.isConnected) return;
@@ -383,11 +383,24 @@ function ends() {
 }
 list.addEventListener("scroll", ends, { passive: true });
 new ResizeObserver(ends).observe(list);
+/** With more projects than fit, the list glides to the one that is on, but only once the page has changed: Safari puts a list that moves by itself in the wrong place meanwhile. */
+let gliding = 0;
+function listed() {
+  cancelAnimationFrame(gliding);
+  if (list.scrollHeight <= list.clientHeight + 1 || document.documentElement.dataset.moving) return;
+  const on = list.querySelector("[aria-current=true]"), from = list.scrollTop, way = Math.min(Math.max(on ? on.offsetTop + on.offsetHeight / 2 - list.clientHeight / 2 : 0, 0), list.scrollHeight - list.clientHeight) - from;
+  if (Math.abs(way) < 1) return;
+  if (quiet.matches) { list.scrollTop = from + way; return; }
+  let start = 0;
+  const glide = (now) => { start ||= now; const t = Math.min(1, (now - start) / 600); list.scrollTop = from + way * soft(t); if (t < 1) gliding = requestAnimationFrame(glide); };
+  gliding = requestAnimationFrame(glide);
+}
+for (const kind of ["wheel", "touchstart", "pointerdown"]) list.addEventListener(kind, () => cancelAnimationFrame(gliding), { passive: true });
 /** What stands at the side belongs to the slide in front, or to the open project. */
 function tell() {
   const n = here ? NAMES.indexOf(here) + 1 : at;
   [...list.querySelectorAll("li")].forEach((li, i) => li.setAttribute("aria-current", i + 1 === n));
-  if (list.scrollHeight > list.clientHeight + 1) { const on = list.querySelector("[aria-current=true]"); list.scrollTo({ top: on ? on.offsetTop + on.offsetHeight / 2 - list.clientHeight / 2 : 0, behavior: quiet.matches ? "auto" : "smooth" }); } // more projects than fit: it goes to the one that is on
+  listed();
   NAMES.forEach((name, i) => { const card = menu.querySelector(`.card[href="#${name}"]`); if (i + 1 === n) card.setAttribute("aria-current", "true"); else card.removeAttribute("aria-current"); }); // the menu marks the same one
   const word = WORK[here] ? "Next" : "View", what = !here && at > TOTAL ? "Wall" : here || at ? WORK[NAMES[aim()]].name : "Work"; // the button says what it opens
   cta.innerHTML = `<span><small>${word}</small> <b>${what}</b></span>${ARROW}`;
@@ -410,6 +423,7 @@ function stack(old = at) {
     s.inert = i !== at;
   });
 }
+const lap = find(".slides .lap");
 const shown = new Set(); // the panels on which everything has come in already
 /** Bring a slide to the front. */
 function slide(to) {
@@ -430,6 +444,17 @@ function bring(to) {
 }
 /** Open a project. The address says which one, so that Back works and a project can be sent to somebody. */
 const COLOUR = { rybbon: "#4fb9cf", amplify: "#e03a3a", inkmation: "#f08a2c", rove: "#a7f07e" }; // the light at the edge has the colour of where it leads
+/** The pictures further down come one after another once the page stands, so that a quick scroll finds them there. */
+async function ahead(pictures) {
+  if (navigator.connection?.saveData) return;
+  for (const one of pictures) {
+    if (!one.isConnected) return;
+    if (one.complete && one.naturalWidth) continue;
+    one.fetchPriority = "low"; one.loading = "eager";
+    await new Promise((done) => { one.addEventListener("load", done, { once: true }); one.addEventListener("error", done, { once: true }); if (one.complete && one.naturalWidth) done(); setTimeout(done, 5000); });
+  }
+}
+
 let moving = null; // the change from one page to another that is under way
 let crossing = 0; // to which side one goes, while it is asked for at an edge
 let going = ""; // the page that is asked for, which is not there yet while the old one fades
@@ -451,7 +476,7 @@ function open(part, first = false, work = false, dark = false) {
   const pieces = still ? null : !part && !first && !own && here === "wall" ? Wall.rects(piece) : part === "wall" && !here && at > TOTAL ? Wall.rects(all[at]) : null;
   if (cover) cover.style.viewTransitionName = "lead";
   const front = closes?.cover(); if (front) front.style.viewTransitionName = "lead";
-  let lead = null;
+  let lead = null, changing = false, waiting = null; // the panel that comes in only once the page has changed
   const change = () => {
     let walls = false;
     if (cover) cover.style.viewTransitionName = "";
@@ -495,38 +520,66 @@ function open(part, first = false, work = false, dark = false) {
       if (part === "amplify") running = Prop(part, viewer);
       if (pages) { magazine = new Magazine(pages, PAGES, name, ease, !!cover || !!way); if (cover) { lead = magazine.cover(cover.currentSrc); lead.style.viewTransitionName = "lead"; } }
     }
-    if (part) { shown.clear(); deal(); signs.stop(); Motion(piece, !!WORK[part]); } else enter(at, true);
+    if (part) { shown.clear(); deal(); signs.stop(); Motion(piece, !!WORK[part]); } else if (changing && at && !pieces && !closes) { waiting = all[at]; waiting.classList.add("holds"); } else enter(at, true);
     Pour(piece.querySelector(".end")); Rise(piece.querySelector(".end"));
     scrollTo(0, 0);
     if (walls) running = Wall.open(piece);
     if (closes) { lead = pile.querySelector(".leaf:last-child img"); lead.style.viewTransitionName = "lead"; }
     lying = false; Wall.from = null;
     tell();
-    if (WORK[part]) hint();
+    if (WORK[part]) { hint(); setTimeout(ahead, 2500, [...piece.querySelectorAll('img[loading="lazy"]')]); }
   };
   // From one page to another each project comes in its own way, see cross.js. From and to the start it comes closer or goes away.
   const way = here && part && here !== "wall" && part !== "wall" ? crossing || (NAMES[(NAMES.indexOf(here) + 1) % TOTAL] === part || NAMES.indexOf(part) > NAMES.indexOf(here) ? 1 : -1) : 0, root = document.documentElement;
   crossing = 0;
-  root.classList.toggle("back", !part);
-  root.classList.toggle("cross", !!way);
-  root.classList.toggle("leftward", way < 0);
-  root.dataset.to = part && (way || WORK[part] || part === "about") ? part : "";
-  root.dataset.from = here; // the edge of Amplify goes with its page
-  root.classList.toggle("lifted", !!(cover || closes));
-  if (Parts.still && part !== here && here === "rybbon" && /Apple/.test(navigator.vendor) && !quiet.matches) { // see there
+  const names = () => { // only when it begins: until then the one before may still be under way
+    root.classList.toggle("back", !part);
+    root.classList.toggle("cross", !!way);
+    root.classList.toggle("leftward", way < 0);
+    root.dataset.to = part && (way || WORK[part] || part === "about" || part === "wall") ? part : "";
+    root.dataset.from = here; // the edge of Amplify goes with its page
+    root.classList.toggle("lifted", !!(cover || closes));
+  };
+  const flat = here === "rybbon" ? Parts.still : here === "amplify" && !closes && magazine?.still ? () => magazine.still() : part && !here && at === 0 && !body.classList.contains("open") ? signs.still : null;
+  if (flat && part !== here && /Apple/.test(navigator.vendor) && !quiet.matches) { // see there
     const mine = ++turned;
-    Parts.still().then(() => { if (mine === turned) go(); });
-  } else { turned++; go(); }
+    // While the page of Amplify still turns, a press waits for it: cut short, Safari shows nothing at all for a moment.
+    const turning = here === "amplify" && root.dataset.moving ? moving.finished.catch(() => {}) : Promise.resolve();
+    turning.then(() => mine === turned && flat()).then(() => { if (mine === turned) leave(); });
+  } else if (part && !here && all[at].contains(lap) && /Apple/.test(navigator.vendor) && !quiet.matches && !body.classList.contains("open")) { // it goes first, for the same reason
+    const mine = ++turned;
+    lap.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, easing: "ease" }).finished.then(() => { if (mine === turned) { lap.style.opacity = 0; go(); } }, () => {});
+  } else { turned++; leave(); }
+  /** The page of Rybbon takes Safari a moment to build, in which nothing moves. So what is there goes before it. */
+  function back() { for (const fade of gone) fade.cancel(); gone = []; for (const panel of all) panel.classList.remove("leaves"); }
+  function leave() {
+    if (part !== "rybbon" || here === part || cover || quiet.matches || !/Apple/.test(navigator.vendor) || body.classList.contains("open")) return go();
+    const mine = turned;
+    back();
+    if (!here) for (const panel of all) panel.classList.toggle("leaves", panel !== all[at]); // covered by the one in front, so that Safari has less to fade
+    const fades = gone = [piece, ...all, find("body > .curtain")].filter(Boolean).map((node) => node.animate({ opacity: [0] }, { duration: 260, easing: "ease", fill: "forwards" }));
+    fades[0].finished.then(() => { if (mine === turned) go(); else for (const fade of fades) fade.cancel(); }, () => {});
+  }
   function go() {
+  names();
   if (document.startViewTransition && !pieces && !quiet.matches && !body.classList.contains("open")) {
-    let sheet = null;
-    const move = document.startViewTransition(() => { change(); if (part === "amplify" && !cover) sheet = Sheet(way < 0); }); // a quicker press skips it
+    let sheet = null; changing = true;
+    const move = document.startViewTransition(() => { back(); change(); if (part === "amplify" && !cover) sheet = Sheet(way < 0); }); // a quicker press skips it
     move.ready.then(() => sheet?.start(), () => sheet?.clear());
     move.finished.finally(() => { sheet?.clear(); if (lead) lead.style.viewTransitionName = ""; if (cover) magazine?.uncover?.(); });
+    // Safari draws what stands in space flat while a page changes, and begins its movements anew after it. So what is on a panel comes after that.
+    move.finished.finally(() => {
+      const panel = waiting; lap.style.opacity = "";
+      if (!panel) return;
+      panel.classList.remove("holds");
+      if (here || all[at] !== panel) return;
+      if (panel.contains(lap)) lap.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 600, easing: "ease" });
+      enter(at, true);
+    });
     root.dataset.moving = "yes"; moving = move;
     move.ready.catch(() => {});
-    move.finished.finally(() => { if (moving === move) delete root.dataset.moving; });
-  } else change();
+    move.finished.finally(() => { if (moving === move) { delete root.dataset.moving; setTimeout(listed, 60); } });
+  } else { back(); change(); }
   }
 }
 
@@ -657,7 +710,7 @@ document.addEventListener("click", (e) => {
   const link = e.target.closest("a[href^='#']");
   if (!link) return;
   const to = link.hash.slice(1), index = NAMES.indexOf(to) + 1;
-  if (link.closest(".list") && !here) { e.preventDefault(); slide(index); return; } // the first press shows its slide
+  if (link.closest(".list") && !here && (index !== at || e.detail > 1)) { e.preventDefault(); slide(index); return; } // the first press shows its slide, the next one opens it
   if (!to || to === "work") {
     e.preventDefault();
     const first = !to; // home is a page of its own, work is the project where one was, or the first

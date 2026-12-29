@@ -220,7 +220,7 @@ class Device {
     this.face.style.visibility = (b[0] - a[0]) * (e[1] - a[1]) - (b[1] - a[1]) * (e[0] - a[0]) > 1 ? "" : "hidden";
 
     const tool = brush("device", SHADER, ["size", "turn", "kind", "dark", "faint", "lift"]);
-    if (!tool) return;
+    if (!tool || tool.gl.isContextLost()) { this.drawn = ""; return; } // the next time it is
     const { canvas, gl, at } = tool, [gw, gh] = [Math.round(pw * fine), Math.round(ph * fine)];
     if (canvas.width !== gw || canvas.height !== gh) [canvas.width, canvas.height] = [gw, gh];
     gl.viewport(0, 0, canvas.width, canvas.height);

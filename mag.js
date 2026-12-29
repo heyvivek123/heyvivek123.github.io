@@ -404,12 +404,23 @@ window.Magazine = class {
     this.wake(); // it breathes all the time, like the orbs
   }
 
+  /** Safari loses the drawing of a page that is left a moment before the page itself goes. So a flat copy of it lies under it by then. */
+  still() {
+    if (!this.started || !this.seen) return Promise.resolve();
+    const flat = Object.assign(document.createElement("canvas"), { className: "flat", width: this.canvas.width, height: this.canvas.height });
+    this.home.append(flat);
+    return new Promise((done) => requestAnimationFrame((now) => {
+      this.draw(now);
+      flat.getContext("2d").drawImage(this.canvas, 0, 0);
+      requestAnimationFrame(() => requestAnimationFrame(() => { this.canvas.style.opacity = 0; done(); }));
+    }));
+  }
   remove() {
     this.gone = true;
     cancelAnimationFrame(this.asked);
     this.size?.disconnect();
     this.sight?.disconnect();
-    this.gl?.getExtension("WEBGL_lose_context")?.loseContext();
+    setTimeout(() => this.gl?.getExtension("WEBGL_lose_context")?.loseContext(), 2000); // not at once: the page that is left is still seen for a moment
   }
 };
 }

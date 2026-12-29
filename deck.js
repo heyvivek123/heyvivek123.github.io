@@ -20,7 +20,8 @@ function Deck(menu, live, current, home) {
     const i = Math.max(0, current()), card = cards[i];
     row.scrollLeft = stay ? kept : card.offsetLeft - (row.clientWidth - card.offsetWidth) / 2;
     const bar = parseFloat(getComputedStyle(row).paddingTop), { left, top, width, height } = row.getBoundingClientRect(), all = { left, top: top + bar, width, height: height - bar }, place = card.getBoundingClientRect();
-    set = { i, all, bar, place, width: place.width, parts: live().filter((n) => n.offsetWidth).map((node) => ({ node, at: node.getBoundingClientRect() })) };
+    const next = cards[i + 1]?.getBoundingClientRect(), last = cards[i - 1]?.getBoundingClientRect(); // how far the others go: all of them out of sight, also if the row stands elsewhere
+    set = { i, all, bar, place, right: Math.max(width, next ? left + width - next.left : 0), left: Math.max(width, last ? last.right - left : 0), width: place.width, parts: live().filter((n) => n.offsetWidth).map((node) => ({ node, at: node.getBoundingClientRect() })) };
     cards.forEach((c, n) => c.classList.toggle("live", n === i));
     if (i) { const card = cards[0].getBoundingClientRect(); home(1, { x: card.left, y: card.top, w: card.width, h: card.height, size: 1, all, card }); }
   };
@@ -32,7 +33,7 @@ function Deck(menu, live, current, home) {
   const draw = (k) => {
     const { i, all, bar, place, width, parts } = set, x = between(all.left, place.left, k), y = between(all.top, place.top, k), w = between(all.width, place.width, k), h = between(all.height, place.height, k), size = h / all.height;
     boxes.forEach((box, n) => {
-      if (n !== i) { box.style.transform = k === 1 ? "" : `translateX(${((1 - k) * (n < i ? -all.width : all.width + (n - i) * width * .3)).toFixed(1)}px)`; return; }
+      if (n !== i) { box.style.transform = k === 1 ? "" : `translateX(${((1 - k) * (n < i ? -set.left : set.right + (n - i) * width * .3)).toFixed(1)}px)`; return; }
       Object.assign(box.style, { left: `${x - place.left}px`, top: `${y - place.top}px`, width: `${w}px`, height: `${h}px` });
       box.style.setProperty("--line", part(k * 12).toFixed(3));
       box.style.setProperty("--in", part((k - .42) / .3).toFixed(3)); // the page goes over into its card
