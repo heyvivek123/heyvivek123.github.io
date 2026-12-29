@@ -510,7 +510,7 @@ function open(part, first = false, work = false, dark = false) {
   root.classList.toggle("back", !part);
   root.classList.toggle("cross", !!way);
   root.classList.toggle("leftward", way < 0);
-  root.dataset.to = part && (way || WORK[part]) ? part : "";
+  root.dataset.to = part && (way || WORK[part] || part === "about") ? part : "";
   root.dataset.from = here; // the edge of Amplify goes with its page
   root.classList.toggle("lifted", !!(cover || closes));
   if (Parts.still && part !== here && here === "rybbon" && /Apple/.test(navigator.vendor) && !quiet.matches) { // see there

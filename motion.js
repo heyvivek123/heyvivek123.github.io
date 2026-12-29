@@ -54,9 +54,10 @@ const Motion = (() => {
       waiting.push(node);
     });
     const among = (node) => [...node.parentNode.children].indexOf(node);
-    page.querySelectorAll("h1:not(.logo), .part h2").forEach(words); // a logo rises as one
-    wait("h1, .part h2", "");
-    if (!page.querySelector(".me")) wait(".facts > p, .facts > a, .facts dl > div", "rises", (node, i) => i + 1);
+    const own = !!page.querySelector(".me"); // the page about the designer moves by itself, see me.js
+    page.querySelectorAll(own ? ".part h2" : "h1:not(.logo), .part h2").forEach(words); // a logo rises as one
+    wait(own ? ".part h2" : "h1, .part h2", "");
+    if (!own) wait(".facts > p, .facts > a, .facts dl > div", "rises", (node, i) => i + 1);
     wait(".part > p", "rises", () => 1);
     // Only the first picture of a project: the others are there at once, so that nobody waits for them.
     const first = page.querySelector(".tour, .shots figure img, .long img");

@@ -285,6 +285,7 @@ ol, ul { list-style: none; } h1, h2, h3 { font-weight: 400; } img { display: blo
 @keyframes dim { to { opacity: .35; } }
 .prop, .ball, .face { view-transition-name: hand; } ::view-transition-group(hand) { animation: none; z-index: 9; } ::view-transition-old(hand) { display: none; } ::view-transition-new(hand) { animation: none; } /* the cursor stays in the hand */
 /* Rybbon: the last page is gone first, then a ring of orbs opens on it (Opening in cross.js). The page about the designer simply fades in. */
+::view-transition { background: var(--ink); } /* or Safari shows its white below a page that fades */
 :is([data-to=rybbon], [data-to=about])::view-transition-old(root) { animation: gone .3s ease both; } :is([data-to=rybbon], [data-to=about])::view-transition-new(root) { animation: come .5s .15s ease both; } [data-to=rybbon]::view-transition-new(root) { animation: none; } [data-to=rybbon]::view-transition-old(root) { z-index: 1; mix-blend-mode: normal; } [data-to=rybbon]::view-transition-group(root) { animation-duration: .3s; }
 [data-to=rybbon] .frame::before, [data-to=rybbon] .frame::after { transition: none; }
 @property --wide { syntax: "<number>"; inherits: true; initial-value: 0; } /* how far the ring is open: all of it follows this one number */
@@ -498,10 +499,9 @@ ol, ul { list-style: none; } h1, h2, h3 { font-weight: 400; } img { display: blo
 
 /* How the page about the designer comes, see me.js */
 .when b { display: block; font-weight: inherit; } .when i { font-style: normal; }
-.me-line { display: block; clip-path: inset(-.1em -.2em -.16em); } .me-line > span { display: block; white-space: nowrap; }
-.me-digit { position: relative; display: inline-block; clip-path: inset(.12em -.05em); } .me-digit > span:first-child { visibility: hidden; } .me-strip { position: absolute; left: 0; top: 0; } .when .me-strip i { display: block; margin: 0; color: inherit; }
+.me-line { display: block; clip-path: inset(-.1em -.2em -.16em); } .me-line > span { display: block; white-space: nowrap; } .portrait .me-line, .portrait .me-line > span { position: static; }
 .lists section, .skills, .likes, .music { position: relative; } .me-unruled { border-top-color: transparent !important; } .me-rule { position: absolute; left: 0; right: 0; top: -.5px; height: .5px; background: var(--line); transform-origin: 0 0; }
 .ask { position: relative; --drawn: 1; color: var(--paper); } .portrait, .tools .kit { --drawn: .5; }
 .me-unframed, .me-unframed > a, .me-unframed > li { border-color: transparent !important; } .portrait.me-unframed, .tools .kit.me-unframed { color: var(--line); }
-.me-frame { position: absolute; inset: 0; overflow: visible; pointer-events: none; } .me-frame path { fill: none; stroke: currentColor; stroke-dasharray: 1; }
+.me-frame { position: absolute; inset: 0; overflow: visible; pointer-events: none; } .me-frame path { fill: none; stroke-dasharray: 1; }
 .skills li button { transition: color .45s; } .skills ul.me-nearing:not(.lit) button { color: #5c5752; } .skills ul.me-nearing:not(.lit) .me-near button { color: var(--paper); }
