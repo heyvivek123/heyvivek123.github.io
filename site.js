@@ -53,17 +53,15 @@ const PAGES = Array.from({ length: 38 }, (_, i) => (i === 1 || i === 37 ? null :
 const COLOURS = { white: [2, 3, 4, 5, 7, 10, 11, 14, 15, 17, 20, 21, 22, 25, 27, 32, 33, 35, 36], blue: [6, 18, 23, 28, 29, 34], red: [8, 13, 26, 30], yellow: [9, 19, 24, 31] };
 
 const NAMES = Object.keys(WORK), TOTAL = NAMES.length, MAIL = "mailto:viveksagars11@gmail.com";
-// A phone on its side in a small film: pieces of the app one by one, its logo, then the app itself. Each piece has its second, place and size.
+// A phone in a small film: pieces of the app one by one, then the page of the project itself comes up and stays (peep). Each piece has its second, place and size.
 const PIECES = [["map", .1, 112, 318, 262, 96], ["ticket", .4, 178, 402, 192, 281], ["train", .5, 16, 292, 222, 67], ["route", .8, 128, 470, 246, 85], ["delay", 1.2, 34, 388, 186, 79], ["diverted", 1.4, 52, 540, 190, 80]];
 const picture = (name, x, y, wide, high) => `<image href="t/${name}.webp" x="${x}" y="${y}" width="${wide}" height="${high}"/>`;
 const PHONE = `<div class="main hand"><svg viewBox="0 0 512 1054" aria-hidden="true">
   <defs><linearGradient id="metal"><stop stop-color="#7d9cc0"/><stop offset=".012" stop-color="#4f7fb0"/><stop offset=".988" stop-color="#4f7fb0"/><stop offset="1" stop-color="#7d9cc0"/></linearGradient><clipPath id="glass"><rect width="390" height="844" rx="44"/></clipPath></defs>
   <path d="M-5 216q0-3 3-3h6v37h-6q-3 0-3-3zM-5 292q0-3 3-3h6v74h-6q-3 0-3-3zM-5 391q0-3 3-3h6v75h-6q-3 0-3-3zM517 317q0-3-3-3h-6v127h6q3 0 3-3z" fill="#8fa6c4"/>
   <rect width="512" height="1054" rx="78" fill="url(#metal)"/><rect x="6" y="6" width="500" height="1042" rx="72"/>
-  <g transform="translate(24 25) scale(1.19)"><g clip-path="url(#glass)">${PIECES.map(([name, , ...place]) => picture(name, ...place)).join("")}
-    <g class="splash"><rect width="390" height="844" fill="#171d16"/>${picture("logo", 93, 361, 204, 68)}</g>
-    <g class="app"><rect width="390" height="844" fill="#fff"/>${picture("home", 0, 40, 390, 884)}</g></g></g>
-  <path d="M154 20h204v5q-6 0-6 6v10a24 24 0 0 1-24 24H184a24 24 0 0 1-24-24V31q0-6-6-6z"/><rect x="215" y="11" width="82" height="5" rx="2.5" fill="#1b1b1d"/><circle cx="186" cy="40" r="7" fill="#101820"/><circle cx="186" cy="40" r="2.5" fill="#34566e"/></svg></div>`;
+  <g transform="translate(24 25) scale(1.19)"><g clip-path="url(#glass)">${PIECES.map(([name, , ...place]) => picture(name, ...place)).join("")}</g></g></svg>
+  <div class="peep"><div></div></div><svg viewBox="0 0 512 1054" aria-hidden="true"><path d="M154 20h204v5q-6 0-6 6v10a24 24 0 0 1-24 24H184a24 24 0 0 1-24-24V31q0-6-6-6z"/><rect x="215" y="11" width="82" height="5" rx="2.5" fill="#1b1b1d"/><circle cx="186" cy="40" r="7" fill="#101820"/><circle cx="186" cy="40" r="2.5" fill="#34566e"/></svg></div>`;
 // The one thing on each slide: the project's main screen, or the magazine's pages in a pile.
 /* A laptop as a real thing in space: a base with keys, a lid that turns on its hinge, and both are a pile of thin plates, so that they have an edge. */
 const KEYS = [["esc", 1.5], ..."F1 F2 F3 F4 F5 F6 F7 F8 F9 F10 F11 F12".split(" ").map((k) => [k, 1]), ["", 1]], ROWS = [KEYS,
@@ -90,6 +88,11 @@ const LAPTOP = `<div class="main lap"><div class="body">
 const STICKERS = [["desk", 76, 32, 47, 9, 73, 28, 58], ["eye", 29, 25, 38, -11, 34, 22, 48], ["busy", 50, 47, 51, -5, 45, 47, 74], ["tetrix", 80, 70, 35, 8, 78, 66, 44], ["ears", 21, 56, 31, -9, 18, 65, 37], ["club", 62, 79, 31, 12, 80, 85, 34], ["drawer", 42, 80, 30, -8, 48, 71, 35]];
 const GOODS = `<div class="main goods">${STICKERS.map(([name, x, y, wide, turn, x2, y2, wide2], i) => `<img src="k/${name}.webp" alt="" data-at="${.1 + i * .45}" style="--x:${x}%;--y:${y}%;--w:${wide}cqmin;--x2:${x2}%;--y2:${y2}%;--w2:${wide2}cqmin;--r:${turn}deg;--far:${.5 + i * .4}">`).join("")}</div>`;
 const MAIN = { rybbon: LAPTOP, amplify: '<div class="pile"></div>', inkmation: GOODS, rove: PHONE };
+/** What a page starts with: its title, its facts and its pictures. */
+function opening(part) {
+  const { name, kinds, about, facts, link = "", after = "", shots } = pageOf(part);
+  return `<header>${LOGOS[part] ? `<h1 class="logo">${logo(part)}</h1>` : `<h1>${name}</h1>`}<div class="facts"><p>${about}</p>${link}<dl>${Object.entries({ ...(kinds && { Work: kinds.join(", ") }), ...facts }).map(([what, value]) => `<div><dt>${what}</dt><dd>${value}</dd></div>`).join("")}</dl>${after}</div></header><div class="shots">${shots.join("")}</div>`;
+}
 const quiet = matchMedia("(prefers-reduced-motion: reduce)"), body = document.body;
 const find = (what) => document.querySelector(what);
 const slides = find(".slides"), piece = find(".piece"), menu = find(".menu"), list = find(".list"), cta = find(".cta"), title = find(".title"), tuck = find(".tuck");
@@ -153,17 +156,28 @@ const comes = all.map((s) => [...s.querySelectorAll("[data-at]")].map((node) => 
   come.pause();
   return come;
 }));
-// The film on the phone: how much each part shows, and at which second. A piece is there from one moment to the next.
-const film = find(".hand"), filmed = all.indexOf(film.closest(".slide")), LONG = 6.8;
-const reel = [...[...film.querySelectorAll("g > g > image")].slice(0, PIECES.length).map((node, i) => [node, [[0, 0], [PIECES[i][1], 0], [PIECES[i][1], 1], [2.25, 1], [2.25, 0], [LONG, 0]]]),
-  [film.querySelector(".splash"), [[0, 0], [2.25, 0], [2.7, 1], [LONG, 1]]], [film.querySelector(".splash image"), [[0, 1], [3.3, 1], [3.45, 0], [LONG, 0]]],
-  [film.querySelector(".app"), [[0, 0], [3.4, 0], [3.85, 1], [LONG, 1]]]]
-  .map(([node, marks]) => {
-    const part = node.animate(marks.map(([second, opacity]) => ({ opacity, offset: second / LONG })), { duration: LONG * 1000, iterations: Infinity });
+// The film on the phone. A piece is there from one moment to the next, and at the end the first page of the project comes up over them.
+const film = find(".hand"), filmed = all.indexOf(film.closest(".slide")), LONG = 3.1, peep = film.querySelector(".peep > div");
+const reel = [...[...film.querySelectorAll("g > g > image")].map((node, i) => [node, [{ opacity: 0 }, { opacity: 0, offset: PIECES[i][1] / LONG }, { opacity: 1, offset: PIECES[i][1] / LONG }, { opacity: 1 }]]),
+  [peep, [{ transform: "translateY(101%)" }, { transform: "translateY(101%)", offset: 2.2 / LONG, easing: "cubic-bezier(.5, 0, .2, 1)" }, { transform: "none" }]]]
+  .map(([node, frames]) => {
+    const part = node.animate(frames, { duration: LONG * 1000, fill: "both" });
     part.pause();
     if (quiet.matches) part.cancel();
     return part;
   });
+/** The top of the page itself, small, behind the glass: so opening it is only coming closer. It has a room of its own, so that nothing else on the site finds it. */
+{
+  const inside = peep.attachShadow({ mode: "open" }), sheet = find('link[href^="style.css"]').cloneNode(), page = el("article", { className: "piece", inert: true });
+  page.innerHTML = opening("rove");
+  [...page.querySelectorAll(".long img")].slice(3).forEach((img) => img.remove());
+  page.style.cssText = "position: absolute; top: 5.478%; left: 50%; width: calc(100vw - 2 * var(--frame) - var(--taken, 0px)); margin: 0; translate: -50%; transform-origin: 50% 0"; // as wide as the page is, and right under the notch: see Handset
+  inside.append(sheet, page);
+  const fit = () => { const column = page.querySelector(".shots").offsetWidth; if (column) page.style.scale = String(inPhone(film.offsetHeight / 2108, column)); };
+  const sized = new ResizeObserver(fit);
+  sized.observe(film); sized.observe(page);
+  sheet.onload = fit;
+}
 /** What is on a slide comes in, or goes the way it came. */
 const bouncer = Bouncer(all[0]);
 function enter(index, on) {
@@ -302,8 +316,8 @@ function open(part, first = false, work = false) {
     title.setAttribute("aria-label", part ? "Vivek Sagar, menu" : "Design portfolio, menu");
     document.title = part ? `${pageOf(part).name}, Vivek Sagar` : "Vivek Sagar, designer";
     if (part) {
-      const { name, kinds, about, facts, link = "", after = "", shots } = pageOf(part), next = NAMES[(NAMES.indexOf(part) + 1) % TOTAL];
-      piece.innerHTML = `<header>${LOGOS[part] ? `<h1 class="logo">${logo(part)}</h1>` : `<h1>${name}</h1>`}<div class="facts"><p>${about}</p>${link}<dl>${Object.entries({ ...(kinds && { Work: kinds.join(", ") }), ...facts }).map(([what, value]) => `<div><dt>${what}</dt><dd>${value}</dd></div>`).join("")}</dl>${after}</div></header><div class="shots">${shots.join("")}</div>
+      const { name, kinds } = pageOf(part), next = NAMES[(NAMES.indexOf(part) + 1) % TOTAL];
+      piece.innerHTML = `${opening(part)}
         <footer class="end"><a class="next" href="#${next}"><small>${kinds ? "Next" : "First"} project</small><span><b class="logo">${logo(next)}</b>${ARROW}</span></a><p>Do you have a project or a job in mind? <a href="${MAIL}">Write to me</a></p></footer>`;
       const pages = piece.querySelector(".mag");
       for (const place of piece.querySelectorAll("[data-part]")) Parts[place.dataset.part](place);

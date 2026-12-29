@@ -144,16 +144,20 @@ function Curtain(picture) {
   return () => { clearTimeout(late); node.remove(); };
 }
 
+/** How small a page is in the phone, which is itself small times as large as it is drawn. */
+const inPhone = (small, column) => Math.min(.9, small * 860 / column);
+
 /** Where the phone on the slide of Rove is and what its screen shows, so that Handset can go on from there. */
 function phoneOf(slide) {
   const hand = slide.querySelector(".hand"), svg = hand.querySelector("svg"), box = hand.getBoundingClientRect(), look = getComputedStyle(svg), glass = svg.querySelector("[clip-path]"), copy = glass.cloneNode(true), now = glass.querySelectorAll("*");
   copy.querySelectorAll("*").forEach((node, i) => { const { opacity, transform } = getComputedStyle(now[i]); node.style.cssText = `opacity: ${opacity}; transform: ${transform}; animation: none; transition: none`; });
-  return { x: box.left + box.width / 2, y: box.top + box.height / 2, high: hand.offsetHeight, lies: look.getPropertyValue("--lies").trim() || "0deg", lean: (parseFloat(look.getPropertyValue("--mx")) || 0) * 4, screen: copy.innerHTML };
+  return { open: new DOMMatrix(getComputedStyle(hand.querySelector(".peep > div")).transform).f < 2, x: box.left + box.width / 2, y: box.top + box.height / 2, high: hand.offsetHeight, lies: look.getPropertyValue("--lies").trim() || "0deg", lean: (parseFloat(look.getPropertyValue("--mx")) || 0) * 4, screen: copy.innerHTML };
 }
 
-/** A phone with the Rove app. It comes closer until its screen is the whole page. The page is there behind the glass, small enough to fit in
-    it, and comes up over the app as a sheet with round corners while the phone starts to grow. All around the phone is black. from is what phoneOf gave, or nothing: then it stands in the middle. It waits for the first picture. Gives back how to
-    take it away. The page and the phone only grow and turn, so the graphics card does that by itself. */
+/** A phone with the page in it, small enough to fit. It comes closer until its screen is the whole page. All around the phone is black.
+    from is what phoneOf gave, or nothing: then it stands in the middle. While the pieces of the app are still on the slide (from.open is
+    not there yet), the page comes up over them as a sheet with round corners. It waits for the first picture. Gives back how to take it
+    away. The page and the phone only grow and turn, so the graphics card does that by itself. */
 function Handset(piece, picture, from) {
   const HIGH = 2108, node = el("div", { className: "handset", ariaHidden: "true" }), phone = document.createElement("div");
   const part = (x, y, wide, high, draw, name = "") => { // a piece of the phone, drawn once, twice as large as on the slide: from then on it only grows
@@ -174,8 +178,10 @@ function Handset(piece, picture, from) {
   };
   const rim = [[0, 0, 512, 80], [0, 974, 512, 80], [-6, 79, 31, 896], [487, 79, 31, 896]].map((place) => part(...place, body)); // only where there is something to see
   const brim = part(-.5, 0, 465, 82, (g) => { g.strokeStyle = "#59614f"; g.stroke(new Path2D("M.5 82V52A52 52 0 0 1 52 .5h360A52 52 0 0 1 463.5 52v30")); }, "brim");
-  phone.innerHTML = `<i></i><i></i><i></i><i></i><svg class="shown" viewBox="0 0 512 1054"><defs><clipPath id="glass-2"><rect width="390" height="844" rx="44"/></clipPath></defs><g transform="translate(24 25) scale(1.19)"><g clip-path="url(#glass-2)"><rect width="390" height="844"/>${from?.screen || '<rect width="390" height="844" fill="#171d16"/><image href="t/logo.webp" x="93" y="361" width="204" height="68"/>'}</g></g></svg>`;
+  phone.innerHTML = `<i></i><i></i><i></i><i></i><svg class="shown" viewBox="0 0 512 1054"><defs><clipPath id="glass-2"><rect width="390" height="844" rx="44"/></clipPath></defs><g transform="translate(24 25) scale(1.19)"><g clip-path="url(#glass-2)"><rect width="390" height="844"/>${from?.screen || ""}</g></g></svg>`;
   phone.append(el("div", { className: "glass" }, brim), ...rim);
+  const there = !from || from.open; // the page is on the screen already
+  if (there) { phone.querySelector(".shown").remove(); brim.parentNode.remove(); }
   node.append(phone);
   document.body.append(node);
   document.body.classList.add("closer");
@@ -186,16 +192,17 @@ function Handset(piece, picture, from) {
   const size = Math.max(room.width / 860, room.height / 1600); // at the end the edge of the phone and its notch are out of sight
   const sheet = (top) => `path("M0 0H1024V${top + 104}H976A104 104 0 0 0 872 ${top}H152A104 104 0 0 0 48 ${top + 104}H0Z")`; // what is left of the app over it
   Object.assign(phone.style, start);
-  const begun = performance.now(), first = from ? 0 : 250, how = { duration: 1400, delay: first + 150, easing: "cubic-bezier(.6, 0, .15, 1)", fill: "both" }, up = { duration: 850, delay: first, easing: "cubic-bezier(.5, 0, .3, 1)", fill: "both" };
+  const k = inPhone(small, column), up = 894 * small - room.height / 2 * k, turn = parseFloat(lies) * Math.PI / 180, first = place(x + up * Math.sin(turn), y - up * Math.cos(turn), lies, lean, k); // its top is right under the notch
+  Object.assign(piece.style, first, { transformOrigin: `50% ${room.height / 2}px` });
+  const begun = performance.now(), late = from ? 0 : 250, how = { duration: 1400, delay: late + (there ? 0 : 150), easing: "cubic-bezier(.6, 0, .15, 1)", fill: "both" }, rise = { duration: 850, delay: late, easing: "cubic-bezier(.5, 0, .3, 1)", fill: "both" };
   let frame = 0, moves = [];
-  const clear = () => { cancelAnimationFrame(frame); moves.forEach((move) => { move.onfinish = null; move.cancel(); }); piece.style.transformOrigin = ""; document.body.classList.remove("closer"); node.remove(); };
+  const clear = () => { cancelAnimationFrame(frame); moves.forEach((move) => { move.onfinish = null; move.cancel(); }); Object.assign(piece.style, { translate: "", rotate: "", scale: "", transform: "", transformOrigin: "" }); document.body.classList.remove("closer"); node.remove(); };
   if (picture) picture.loading = "eager";
   const wait = (now) => {
     if ((document.documentElement.dataset.moving || (picture && !picture.complete)) && now - begun < 1500) { frame = requestAnimationFrame(wait); return; } // nobody waits longer than that
-    piece.style.transformOrigin = `50% ${room.height / 2}px`;
     const go = (what, { rotate, ...one }, { rotate: _, ...two }, id) => [what.animate([one, two], { ...how, id }), what.animate([{ rotate }, { rotate: "0deg" }], { ...how, duration: 950, easing: "cubic-bezier(.5, 0, .3, 1)" })]; // it is upright before it is large, so that the page is soon straight
-    moves = [...go(phone, start, place(0, 0, "0deg", 0, size), "closer"), ...go(piece, place(x, y, lies, lean, Math.min(.9, small * 860 / column)), place(0, 0, "0deg", 0, 1), ""),
-      phone.querySelector(".shown").animate([{ clipPath: sheet(2058) }, { clipPath: sheet(-60) }], up), phone.querySelector(".brim").animate([{ transform: "translateY(2008px)" }, { transform: "translateY(-110px)" }], up)];
+    moves = [...go(phone, start, place(0, 0, "0deg", 0, size), "closer"), ...go(piece, first, place(0, 0, "0deg", 0, 1), ""),
+      ...(there ? [] : [phone.querySelector(".shown").animate([{ clipPath: sheet(2058) }, { clipPath: sheet(-60) }], rise), brim.animate([{ transform: "translateY(2008px)" }, { transform: "translateY(-110px)" }], rise)])];
     moves[0].onfinish = clear;
   };
   frame = requestAnimationFrame(wait);

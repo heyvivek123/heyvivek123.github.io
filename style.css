@@ -96,11 +96,12 @@ ol, ul { list-style: none; } h1, h2, h3 { font-weight: 400; } img { display: blo
 .lap .dim { left: 1.9em; top: 2em; width: 96.2em; height: 60.2em; border-radius: 1.1em; background: #050506; }
 .goods { inset: 0; translate: none; pointer-events: none; }
 .goods img { position: absolute; left: var(--x); top: var(--y); width: var(--w); rotate: var(--r); translate: calc(-50% - var(--mx, 0) * var(--far) * 1cqmin) calc(-50% - var(--my, 0) * var(--far) * .4cqmin); pointer-events: auto; -webkit-user-drag: none; }
-/* The phone lies on its side and runs off the bottom */
-.hand { height: 121cqh; aspect-ratio: 512 / 1054; left: 64.3%; top: 77.5%; } .hand svg { --lies: -20deg; }
-@container slide (orientation: portrait) { .lap { --w: min(72cqw, 80cqh); left: 55.5%; top: 42%; } .goods img { left: var(--x2); top: var(--y2); width: var(--w2); } .hand { width: 75cqw; height: auto; left: 83%; top: 73%; } .hand svg { --lies: -30deg; } }
+/* The phone stands in the middle, with the page of the project in it */
+.hand { height: 78cqh; aspect-ratio: 512 / 1054; left: 50%; top: 52%; } .hand :is(svg, .peep) { --lies: 0deg; } .hand svg + .peep + svg { position: absolute; inset: 0; }
+.peep { position: absolute; inset: 2.372% 4.6875%; border-radius: 11.2% / 5.18%; overflow: hidden; pointer-events: none; transform: perspective(max(100vw - 60px, 100vh)) rotate(var(--lies)) rotateY(calc(var(--mx, 0) * 4deg)); }
+.peep > div { position: absolute; inset: 0; border-radius: 11.2% 11.2% 0 0 / 5.18% 5.18% 0 0; background: var(--ink); overflow: hidden; }
+@container slide (orientation: portrait) { .lap { --w: min(72cqw, 80cqh); left: 55.5%; top: 42%; } .goods img { left: var(--x2); top: var(--y2); width: var(--w2); } .hand { height: min(62cqh, 140cqw); top: 42%; } }
 @container slide (max-height: 600px) { .goods [src*=ears] { display: none; } } @container slide (max-height: 600px) and (orientation: portrait) { .goods :is([src*=club], [src*=drawer]) { display: none; } .goods { top: 48px; bottom: 25px; } .goods img { width: calc(var(--w2) * .85); } } @container slide (max-height: 600px) and (orientation: landscape) { .lap { --w: min(42cqw, 96cqh); left: 70%; } .goods [src*=drawer] { display: none; } .goods { left: 9%; right: -5%; } }
-@container slide (max-width: 340px) { .hand { left: 97%; } }
 /* The magazine's pages in a pile, each lying its own way */
 .pile { position: absolute; inset: var(--step); top: calc(var(--step) + var(--low)); bottom: calc(var(--step) - var(--low)); --low: 0px; display: grid; place-items: center; }
 .leaf { grid-area: 1 / 1; width: min(75%, 55cqh); cursor: pointer; transform: translate(calc(35% + var(--x) * 12.5% - var(--mx, 0) * var(--i) * 1.25cqmin), calc(var(--y) - var(--my, 0) * var(--i) * .25cqmin)) rotate(calc(var(--turn) + var(--my, 0) * var(--i) * .5deg)); }
@@ -248,9 +249,9 @@ ol, ul { list-style: none; } h1, h2, h3 { font-weight: 400; } img { display: blo
   /* What a slide shows stands in the room between the bar and the project's name */
   .slide { --above: 64px; --below: 104px; --room: calc(100cqh - var(--above) - var(--below)); }
   .pile { inset: var(--above) var(--step) var(--below); } .leaf { width: min(76%, .53 * var(--room)); }
-  .goods { top: 14px; } .hand { left: 87%; }
+  .goods { top: 14px; }
   @container slide (max-height: 600px) { .goods { top: 32px; bottom: 45px; } .goods img { width: calc(var(--w2) * .8); } }
-  @container slide (max-width: 340px) { .hand { left: 98%; } .goods { bottom: 48px; } .goods img { width: calc(var(--w2) * .72); } }
+  @container slide (max-width: 340px) { .goods { bottom: 48px; } .goods img { width: calc(var(--w2) * .72); } }
   .slide h2 { font-size: 2.5rem; }
   .piece { margin: calc(var(--frame) + var(--bar)) var(--frame) calc(var(--frame) + var(--foot)); } .piece > header { grid-template-columns: 1fr; gap: 24px; padding: 40px 0 40px; } .piece h1 { font-size: 42px; } .hint { display: block; margin-bottom: 10px; } .facts dl { margin-top: 30px; gap: 18px 30px; } .next > span { font-size: 16cqw; } .facts { border-left: 0; border-top: var(--thin); padding: 14px 0 0; }
   .part { grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 90px 0 26px; } .part:first-child { padding-top: 0; } .part h2 { font-size: 30px; } .part p, .idea { padding: 0; } .kit { margin: 0; max-width: none; padding: 14px; gap: clamp(8px, 3.4cqw, 26px); } .kit li { position: static; } .kit span { inset: -42px 0 auto auto; translate: none; } /* the name stands at the end of the heading, as below it the bar could be over it */
