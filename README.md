@@ -1,9 +1,9 @@
 # Portfolio
 
-The portfolio of Vivek. Plain HTML, CSS and JavaScript: open `index.html` through any web server.
+The portfolio of Vivek. Plain HTML, CSS and JavaScript, no framework. Run it with `python3 -m http.server` in this folder.
 
-`app/` is the window of Rybbon as it runs on [rybbon.app](https://rybbon.app), copied from `docs/` of [sidestep](https://github.com/heyvivek123/sidestep).
+- `site.js` holds every page and its words, `style.css` the looks.
+- `build.py` makes the small pictures in `p/`, the list of pieces `data.js`, and one `index.html` per page from `shell.html`. Run it after a picture is added.
+- `app/` is the window of Rybbon as it runs on [rybbon.app](https://rybbon.app), copied from `docs/` of [sidestep](https://github.com/heyvivek123/sidestep).
 
-`parts.js` holds what can be tried on the page of Rybbon, from the same website.
-
-`system.js` and `system.css` show the design system of Rybbon, with the names and values of its Figma file.
+The site before this one is on the branch `backup-before-new-site`.
