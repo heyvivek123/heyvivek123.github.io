@@ -128,7 +128,7 @@ function deal() {
   const rest = Object.keys(COLOURS), last = one(rest.filter((c) => c !== "red")), colours = rest.filter((c) => c !== last); // the cover has a red edge, so the red page never lies right under it
   const names = [...[1, 2, 3].map(() => one(colours)), last].map((c) => PAGES[one([...COLOURS[c]])]).concat(PAGES[0]);
   for (const a of leaves) a.cancel();
-  pile.innerHTML = names.map((name, i) => `<div class="cover4" style="--i:${i + 1};--x:${any()};--y:${any() * 5}%;--turn:${25 + any() * 15}deg"><img src="${name}" alt=""></div>`).join("");
+  pile.innerHTML = names.map((name, i) => `<div class="leaf" style="--i:${i + 1};--x:${any()};--y:${any() * 5}%;--turn:${25 + any() * 15}deg"><img src="${name}" alt=""></div>`).join("");
   leaves = [...pile.querySelectorAll("img")].map((img, i) => {
     // From larger, turned and at one side to its place. It can be seen long before it lies still.
     const side = any() * 50, turned = any() * 10, frames = Array.from({ length: 41 }, (_, k) => {
