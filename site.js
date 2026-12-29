@@ -251,8 +251,24 @@ function live(on = awake) {
   if (body.classList.contains("open") && !(on && !lives[0].seen)) lives[0].start(); else if (here || at || on) lives[0].stop();
   for (const life of lives.slice(1)) { const go = on && life.seen && !quiet.matches; if (go !== !!life.goes) { life.goes = go; if (go) life.start(); else life.stop(); } }
 }
+let said = false;
+/** The sentence of the home page, the first time it is seen: a dark block stands for each word, and one after another they give way to them. */
+function say() {
+  if (said) return;
+  said = true;
+  if (quiet.matches) return;
+  const lines = [...all[0].querySelector(".greeting").children], covers = [], move = (node, from, duration, delay) => node.animate({ opacity: [from, 1 - from] }, { duration, delay, easing: "cubic-bezier(.33, 1, .68, 1)", fill: "both" });
+  for (const line of lines) line.replaceChildren(...line.textContent.split(" ").flatMap((text, i) => {
+    const word = el("i", {}, el("s", { textContent: text }), el("b", { ariaHidden: "true" }));
+    covers.push(word.lastChild);
+    move(word, 0, 260, 0);
+    return i ? [" ", word] : [word];
+  }));
+  const moves = covers.flatMap((cover, i) => [move(cover, 1, 520, 420 + i * 120), move(cover.previousSibling, 0, 520, 420 + i * 120)]);
+  moves.at(-1).finished.then(() => { for (const cover of covers) cover.remove(); for (const m of moves) m.cancel(); }, () => {});
+}
 function enter(index, on) {
-  if (!index) { if (on) signs.start(); else signs.stop(); return; }
+  if (!index) { if (on) { signs.start(); say(); } else signs.stop(); return; }
   if (on) shown.add(index);
   if (index === piled) { heap(on); return; }
   if (index === filmed && !quiet.matches) for (const part of reel) { if (on) { part.currentTime = 0; part.play(); } else part.pause(); }
