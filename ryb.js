@@ -378,7 +378,7 @@ function climb(all, row) { // row: how many stand beside each other, 0 where the
     frame = 0;
     const high = innerHeight, many = row(), box = all[0].parentNode.getBoundingClientRect(), first = all[0].offsetTop;
     all.forEach((one, i) => {
-      const top = box.top + (one.offsetTop - first), left = many ? (1 - part(1, .42, top / high)) ** 2 : 0; // it slows down as it gets there
+      const top = box.top + (one.offsetTop - first), t = part(.94, .16, top / high), left = many ? 1 - t * t * (3 - 2 * t) : 0; // most of it while they are well in sight, and in place just before they reach the top
       one.style.translate = left ? `0 ${(left * (many > 2 ? 90 + i % many * 90 : 50 + i % many * 60)).toFixed(1)}px` : "";
     });
   };
