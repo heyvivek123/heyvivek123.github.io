@@ -30,7 +30,7 @@ const Eye = (() => {
       face.style.translate = `${mouse.x - left}px ${mouse.y - top}px`;
       const box = content.getBoundingClientRect(), middle = (Math.max(box.top, 0) + Math.min(box.bottom, innerHeight)) / 2;
       const x = box.left + box.width / 2 - mouse.x + left - SIZE / 2, y = middle - mouse.y + top - SIZE / 2, far = Math.hypot(x, y) || 1, pull = still.matches ? 0 : Math.min(1, far / 160);
-      const over = document.elementFromPoint(mouse.x, mouse.y)?.closest("a, button:enabled, .viewer img");
+      const over = document.elementFromPoint(mouse.x, mouse.y)?.closest("a, button:enabled, .viewer img, .stickers img");
       const want = { x: x / far * pull * (over ? 82 : 105), y: y / far * pull * (over ? 42 : 58), open: over ? 1 : 0 };
       let moving = false;
       for (const part in want) {
