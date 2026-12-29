@@ -1,331 +1,719 @@
-import { PIECES } from "/data.js?v=100";
-const $ = (what, from = document) => from.querySelector(what), $$ = (what, from = document) => [...from.querySelectorAll(what)];
-const main = $("main"), still = matchMedia("(prefers-reduced-motion: reduce)"), narrow = matchMedia("(max-width: 860px)");
-const EASE = "cubic-bezier(.3,0,.1,1)", ease = (t) => (t < .5 ? 4 * t * t * t : 1 - (2 - 2 * t) ** 3 / 2), clamp = (n, a = 0, b = 1) => Math.min(b, Math.max(a, n)), mix = (a, b, t) => a + (b - a) * t;
-const BY = Object.fromEntries(PIECES.map((p, i) => [p.f, Object.assign(p, { i })]));
-for (const n of [6, 8, 13, 19, 26, 30, 34]) BY[`m/${n}`] = { f: `m/${n}`, s: "amplify", k: "Magazine", n: "", w: 1024, h: 1448 }; // pages for the pile, not counted as pieces
-BY["w/orbs"] = { f: "w/orbs", s: "rybbon", k: "Screens", n: "", w: 984, h: 640 };
-const small = (f) => `/p/${f.replace("/", "-")}.webp`, full = (f) => `/${f}.webp`;
-const isClear = (p) => p.k === "Stickers" || ["w/ring", "t/route", "t/map", "t/delay", "t/diverted", "t/train", "t/ticket"].includes(p.f);
-const isEdge = (p) => p.s === "rybbon" && p.f !== "w/ring" || ["t/19"].includes(p.f);
-
-/** A picture that opens larger. Its small version is seen until it has loaded. */
-const pic = (f, { c = "", cap = "", eager } = {}) => {
-  const p = BY[f], b = `<button type="button" class="pic${isClear(p) ? " clear" : ""}${isEdge(p) ? " edge" : ""}" data-open="${p.i}"><img src="${full(f)}" alt="${p.n}" width="${p.w}" height="${p.h}" decoding="async"${eager ? ' fetchpriority="high"' : ' loading="lazy"'}${isClear(p) ? "" : ` style="background-image:url(${small(f)})"`}></button>`;
-  return `<figure class="${c}">${b}${cap ? `<figcaption>${cap}</figcaption>` : ""}</figure>`;
+"use strict";
+{
+// A picture that opens large when it is pressed.
+const large = (img) => `<button class="large" aria-haspopup="dialog">${img}</button>`;
+const shot = (name, about) => `<figure>${large(`<img src="w/${name}.webp" alt="${about}">`)}</figure>`;
+const ARROW = '<svg viewBox="0 0 82.3 72" fill="none" stroke="currentColor" aria-hidden="true"><path d="M.5 30.6h61.2L40.1 9l7.3-7.3L81.7 36 47.4 70.3 40.1 63l21.6-21.6H.5z"/></svg>';
+// A chapter of a project's page.
+const part = (name, about) => `<div class="part"><h2>${name}</h2><p>${about}</p></div>`;
+/** One feature in the joined grid: what it does on top, and its words under it. */
+const cell = (name, about, what, wide) => `<li class="${wide}"><div class="crossbox"><div class="stage" data-part="${what}"></div></div><h3>${name}</h3><p>${about}</p></li>`;
+// Why a project was made, one choice in it, and what came of it.
+const idea = (why, choice, result) => told("The idea", { Why: why, Choice: choice, Result: result });
+const told = (name, lines) => `<div class="part"><h2>${name}</h2><dl class="idea">${Object.entries(lines).map(([what, value]) => `<div><dt>${what}</dt><dd>${value}</dd></div>`).join("")}</dl></div>`;
+// The magazine in its own order: what opens it, then its four trends, each under its name
+const TRENDS = [["Floral Frenzy", 2, 6, 4, 0], ["Hyper Color Pop", 6, 11, 12, 0], ["Dreamform Exaggerations", 11, 15, 22, 0], ["Jungle Chaos", 15, 18, 30, 0]]; // from which sheet, up to which, the page it starts on
+const Trends = (sheets) => [`<nav class="trends" aria-label="The four trends">${TRENDS.map(([name, from, , page], i) => `<button data-to="${i}"><span class="cover4"><img src="a/${from}.webp" width="2400" height="1697" loading="lazy" decoding="async" alt=""></span><b>${name}</b><small>${page}</small></button>`).join("")}</nav>`,
+  `<div class="spreads">${sheets.slice(0, 2).join("")}</div>`, ...TRENDS.map(([name, from, to, page]) => `<section class="trend"><h2>${name}<small>${page}–${page + (to - from) * 2 - 1}</small></h2><div class="spreads led">${sheets.slice(from, to).join("")}</div></section>`)];
+document.addEventListener("click", (event) => { const to = event.target.closest(".trends button"); if (to) document.querySelectorAll(".trend")[to.dataset.to].scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); });
+const HINT = '<p class="hint">Press a picture to see it larger</p>'; // on a phone, where they are small
+// One long page, cut into pieces that load as you come to them.
+const long = (from, wide, pieces, first = 0) => `<div class="long">${pieces.map(([about, high], i) => large(`<img src="${from}/${first + i}.webp" width="${wide}" height="${high}" loading="lazy" decoding="async" alt="${about}">`)).join("")}</div>`;
+// The pages of Rybbon that one can go through, and what is said about each.
+const TOUR = {
+  desk: "Place each screen as it stands on your desk. Move the laptop to the other side, and the cursor crosses there.",
+  files: "Drop files or a whole folder on a computer. They arrive in its Downloads folder.",
+  sound: "Hear your PC through the MacBook’s earphones, or the other way round.",
+  camera: "Use the MacBook’s camera in a call on Windows. It is only on while a program uses it.",
+  scenes: "Set where sound and the microphone go for calls, work and films, in one press.",
 };
-const lone = (f, more = "") => pic(f, { eager: true }).replace(/^<figure[^>]*>|<\/figure>$/g, "").replace('class="pic', `${more} class="pic`);
-const shots = (...all) => `<div class="shots">${all.join("")}</div>`;
-const said = (lines) => `<dl class="idea">${Object.entries(lines).map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join("")}</dl>`;
-const spreads = (from, to) => shots(...Array.from({ length: to - from }, (_, i) => pic(`a/${from + i}`, { c: i && !((to - from) % 2 === 0 && i === to - from - 1) ? "c6 f" : "" })));
-const stick = (f, x, y, w, r) => `<img class="stick" src="${full(f)}" alt="${BY[f].n}" draggable="false" width="${BY[f].w}" height="${BY[f].h}" style="--x:${x};--y:${y};--w:${w};--r:${r}deg">`;
-
+// On its page each project has its own logo for a title, drawn after its artwork, in its own colours. All are of one height; this is how wide each is for it.
+const LOGOS = { rybbon: 257 / 98, amplify: 600 / 242, inkmation: 600 / 189, rove: 600 / 177 };
+const logo = (n) => `<span class="said">${WORK[n].name}</span><span class="word"><span><img src="l/${n}.svg" alt="" style="aspect-ratio:${LOGOS[n].toFixed(3)}"></span></span>`;
 const WORK = {
-  rybbon: { name: "Rybbon", top: "w/orbs", short: "One mouse and keyboard for your Mac and PC.", about: "One mouse and keyboard for your Mac and PC. Sound, camera, files and whole screens cross over too.",
-    facts: { Role: "Idea, design, motion and website", Year: "2026" }, link: ["https://rybbon.app", "rybbon.app"],
-    lead: () => `<div class="lead">${lone("w/desk-laptop", 'data-lead')}</div>`,
-    chapters: {
-      "The idea": ["", said({ Why: "I wanted one keyboard and mouse for my MacBook and PC, and to hear both through one pair of wired earphones.", Choice: "Each computer is an orb with its own colour, so you see at a glance where sound or camera goes.", Result: "A free app for Mac and Windows. Sound follows the earphones to the computer you plug them into." })],
-      "Try the app": ["Place each screen as it stands on your desk. Move the laptop to the other side, and the cursor crosses there.", '<div class="app"></div>'],
-      "What crosses over": ["", shots(
-        pic("w/files-dark", { c: "c6 f", cap: "<b>Files</b>Drop files or a whole folder on a computer. They arrive in its Downloads folder." }),
-        pic("w/sound-dark", { c: "c6 f", cap: "<b>Sound</b>Hear your PC through the MacBook’s earphones, or the other way round." }),
-        pic("w/camera-dark", { c: "c6 f", cap: "<b>Camera</b>Use the MacBook’s camera in a call on Windows. It is only on while a program uses it." }),
-        pic("w/scenes-dark", { c: "c6 f", cap: "<b>Scenes</b>Set where sound and the microphone go for calls, work and films, in one press." }))],
-      "Then and now": ["It began as Sidestep, with flat cards of colour. In Rybbon they are orbs. Drag the line to compare.", `<div class="versus"><img src="/w/scenes-dark.webp" width="1920" height="1200" loading="lazy" alt="Scenes in Rybbon today"><img src="/w/first-scenes.webp" width="1920" height="1200" loading="lazy" alt="Scenes in the first version, Sidestep"><input type="range" min="0" max="100" step=".1" value="50" aria-label="How much of the first version is seen"></div><p class="ends"><span>First version, Sidestep</span><span>Today, Rybbon</span></p>`],
-      "Website": ["rybbon.app lets you use each feature as you read. On a phone it has its own form, with the same orbs to press.", shots(pic("w/website-dark"), ...["w/phone-0", "w/phone-1", "w/phone-2"].map((f) => pic(f, { c: "c4" })))],
-    } },
-  amplify: { name: "Amplify", top: "m/0", short: "A trend forecast magazine about dressing loud.", about: "A trend forecast magazine for spring and summer 2027, about dressing loud.",
-    facts: { Role: "Everything: concept, trends, writing, layouts and cover", Year: "November 2025" },
-    lead: () => '<div class="lead deck"><div class="sheets"></div><div class="turn"><button type="button" aria-label="Previous spread">←</button><output></output><button type="button" aria-label="Next spread">→</button></div></div>',
-    chapters: {
-      "The idea": ["", said({ Why: "A trend forecasting project: what will people wear in spring and summer 2027? My answer is maximalism.", Choice: "The magazine is as loud as the clothes in it, with whole pages of red, blue and yellow and large script titles.", Result: "Four trends, each followed from its prints to its silhouettes, textures and fabrics." })],
-      "Floral Frenzy": ["", spreads(2, 6)], "Hyper Color Pop": ["", spreads(6, 11)], "Dreamform Exaggerations": ["", spreads(11, 15)], "Jungle Chaos": ["", spreads(15, 18)],
-    } },
-  inkmation: { name: "Inkmation", top: "k/p6", short: "Branding for a creative event.", about: "Branding for a creative event about illustration, animation and visual storytelling. It grew from one idea: every great story begins with a single stroke of ink.",
-    facts: { Role: "Event branding", With: "With Kunal Kachwaha", At: "At Tetrix", Year: "2026" },
-    lead: () => `<div class="lead board">${lone("k/p6", "data-lead")}${stick("k/s11", 15, 21, 25, -5)}${stick("k/s01", 85, 17, 22, 5)}${stick("k/s05", 11, 55, 16, 4)}${stick("k/s04", 88, 50, 18, -6)}${stick("k/s17", 17, 85, 21, -3)}${stick("k/s14", 82, 82, 21, 4)}</div>`,
-    chapters: {
-      "The idea": ["", said({ Challenge: "Give an illustration and animation event one visual voice across every touchpoint.", Outcome: "A logo, mascot, event graphics, merch and promotions that all start from a single stroke of ink." })],
-      "Identity": ["The logo in a wide and a tall form, six colours, and the typeface Armfight.", `<div class="marks">${["a", "b", "c"].map((n) => `<img src="/k/logo-${n}.svg" alt="The Inkmation logo" loading="lazy">`).join("")}</div><ul class="inks">${[["Sky orange", "#F99300"], ["Rusty brown", "#A33614", 1], ["Citric citron", "#FEFFC3"], ["Sporty brown", "#462C25", 1], ["Matte blue-green", "#53B3A3"], ["White", "#FFFFFF"]].map(([n, c, w]) => `<li style="background:${c}${w ? ";color:#fff" : ""}">${n}<br>${c}</li>`).join("")}</ul>${shots(pic("k/cover"))}`],
-      "Posters": ["Two main posters, and eight for calls and announcements.", shots(...["p0", "p1"].map((f) => pic("k/" + f, { c: "c6" })), ...["p6", "p3", "p4", "p5", "p7", "p8", "p9", "p10"].map((f) => pic("k/" + f, { c: "c3" })))],
-      "Passes": ["One drawing, with a colour for each role.", shots(...[0, 1, 2, 3].map((n) => pic("k/i" + n, { c: "c3" })))],
-      "Stickers": ["Eighteen, with Zizi, Chrome and the Tetrix logo.", `<div class="set">${PIECES.filter((p) => /^k\/s\d/.test(p.f)).map((p) => pic(p.f)).join("")}</div>`],
-      "The event": ["24 and 25 January 2026, at Collative in Saket.", shots(pic("k/ew"), pic("k/ef", { c: "c4" }), pic("k/eg", { c: "c4" }), pic("k/ec", { c: "c4" }), pic("k/ea", { c: "c6 f" }), pic("k/eb", { c: "c6 f" }))],
-    } },
-  rove: { name: "Rove", top: "t/home", short: "A transit app for getting across Delhi.", about: "Rove is a Delhi metro and bus app concept that brings planning, ticketing and live updates into one clear, accessible user experience.",
-    facts: { Role: "From wireframes to finished screens", Kind: "Personal project" },
-    lead: () => `<div class="lead scene">${lone("t/home", "data-lead").replace("pic", "phone pic")}${[["t/route", 15.5, 24, 37], ["t/delay", 84.5, 35, 37], ["t/ticket", 18, 69, 28], ["t/map", 84.5, 74, 37]].map(([f, x, y, w]) => `<img class="card" src="${full(f)}" alt="${BY[f].n}" style="--x:${x};--y:${y};--w:${w}">`).join("")}</div>`,
-    chapters: {
-      "The idea": ["", said({ Problem: "A daily commute can mean checking one place for metro routes, another for bus numbers, and queuing to top up a card. We assume the friction comes from switching between tools, comparing fares by hand and hearing about delays too late. These are design assumptions, still to be tested with commuters.", Hypothesis: "If routes, fares, tickets, recharge and delay alerts live in one app, with large quick actions, a clear route comparison and step-by-step journey details, commuters will plan and pay with less effort and less uncertainty." })],
-      "The journey": ["From choosing where to go to scanning the ticket at the gate, in five steps.", `<div class="steps">${[["Plan the trip", "Choose start, destination, time and preferences."], ["Compare routes", "By time, fare, distance and number of changes."], ["Check the journey", "Follow each walk, ride and interchange."], ["Book the ticket", "Set passengers, pick a payment method and slide to pay."], ["Ride with a QR ticket", "Scan it at the gate or save it to the phone wallet."]].map(([n, t], i) => pic(`t/step-${i + 1}`, { cap: `<b>${n}</b>${t}` })).join("")}</div>`],
-      "Wireframes": ["The layout skeleton of the key screens.", shots(pic("t/11"))],
-      "Identity": ["", shots(pic("t/5", { c: "c6 f" }), pic("t/6", { c: "c6 f" }), pic("t/12", { c: "c6 f" }), pic("t/13", { c: "c6 f" }))],
-      "On the phone": ["", shots(pic("t/15"), pic("t/17"), pic("t/19", { c: "c6 f" }), pic("t/0", { c: "c6 f" }))],
-    } },
+  rybbon: { name: "Rybbon", facts: { Role: "Idea, design, motion and website", Year: "2026" }, kinds: ["Motion", "Visual", "Product"], short: "One mouse and keyboard for your Mac and PC. Sound, camera and files cross over too.", about: "One mouse and keyboard for your Mac and PC. Sound, camera, files and whole screens cross over too.", link: '<a href="https://rybbon.app" target="_blank" rel="noopener">rybbon.app</a>', shots: [
+    '<div data-part="desks"></div>',
+    idea("I wanted one keyboard and mouse for my MacBook and PC, and to hear both through one pair of wired earphones.", "Each computer is an orb with its own colour, so you see at a glance where sound or camera goes.", "A free app for Mac and Windows. Sound follows the earphones to the computer you plug them into."),
+    part("Then and now", "It began as Sidestep, with flat cards of colour. In Rybbon they are orbs. Drag the line to compare."), '<div data-part="versions"></div>',
+    part("Try the app", TOUR.desk),
+    `<div class="tour"><div class="hold"><div class="tabs">${Object.keys(TOUR).map((page) => `<button data-page="${page}" aria-pressed="${page === "desk"}">${page}</button>`).join("")}</div><div class="window"></div></div></div>`,
+    part("User journey", "From installing it to the first call across two computers."), '<div class="journey" data-part="journey"></div>',
+    part("Features", "Files, sound, the camera and more. Drag or press to try."), `<ul class="feats">${[cell("Send files", "Files and folders go straight across your own network, and nothing is uploaded. Drag an orb into the ring, or press it.", "send", "wide"),
+      cell("Share sound", "Hear one computer through the other’s earphones. The microphone can cross too. Press the button to swap them.", "sound", ""),
+      cell("Share camera", "Use the MacBook’s camera in a call on Windows. While it is on, the two orbs melt into one.", "camera", ""),
+      cell("Switch scenes", "One press sets where sound and microphone go, for a call, work or a film. Three are ready, and you can add your own.", "scenes", "wide")].join("")}</ul><ul class="more" data-part="more"></ul>`,
+    part("Privacy", "Your computers talk to each other directly, and only to the ones you paired."), '<div data-part="vault"></div>',
+    part("Website", "rybbon.app lets you use each feature as you read. On a phone it has its own form, with the same orbs to press."), `<div class="show">${shot("website-dark", "The first screen of rybbon.app")}` +
+    `<div class="phones">${["The website on a phone", "Sending files, on a phone", "Sharing sound, on a phone"].map((about, i) => `<div class="phone"><img src="w/phone-${i}.webp" alt="${about}"></div>`).join("")}</div></div>`,
+    part("Design system", "The app and the website share one set of colours, text, space and parts, kept in Figma."), '<div class="system" data-part="system"></div>'] },
+  amplify: { name: "Amplify", facts: { Role: "Everything: concept, trends, writing, layouts and cover", Year: "November 2025" }, kinds: ["Motion", "Visual"], short: "A trend forecast magazine for spring and summer 2027, about dressing loud.", about: "A trend forecast magazine for spring and summer 2027, about dressing loud. Drag or press a page to turn it, or scroll down to see them all.", shots: ['<div class="mag"></div>', idea("A trend forecasting project: what will people wear in spring and summer 2027? My answer is maximalism.", "The magazine is as loud as the clothes in it, with whole pages of red, blue and yellow and large script titles.", "Four trends, each followed from its prints to its silhouettes, textures and fabrics."), HINT, ...Trends(["Cover and contents", "Creative imagination", "Floral frenzy", "Botanical garden silhouettes", "Texture garden", "Fabric finds", "Hyper color pop", "Color riot", "Chromatic sculptures", "Tactile chromatics", "Fabrics for hyper color pop", "Dreamform exaggerations", "Abstract prints", "Abstracted contours", "Surreal fabric and unreal surfaces", "Jungle chaos", "Wild silhouettes", "Jungle fabric and untamed textures"]
+    .map((about, i) => `<figure class="sheet">${large(`<img src="a/${i}.webp" width="2400" height="1697" loading="lazy" decoding="async" alt="${about}">`)}</figure>`))] },
+  inkmation: { name: "Inkmation", facts: { Role: "Event branding", With: "Kunal Kachwaha", At: "Tetrix", Year: "2026" }, kinds: ["Visual"], short: "Branding for a creative event about illustration, animation and visual storytelling.", about: "Branding for a creative event about illustration, animation and visual storytelling. It grew from one idea: every great story begins with a single stroke of ink.", shots: [HINT, shot("../k/cover", "The Inkmation logo over a wall of drawings"), told("The idea", { Challenge: "Give an illustration and animation event one visual voice across every touchpoint.", Outcome: "A logo, mascot, event graphics, merch and promotions that all start from a single stroke of ink." }), ...Inkmation(part, large)] },
+  rove: { name: "Rove", facts: { Role: "From wireframes to finished screens", Kind: "Personal project" }, kinds: ["Product"], short: "A transit app for quick and easy planning, paying and riding across Delhi.", about: "Rove is a Delhi metro and bus app concept that brings planning, ticketing and live updates into one clear, accessible user experience.", shots: [HINT, long("t", 1920, [["The Rove logo behind the app’s home screen", 1507], ["A transit app for quick and easy planning, paying and riding across Delhi", 2020], ["Simplifying metro and bus travel across Delhi: plan and pay", 1236]]),
+    told("The idea", { Problem: "A daily commute can mean checking one place for metro routes, another for bus numbers, and queuing to top up a card. We assume the friction comes from switching between tools, comparing fares by hand and hearing about delays too late. These are design assumptions, still to be tested with commuters.", Hypothesis: "If routes, fares, tickets, recharge and delay alerts live in one app, with large quick actions, a clear route comparison and step-by-step journey details, commuters will plan and pay with less effort and less uncertainty." }),
+    part("Journey &amp; booking", "From choosing where to go to scanning the ticket at the gate, in five steps."), '<div class="trip" data-part="steps"></div>',
+    long("t", 1920, [["The steps from understanding the task to the prototype, above the home screen", 3290]], 3), long("t", 1920, [["The logo and the app’s navigation bar", 1309], ["Colours and typefaces: Poppins and DM Sans", 956], ["Four opportunity areas", 948], ["The home screen on a phone", 948], ["Solutions, with the route results and the ticket screen", 2430], ["Wire framing: the layout skeleton of the key screens", 368], ["A wall of wireframes", 1328], ["Eighteen icons", 1029], ["The dark splash screen", 1248], ["Splash, log in, home and search", 2704], ["The route results on a phone", 1079]], 5), long("t", 1920, [["Commuting Delhi made easy, with the journey details", 1079], ["Wallet, travel alerts, station details, active trip and profile", 3244], ["The ticket with its QR code", 1440]], 17)] },
 };
-const NAMES = Object.keys(WORK);
-/** What lies in each pile, from the bottom to the top. */
-const HEAPS = { rybbon: ["w/phone-1", "w/ring", "w/desk-laptop", "w/phone-0", "w/scenes-dark", "w/orbs"], amplify: ["m/19", "m/26", "a/2", "m/13", "m/8", "m/0"], inkmation: ["k/s11", "k/p9", "k/s04", "k/p0", "k/zizi", "k/p6"], rove: ["t/12", "t/ticket", "t/13", "t/step-2", "t/route", "t/home"] };
-// Where they lie before that: middle in % of the first screen, and size in % of its width. The words are in the middle.
-const CLOUD = [["w/scenes-dark", 10, 17, 15], ["k/p0", 25.5, 13, 8], ["a/2", 41, 17, 14.5], ["t/route", 57, 10, 11], ["k/s11", 69, 21, 8], ["m/0", 81, 17, 10], ["t/13", 94, 9, 8.5], ["t/home", 4.5, 51, 5.5], ["m/8", 15.5, 54, 9], ["k/s04", 26.5, 42, 5], ["w/ring", 74.5, 51, 7], ["k/p6", 85, 58, 10], ["t/step-2", 95.5, 42, 5], ["k/zizi", 7, 87, 7.5], ["w/orbs", 24, 87, 14], ["m/13", 38, 80, 7.5], ["t/ticket", 48, 89, 5.5], ["w/phone-0", 57, 80, 5.5], ["k/p9", 67, 86, 9], ["t/12", 78, 91, 8], ["m/26", 95, 73, 6.5], ["w/desk-laptop", 90.5, 92, 9]];
-const CLOUD_S = [["w/scenes-dark", 16, 9, 27], ["k/p6", 43, 13, 20], ["m/0", 68, 8, 17], ["t/home", 89, 14, 14], ["t/route", 16, 26, 25], ["k/s04", 40, 31, 13], ["w/phone-0", 62, 25, 12], ["m/13", 86, 34, 18], ["k/p0", 14, 71, 20], ["t/step-2", 37, 75, 13], ["m/8", 61, 70, 19], ["w/ring", 86, 69, 19], ["t/ticket", 12, 92, 15], ["w/orbs", 38, 92, 27], ["k/zizi", 68, 90, 18], ["m/26", 90, 87, 14]];
-const LEAN = [-7, 5, -4, 6, -3, 0];
+// The page about the designer. It opens as a project does, and stands before the first one.
+const ABOUT = { name: "About", facts: { Studying: "Bachelor’s in design, NSUT", "Based in": "Delhi" }, about: "I design brands, magazines, motion and apps. I made Amplify, a whole magazine, and Rybbon, a free app that makes a Mac and a Windows PC work as one.", after: '<div class="ask"><a href="mailto:viveksagars11@gmail.com">Write to me</a><a href="vivek-sagar-resume.pdf" target="_blank" rel="noopener">Resume</a><a href="https://www.linkedin.com/in/vivek-s-58764a26a/" target="_blank" rel="noopener">LinkedIn</a><a href="https://www.behance.net/viveksagar8" target="_blank" rel="noopener">Behance</a></div>', title: "Hi, I’m Vivek", lead: "I’m a visual designer in Delhi, studying design at NSUT.", portrait: '<div class="portrait"><span>Picture soon</span></div>', shots: [
+  `<div class="lists">${[["Experience", [["2023–now", "Motion and video editor", "Freelance, Delhi"], ["2025–now", "Visual designer", "Tetrix, Delhi"]]], ["Education", [["2027", "B.Des.", "Netaji Subhas University of Technology"], ["2022", "Class XII", "St. Mary’s Christian School"]]]].map(([name, lines]) => `<section><h2>${name}</h2><ul>${lines.map((line) => (Array.isArray(line) ? `<li class="when"><small>${line[0]}</small><span>${line[1]}<i>${line[2]}</i></span></li>` : `<li>${line}</li>`)).join("")}</ul></section>`).join("")}</div>`,
+  '<section class="skills"><h2>Skills</h2><ul data-part="skills"></ul></section>',
+  `<section class="likes"><h2>Interests</h2><ul>${["Music", "Movies", "New tech"].map((one) => `<li>${one}</li>`).join("")}</ul></section>`,
+  `<div class="tools"><h2>Tools</h2><ul class="kit">${["Figma", "After Effects", "Illustrator", "Photoshop", "Canva", "Claude"].map((tool) => `<li><button><img src="i/${tool.toLowerCase().replace(" ", "-")}.svg" alt=""><span>${tool}</span></button></li>`).join("")}</ul></div>`] };
+// The page with every piece on it, see wall.js. Its panel lies on top of the four projects.
+const WALL = { name: "Wall", about: `${Wall.many} pieces from four projects, in one place.` };
+const pageOf = (part) => (part === "about" ? ABOUT : part === "wall" ? WALL : WORK[part]);
+// The magazine's pages, front and back of each sheet. Two are plain red.
+const PAGES = Array.from({ length: 38 }, (_, i) => (i === 1 || i === 37 ? null : `m/${i}.webp`));
 
-let dealt = false; // the pieces are dealt once, the first time one comes
-function Home({ signal }) {
-  main.innerHTML = `<div class="home"><div class="cloud" aria-hidden="true"></div><section class="hello"><h1 class="big">Vivek Sagar designs brands, magazines, motion and apps.</h1></section>
-    <section class="piles" aria-label="Projects">${NAMES.map((n) => `<a href="/${n}/" data-pile="${n}"><i></i><h2>${WORK[n].name}</h2><p>${WORK[n].short}</p></a>`).join("")}</section></div>
-    <section class="also"><p class="big">I’m a visual designer in Delhi, studying design at NSUT. <a class="line" href="/about/">About me</a></p><a class="big" href="/everything/"><span class="line">See all ${PIECES.length} pieces</span> <span class="quiet">on one wall</span></a></section>`;
-  const home = $(".home"), layer = $(".cloud"), hello = $(".hello"), words = $("h1", hello), boxes = Object.fromEntries($$(".piles a").map((a) => [a.dataset.pile, { a, box: $("i", a), open: 0, to: 0 }]));
-  const wide = !narrow.matches, places = new Map((wide ? CLOUD : CLOUD_S).map(([f, ...at]) => [f, at])), cards = [];
-  for (const n of NAMES) { const pile = HEAPS[n].filter((f) => places.has(f)); pile.forEach((f, i) => {
-    const p = BY[f], img = Object.assign(new Image(), { src: small(f), alt: "", className: isEdge(p) ? "edge" : "" });
-    layer.append(img);
-    cards.push({ f, p, img, n, i, up: pile.length - 1 - i, at: places.get(f), lean: i === pile.length - 1 ? 0 : LEAN[i % 6], late: ((cards.length * 7) % 11) / 11 });
-  }); }
-  let W, H, end, p = 0, t = dealt || still.matches ? 1 : 0, last = 0, frame = 0, mx = 0, my = 0, gx = 0, gy = 0;
-  const measure = () => {
-    W = home.clientWidth; H = hello.offsetHeight;
-    const top = home.getBoundingClientRect().top;
-    for (const n of NAMES) { const r = boxes[n].box.getBoundingClientRect(); Object.assign(boxes[n], { x: r.left - home.getBoundingClientRect().left + r.width / 2, y: r.top - top + r.height / 2, size: r.width }); }
-    end = Math.max(1, Math.min(document.documentElement.scrollHeight - innerHeight, boxes.rybbon.y - innerHeight * .5));
-    for (const c of cards) { // each keeps its shape; all have about the same area on the pile
-      const s = Math.min(boxes[c.n].size * .8 / Math.sqrt(c.p.w * c.p.h), boxes[c.n].size / c.p.w, boxes[c.n].size * 1.04 / c.p.h) * (c.p.k === "Stickers" || c.p.k === "Details" ? .72 : 1);
-      c.w = c.p.w * s; c.h = c.p.h * s; c.img.style.width = `${c.w}px`; c.img.style.height = `${c.h}px`;
-    }
-  };
-  const goal = () => clamp(scrollY / end);
-  const paint = () => {
-    for (const c of cards) {
-      const pile = boxes[c.n], [cx, cy, cw] = c.at, out = ease(clamp(t * 1.35 - c.late * .35)), k = ease(clamp(p * 1.3 - c.late * .3)), depth = (c.late - .5) * 26 * (1 - k);
-      const s0 = cw / 100 * W / c.w, fan = pile.open * (c.up ? (c.i % 2 ? 1 : -1) * Math.ceil(c.up / 2) : 0);
-      const x = mix(mix(W / 2, cx / 100 * W, out), pile.x + fan * pile.size * .105, k) + mx * depth, y = mix(mix(H / 2, cy / 100 * H, out), pile.y - pile.open * pile.size * .05 + Math.abs(fan) * pile.size * .012, k) + my * depth;
-      const s = mix(mix(s0 * .8, s0, out), 1, k), turn = mix(mix(c.lean * 1.4, 0, out), c.lean + fan * 3.6, k);
-      c.img.style.transform = `translate(${x.toFixed(2)}px,${y.toFixed(2)}px) rotate(${turn.toFixed(2)}deg) scale(${s.toFixed(4)}) translate(-50%,-50%)`;
-    }
-    home.style.setProperty("--names", clamp(p * 3 - 1.7).toFixed(3));
-    words.style.opacity = (clamp(t * 2.6 - 1.6) * clamp(1 - p * 2.6)).toFixed(3);
-  };
-  const run = (now) => {
-    const dt = Math.min(50, now - (last || now - 16)); last = now;
-    const near = (a, b, ms, tiny) => (still.matches || Math.abs(b - a) < tiny ? b : a + (b - a) * (1 - Math.exp(-dt / ms)));
-    if (t < 1) t = Math.min(1, t + dt / 1300);
-    p = near(p, goal(), 95, .0004); mx = near(mx, gx, 220, .002); my = near(my, gy, 220, .002);
-    let moving = t < 1 || p !== goal() || mx !== gx || my !== gy;
-    for (const n of NAMES) { const b = boxes[n]; b.open = near(b.open, b.to, 130, .002); moving ||= b.open !== b.to; }
-    paint();
-    if (moving && !signal.aborted) frame = requestAnimationFrame(run); else frame = last = 0;
-  };
-  const go = () => { if (!signal.aborted) frame ||= requestAnimationFrame(run); };
-  addEventListener("scroll", go, { signal, passive: true });
-  new ResizeObserver((_, me) => { if (signal.aborted) return me.disconnect(); measure(); p = goal(); paint(); go(); }).observe(home);
-  if (wide) addEventListener("pointermove", (e) => { if (e.pointerType !== "mouse" || still.matches) return; gx = e.clientX / W * 2 - 1; gy = e.clientY / innerHeight * 2 - 1; go(); }, { signal, passive: true });
-  for (const b of Object.values(boxes)) { const set = (to) => () => { b.to = to; go(); }; b.a.onpointerenter = (e) => { if (e.pointerType === "mouse") set(1)(); }; b.a.onpointerleave = set(0); b.a.onfocus = () => { if (b.a.matches(":focus-visible")) set(1)(); }; b.a.onblur = set(0); }
-  const settle = () => { measure(); p = goal(); paint(); };
-  if (!dealt && !still.matches) { layer.style.opacity = 0; settle(); Promise.race([Promise.all(cards.map((c) => c.img.decode().catch(() => {}))), new Promise((ok) => setTimeout(ok, 2500))]).then(() => { if (signal.aborted) return; layer.style.opacity = ""; layer.animate([{ opacity: 0 }, { opacity: 1 }], 200); dealt = true; go(); }); }
-  dealt ||= still.matches;
-  return { settle, from: (n) => cards.find((c) => c.f === WORK[n]?.top)?.img };
-}
+// The pages by the colour of their paper. A pile never has the same one twice.
+const COLOURS = { white: [2, 3, 4, 5, 7, 10, 11, 14, 15, 17, 20, 21, 22, 25, 27, 32, 33, 35, 36], blue: [6, 18, 23, 28, 29, 34], red: [8, 13, 26, 30], yellow: [9, 19, 24, 31] };
 
-const ORDERS = { Mixed: null, Project: "s", Colour: "c", Kind: "k" };
-const KINDS = ["Posters", "Magazine", "Screens", "Stickers", "Passes", "Identity", "Details", "Photos"];
-function Everything({ signal }) {
-  let order = history.state?.order in ORDERS ? history.state.order : "Mixed";
-  main.innerHTML = `<h1 class="skip">Everything</h1><div class="wall-head" role="group" aria-label="Order">${Object.keys(ORDERS).map((o) => `<button type="button" aria-pressed="${o === order}">${o}</button>`).join("")}<span>${PIECES.length} pieces</span></div><div class="wall"></div>`;
-  const wall = $(".wall"), mixed = PIECES.map((p, i) => [((i * 61) % 103 * 37) % 103, p]).sort((a, b) => a[0] - b[0]).map(([, p]) => p);
-  const tiles = new Map(mixed.map((p) => { const b = Object.assign(document.createElement("button"), { type: "button", innerHTML: `<img src="${small(p.f)}" alt="${WORK[p.s].name}: ${p.n}" decoding="async"${isEdge(p) ? ' class="edge"' : ""}>` }); b.dataset.open = p.i; return [p, b]; }));
-  wall.append(...tiles.values());
-  const lay = () => {
-    const W = wall.clientWidth, gap = W < 600 ? 8 : 14, row = clamp(W * .1, 92, 190), key = ORDERS[order];
-    const groups = key === "s" ? NAMES.map((n) => [WORK[n].name, mixed.filter((p) => p.s === n).sort((a, b) => KINDS.indexOf(a.k) - KINDS.indexOf(b.k) || a.i - b.i)]) : key === "k" ? KINDS.map((k) => [k, PIECES.filter((p) => p.k === k)]) : [["", key ? [...PIECES].sort((a, b) => a.c - b.c) : mixed]];
-    let y = 0; $$("h2", wall).forEach((h) => h.remove()); const seq = [];
-    for (const [name, all] of groups) {
-      if (name) { const h = document.createElement("h2"); h.innerHTML = `${name}<small>${all.length}</small>`; h.style.top = `${y}px`; wall.append(h); if (!still.matches) h.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 400, delay: 350, fill: "backwards" }); y += 38; }
-      for (let i = 0; i < all.length;) { // rows that fill the width; the last one keeps its height
-        let j = i, sum = 0; while (j < all.length && sum * row + (j - i - 1) * gap < W) sum += clamp(all[j].w / all[j].h, .4, 2.6), j++;
-        const all_h = (W - (j - i - 1) * gap) / sum, h = j === all.length && all_h > row * 1.1 ? Math.min(row, all_h) : all_h; let x = 0;
-        for (; i < j; i++) { const w = clamp(all[i].w / all[i].h, .4, 2.6) * h; Object.assign(tiles.get(all[i]).style, { left: `${x}px`, top: `${y}px`, width: `${w}px`, height: `${h}px` }); seq.push(tiles.get(all[i])); x += w + gap; }
-        y += h + gap;
-      }
-      y += name ? 46 : 0;
-    }
-    wall.style.height = `${y}px`; wall.order = seq;
-  };
-  let wide = 0;
-  new ResizeObserver((_, me) => { if (signal.aborted) return me.disconnect(); if (wall.clientWidth !== wide) { wide = wall.clientWidth; lay(); wall.append(...wall.order); } }).observe(wall);
-  $(".wall-head").onclick = ({ target }) => {
-    if (!(target.textContent in ORDERS) || target.textContent === order) return;
-    order = target.textContent; history.replaceState({ ...history.state, order }, "");
-    for (const b of $$(".wall-head button")) b.setAttribute("aria-pressed", b === target);
-    const old = new Map([...tiles.values()].map((b) => [b, b.getBoundingClientRect()]));
-    scrollTo(0, 0); lay();
-    const now = new Map([...tiles.values()].map((b) => [b, b.getBoundingClientRect()]));
-    wall.append(...wall.order); // so that Tab goes the same way as the eye
-    if (still.matches) return;
-    for (const [b, a] of old) { const z = now.get(b); if ((a.bottom < 0 || a.top > innerHeight) && (z.bottom < 0 || z.top > innerHeight)) continue; // only what is seen moves
-      const from = (r) => clamp(r.top, -300, innerHeight + 300);
-      b.animate([{ transform: `translate(${a.left - z.left}px,${from(a) - from(z) + (from(z) - z.top)}px) scale(${a.width / z.width},${a.height / z.height})`, transformOrigin: "0 0" }, { transform: `translate(0,${from(z) - z.top}px)`, transformOrigin: "0 0" }], { duration: 850, easing: EASE, delay: clamp(z.left / innerWidth) * 90, fill: "backwards" }); }
-  };
-  wide = wall.clientWidth; lay(); wall.append(...wall.order);
-  return {};
+/* One way of moving on the whole site: softly off, and a long way to its rest. soft() is the same curve as a number. */
+const SOFT = "cubic-bezier(.3, 0, .1, 1)", soft = (x) => { let low = 0, high = 1; for (let i = 0; i < 20; i++) { const u = (low + high) / 2; if (.9 * u * (1 - u) ** 2 + .3 * u * u * (1 - u) + u ** 3 < x) low = u; else high = u; } return 3 * low * low * (1 - low) + low ** 3; };
+const NAMES = Object.keys(WORK), TOTAL = NAMES.length, MAIL = "mailto:viveksagars11@gmail.com";
+// A phone in a small film: pieces of the app one by one, then the page of the project itself comes up and stays (peep). Each piece has its second, place and size.
+const PIECES = [["map", .1, 112, 318, 262, 96], ["ticket", .4, 178, 402, 192, 281], ["train", .5, 16, 292, 222, 67], ["route", .8, 128, 470, 246, 85], ["delay", 1.2, 34, 388, 186, 79], ["diverted", 1.4, 52, 540, 190, 80]];
+const picture = (name, x, y, wide, high) => `<image href="t/${name}.webp" x="${x}" y="${y}" width="${wide}" height="${high}"/>`;
+const PHONE = `<div class="main hand"><svg viewBox="0 0 512 1054" aria-hidden="true">
+  <defs><linearGradient id="metal"><stop stop-color="#7d9cc0"/><stop offset=".012" stop-color="#4f7fb0"/><stop offset=".988" stop-color="#4f7fb0"/><stop offset="1" stop-color="#7d9cc0"/></linearGradient><clipPath id="glass"><rect width="390" height="844" rx="44"/></clipPath></defs>
+  <path d="M-5 216q0-3 3-3h6v37h-6q-3 0-3-3zM-5 292q0-3 3-3h6v74h-6q-3 0-3-3zM-5 391q0-3 3-3h6v75h-6q-3 0-3-3zM517 317q0-3-3-3h-6v127h6q3 0 3-3z" fill="#8fa6c4"/>
+  <rect width="512" height="1054" rx="78" fill="url(#metal)"/><rect x="6" y="6" width="500" height="1042" rx="72"/>
+  <g transform="translate(24 25) scale(1.19)"><g clip-path="url(#glass)">${PIECES.map(([name, , ...place]) => picture(name, ...place)).join("")}</g></g></svg>
+  <div class="peep"><div></div></div><svg viewBox="0 0 512 1054" aria-hidden="true"><path d="M154 20h204v5q-6 0-6 6v10a24 24 0 0 1-24 24H184a24 24 0 0 1-24-24V31q0-6-6-6z"/><rect x="215" y="11" width="82" height="5" rx="2.5" fill="#1b1b1d"/><circle cx="186" cy="40" r="7" fill="#101820"/><circle cx="186" cy="40" r="2.5" fill="#34566e"/></svg></div>`;
+// The one thing on each slide: the project's main screen, or the magazine's pages in a pile.
+/* A laptop as a real thing in space: a base with keys, a lid that turns on its hinge, and both are a pile of thin plates, so that they have an edge. */
+const KEYS = [["esc", 1.5], ..."F1 F2 F3 F4 F5 F6 F7 F8 F9 F10 F11 F12".split(" ").map((k) => [k, 1]), ["", 1]], ROWS = [KEYS,
+  [..."` 1 2 3 4 5 6 7 8 9 0 - =".split(" ").map((k) => [k, 1]), ["delete", 1.5]], [["tab", 1.5], ..."QWERTYUIOP[]\\".split("").map((k) => [k, 1])],
+  [["caps lock", 1.8], ..."ASDFGHJKL;'".split("").map((k) => [k, 1]), ["return", 1.7]], [["shift", 2.3], ..."ZXCVBNM,./".split("").map((k) => [k, 1]), ["shift", 2.2]],
+  [["fn", 1], ["control", 1], ["option", 1], ["command", 1.25], ["", 5.25], ["command", 1.25], ["option", 1], ["", .92], ["", .92], ["", .91]]];
+const typed = ROWS.map((keys, row) => { // each row is 14.5 keys wide
+  let x = 0;
+  const high = row ? 54 : 34, y = row ? 44 + (row - 1) * 60 : 4;
+  return keys.map(([name, wide]) => {
+    const w = wide * 1000 / 14.5, left = x, one = name.length === 1;
+    x += w;
+    return `<rect x="${(left + 3).toFixed(1)}" y="${y}" width="${(w - 6).toFixed(1)}" height="${high}" rx="8" fill="url(#key)"/>${name ? `<text x="${(left + w / 2).toFixed(1)}" y="${y + high / 2 + (one ? 7 : 4)}" font-size="${one ? 20 : row ? 11 : 12}">${name === "&" ? "&amp;" : name}</text>` : ""}`;
+  }).join("");
+}).join("");
+const plates = (n, name) => Array.from({ length: n }, (_, i) => `<i class="${name}" style="--n:${i}"></i>`).join("");
+const LAPTOP = `<div class="main lap"><div class="body">
+  <div class="base">${plates(18, "slab")}<div class="deck"><svg viewBox="0 0 1200 800" aria-hidden="true"><defs><linearGradient id="key" x2="0" y2="1"><stop stop-color="#26282c"/><stop offset="1" stop-color="#141518"/></linearGradient><pattern id="holes" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="4.5" cy="4.5" r="1.7" fill="#2b2d31"/></pattern></defs>
+    <rect x="34" y="62" width="50" height="352" fill="url(#holes)"/><rect x="1116" y="62" width="50" height="352" fill="url(#holes)"/>
+    <rect x="93" y="56" width="1014" height="362" rx="14" fill="#0b0c0d"/><g transform="translate(100 60)" fill="#c9ccd1" text-anchor="middle">${typed}</g>
+    <rect x="368" y="452" width="464" height="306" rx="16" fill="#5a5d63" stroke="#46494e" stroke-width="2"/><rect x="370" y="454" width="460" height="302" rx="15" fill="url(#pad)"/><defs><linearGradient id="pad" x2="1" y2="1"><stop stop-color="#6e7278"/><stop offset="1" stop-color="#5c5f65"/></linearGradient></defs></svg><div class="shine"></div></div></div>
+  <div class="lid"><div class="back"></div>${plates(4, "slab")}<div class="front"><div class="screen"><img src="w/desk-laptop.webp" srcset="w/desk-laptop-small.webp 1440w, w/desk-laptop.webp 2880w" sizes="(max-width: 665px) 90vw, 60vw" alt=""></div><div class="dim"></div></div></div></div></div>`;
+/* Stickers that land one by one: place of the middle and turn, first on a wide slide, then on a high one, and the size of each. They are small files, so none is shown larger than it is. */
+const STICKERS = [["desk", 76, 32, 47, 9, 73, 28, 58], ["eye", 29, 25, 38, -11, 34, 22, 48], ["busy", 50, 47, 51, -5, 45, 47, 74], ["tetrix", 80, 70, 35, 8, 78, 66, 44], ["ears", 21, 56, 31, -9, 18, 65, 37], ["club", 62, 79, 31, 12, 80, 85, 34], ["drawer", 42, 80, 30, -8, 48, 71, 35]];
+const GOODS = `<div class="main goods">${STICKERS.map(([name, x, y, wide, turn, x2, y2, wide2], i) => `<img src="k/${name}.webp" alt="" data-at="${.1 + i * .45}" style="--x:${x}%;--y:${y}%;--w:${wide}cqmin;--x2:${x2}%;--y2:${y2}%;--w2:${wide2}cqmin;--r:${turn}deg;--far:${.5 + i * .4}">`).join("")}</div>`;
+const MAIN = { wall: Wall.panel, rybbon: LAPTOP, amplify: '<div class="pile"></div>', inkmation: GOODS, rove: PHONE };
+/** What a page starts with: its title, its facts and its pictures. */
+function opening(part) {
+  const { name, kinds, about, facts, link = "", after = "", shots } = pageOf(part);
+  if (part === "wall") return `<header><h1>Wall</h1></header><div class="orders-bar"><div class="orders" role="group" aria-label="Order"></div><span>${Wall.many} pieces</span></div><div class="wall"></div>`;
+  if (part === "about") return `<header class="me"><div class="facts"><h1>${ABOUT.title}</h1><p>${ABOUT.lead}</p><p>${about}</p>${after}</div>${ABOUT.portrait}</header><div class="shots">${shots.join("")}</div>`;
+  return `<header>${LOGOS[part] ? `<h1 class="logo">${logo(part)}</h1>` : `<h1>${name}</h1>`}<div class="facts"><p>${about}</p>${link}<dl>${Object.entries({ ...(kinds && { Work: kinds.join(", ") }), ...facts }).map(([what, value]) => `<div><dt>${what}</dt><dd>${value}</dd></div>`).join("")}</dl>${after}</div></header><div class="shots">${shots.join("")}</div>`;
 }
+const quiet = matchMedia("(prefers-reduced-motion: reduce)"), body = document.body;
+const find = (what) => document.querySelector(what);
+const slides = find(".slides"), piece = find(".piece"), menu = find(".menu"), list = find(".list"), cta = find(".cta"), title = find(".title"), tuck = find(".tuck");
+let at = 0, here = "", magazine = null, running = null; // which slide is in front (the home page from the start), and which project is open
 
-function Project({ signal, name }) {
-  const w = WORK[name], next = NAMES[(NAMES.indexOf(name) + 1) % NAMES.length], heap = HEAPS[next].filter((f) => !isClear(BY[f]));
-  const id = (t) => t.toLowerCase().replace(/ /g, "-");
-  main.innerHTML = `<article class="project"><header class="tell"><h1><img src="/l/${name}.svg" alt="${w.name}"></h1><p>${w.about}</p><dl>${Object.entries(w.facts).map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join("")}</dl>${w.link ? `<a class="line" href="${w.link[0]}" target="_blank" rel="noopener">${w.link[1]}</a>` : ""}<nav aria-label="On this page">${Object.keys(w.chapters).map((t) => `<a href="#${id(t)}">${t}</a>`).join("")}</nav></header>
-    <div>${w.lead()}${Object.entries(w.chapters).map(([t, [p, html]]) => `<section class="chapter" id="${id(t)}"><h2>${t}</h2>${p ? `<p>${p}</p>` : ""}${html}</section>`).join("")}</div></article>
-    <a class="next" href="/${next}/" data-pile="${next}"><i aria-hidden="true">${[heap.at(-2), heap.at(-3), WORK[next].top].map((f) => `<img src="${small(f)}" alt="" loading="lazy" width="${BY[f].w}" height="${BY[f].h}">`).join("")}</i><p class="quiet">Next</p><h2>${WORK[next].name}</h2></a>`;
-  const parts = $$(".chapter"), links = $$(".tell nav a");
-  const mark = () => { const at = parts.findLastIndex((s) => s.getBoundingClientRect().top < innerHeight * .45); links.forEach((a, i) => (i === at ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current"))); };
-  addEventListener("scroll", mark, { signal, passive: true });
-  $(".tell nav").onclick = (e) => { const a = e.target.closest("a"); if (!a) return; e.preventDefault(); $(a.hash).scrollIntoView({ behavior: still.matches ? "auto" : "smooth" }); };
-  if (name === "rybbon") App($(".app"), signal);
-  if (name === "amplify") Deck($(".deck"), signal);
-  if (name === "inkmation") Board($(".board"));
-  const range = $(".versus input"); if (range) range.oninput = () => range.parentNode.style.setProperty("--at", `${range.value}%`);
-  return { lead: () => $("[data-lead] img") ?? $(".sheets [data-front]") };
-}
-/** Rybbon itself, with two made-up computers in it. It loads when one comes near, and rests while out of sight. */
-function App(place, signal) {
-  const frame = Object.assign(document.createElement("iframe"), { title: "Rybbon, running on this page with two made-up computers" });
-  let near = false, scale = 1; place.append(frame);
-  const tell = () => frame.contentDocument?.readyState === "complete" && frame.contentWindow.demo?.seen(near, scale);
-  const sized = new ResizeObserver(() => { const wide = place.clientWidth, across = wide < 600 ? wide : Math.max(1400, wide); scale = wide / across; Object.assign(frame.style, { width: `${across}px`, height: `${place.clientHeight / scale}px`, transform: `scale(${scale})` }); tell(); });
-  const seen = new IntersectionObserver((all) => { near = all.at(-1).isIntersecting; if (near && !frame.src) frame.src = "/app/demo/index.html"; tell(); }, { rootMargin: "300px" });
-  frame.onload = tell; sized.observe(place); seen.observe(place);
-  signal.addEventListener("abort", () => { sized.disconnect(); seen.disconnect(); });
-}
-/** The spreads of Amplify on a stack. The front one is lifted off, and goes to the back. */
-function Deck(place, signal) {
-  const box = $(".sheets", place), out = $("output", place), [back, forth] = $$(".turn button", place), N = 18, DEEP = 4;
-  let at = 0, busy = null;
-  const rest = (d) => ({ transform: `translateY(${-d * 3.1}%) scale(${1 - d * .045})`, opacity: d < DEEP ? 1 : 0 });
-  const sheet = (n, d) => { const p = BY[`a/${n}`], b = Object.assign(document.createElement("button"), { type: "button", tabIndex: d ? -1 : 0, innerHTML: `<img src="${full(p.f)}" alt="${p.n}" width="2400" height="1697">` }); b.style.backgroundImage = `url(${small(p.f)})`; Object.assign(b.style, rest(d), { zIndex: 10 - d }); if (d) b.setAttribute("aria-hidden", true); else b.dataset.front = ""; return b; };
-  const draw = () => { box.replaceChildren(...Array.from({ length: DEEP + 1 }, (_, d) => sheet((at + d) % N, d))); out.textContent = `${BY[`a/${at}`].n}, ${at + 1} of ${N}`; };
-  const turn = (by) => {
-    if (busy) { busy.forEach((a) => a.finish()); }
-    const old = [...box.children];
-    if (still.matches) { at = (at + by + N) % N; return draw(); }
-    const away = { transform: "translate(-5%, -86%) rotate(-5deg)", opacity: 0 }, how = { duration: 620, easing: EASE, fill: "both" };
-    let moves;
-    if (by > 0) { old[0].style.zIndex = 20; moves = old.map((b, d) => b.animate(d ? [rest(d), rest(d - 1)] : [rest(0), { ...away, opacity: 1, offset: .72 }, away], how)); }
-    else { const one = sheet((at + N - 1) % N, 0); one.style.zIndex = 20; box.prepend(one); moves = [one.animate([away, { ...away, opacity: 1, offset: .2 }, rest(0)], how), ...old.map((b, d) => b.animate([rest(d), rest(d + 1)], how))]; }
-    at = (at + by + N) % N; out.textContent = `${BY[`a/${at}`].n}, ${at + 1} of ${N}`;
-    busy = moves; moves[0].onfinish = () => { if (busy === moves) { busy = null; const has = box.contains(document.activeElement); draw(); if (has) box.firstChild.focus({ preventScroll: true }); } };
-  };
-  back.onclick = () => turn(-1); forth.onclick = () => turn(1);
-  let from = null;
-  box.onpointerdown = (e) => { from = e.clientX; };
-  box.onclick = (e) => { const d = e.detail ? e.clientX - from : 0; turn(d > 30 ? -1 : 1); };
-  box.addEventListener("pointercancel", () => { from = null; }, { signal });
-  let x0 = 0, y0 = 0; box.addEventListener("touchstart", (e) => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true, signal });
-  box.addEventListener("touchend", (e) => { const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5) { e.preventDefault(); turn(dx < 0 ? 1 : -1); } }, { signal });
-  addEventListener("keydown", (e) => { if ($("dialog[open]") || scrollY > innerHeight * .6) return; if (e.key === "ArrowRight") turn(1); if (e.key === "ArrowLeft") turn(-1); }, { signal });
-  draw();
-}
-/** Stickers that a mouse can pick up and move. */
-function Board(place) {
-  let top = 6;
-  place.onpointerdown = (e) => {
-    const s = e.target.closest(".stick"); if (!s || e.pointerType !== "mouse") return;
-    const r = place.getBoundingClientRect(), x = +s.style.getPropertyValue("--x"), y = +s.style.getPropertyValue("--y");
-    s.setPointerCapture(e.pointerId); s.classList.add("held"); s.style.zIndex = ++top;
-    s.onpointermove = (m) => { s.style.setProperty("--x", clamp(x + (m.clientX - e.clientX) / r.width * 100, 3, 97)); s.style.setProperty("--y", clamp(y + (m.clientY - e.clientY) / r.height * 100, 3, 97)); };
-    s.onlostpointercapture = () => { s.classList.remove("held"); s.onpointermove = null; };
-  };
-}
+slides.innerHTML = '<section class="slide hero"><div><h1 class="greeting"><span>Hi, I’m Vivek,</span> <span>a visual designer</span> <span>based in Delhi.</span></h1></div></section>'
+  + NAMES.map((n, i) => `<section class="slide panel" aria-label="${WORK[n].name}" style="z-index: ${i + 1}"><div><p class="corner"><span>(${i + 1})</span> ${WORK[n].kinds.join(", ")}</p>${MAIN[n]}<div class="intro"><h2>${WORK[n].name}</h2><p>${WORK[n].short} <a href="#${n}">View project <svg viewBox="0 0 11 8" fill="none" stroke="currentColor" aria-hidden="true"><path d="M0 4h10M7 1l3 3-3 3"/></svg></a></p></div></div></section>`).join("")
+  + `<section class="slide panel" aria-label="Wall" style="z-index: ${TOTAL + 1}"><div><p class="corner"><span>(${TOTAL + 1})</span> All projects</p>${MAIN.wall}<div class="intro"><h2>Wall</h2><p>${WALL.about} <a href="#wall">See the wall <svg viewBox="0 0 11 8" fill="none" stroke="currentColor" aria-hidden="true"><path d="M0 4h10M7 1l3 3-3 3"/></svg></a></p></div></div></section>`;
+const all = [...slides.children], pile = find(".pile"), piled = [...slides.children].indexOf(pile.closest(".slide"));
+find(".list ol").innerHTML = NAMES.map((n, i) => `<li><a href="#${n}"><span>0${i + 1}</span>${WORK[n].name}<img src="bar-${n}.webp" alt="" loading="lazy" draggable="false"></a></li>`).join("");
+/** The menu: a card for each page, see deck.js */
+const CARDS = [["home", "Home"], ...NAMES.map((n) => [n, WORK[n].name]), ["wall", "Wall"], ["about", "About"]];
+menu.innerHTML = `<nav class="shelf" aria-label="Pages">${CARDS.map(([n, name], i) => `<a class="card" href="#${n === "home" ? "" : n}"${n === "home" ? " data-home" : ""}><span class="held"><span class="look">${n === "about" ? `<span class="who"><span>${ABOUT.about}</span>${Object.entries(ABOUT.facts).map(([what, value]) => `<small>${what}</small><span>${value}</span>`).join("")}</span>` : i ? '<span class="view"></span>' : '<span class="reeled"></span><span class="says"></span>'}</span><span class="name"><b>${name}</b></span>${WORK[n] ? `<i>0${i}</i>` : ""}</span></a>`).join("")}</nav>`;
+const deck = Deck(menu, () => here ? [piece, find(".side")] : [slides, find(".side")], () => here ? CARDS.findIndex(([n]) => n === here) : at, (...given) => hang(...given));
 
-function About() {
-  const list = (name, lines, more = "") => `<section class="${more}"><h2>${name}</h2><ul>${lines.join("")}</ul></section>`, line = ([a, b, c]) => `<li><span>${a}</span>${b}<span>${c}</span></li>`;
-  main.innerHTML = `<div class="about"><h1 class="big">Hi, I’m Vivek. I’m a visual designer in Delhi, studying design at NSUT. <span class="quiet">I design brands, magazines, motion and apps. I made <a href="/amplify/">Amplify</a>, a whole magazine, and <a href="/rybbon/">Rybbon</a>, a free app that makes a Mac and a Windows PC work as one.</span></h1><div class="rows">
-    ${list("Skills", [["Visual design", "visual", "The cover of Rove", "rove"], ["Motion design", "motion", "Rybbon’s website", "rybbon"], ["Video editing", "", "Freelance since 2023"], ["Branding", "branding", "Inkmation, a creative event", "inkmation"], ["Typography", "typography", "Script against thin capitals, in Amplify", "amplify"], ["Layout design", "layout", "A spread from Amplify", "amplify"]].map(([n, p, t, to]) => `<li>${to ? `<a href="/${to}/">` : "<b>"}${n}<small>${t}</small>${p ? `<img src="/s/${p}.webp" alt="" loading="lazy">` : ""}${to ? "</a>" : "</b>"}</li>`), "skills")}
-    ${list("Experience", [["2023–now", "Motion and video editor", "Freelance, Delhi"], ["2025–now", "Visual designer", "Tetrix, Delhi"]].map(line))}
-    ${list("Education", [["2027", "B.Des.", "Netaji Subhas University of Technology"], ["2022", "Class XII", "St. Mary’s Christian School"]].map(line))}
-    ${list("Interests", ["Music", "Movies", "New tech"].map((t) => `<li>${t}</li>`))}
-    <section><h2>Tools</h2><ul class="kit">${["Figma", "After Effects", "Illustrator", "Photoshop", "Canva", "Claude"].map((t) => `<li><img src="/i/${t.toLowerCase().replace(" ", "-")}.svg" alt="">${t}</li>`).join("")}</ul></section></div></div>`;
-  return {};
+let leaves = [], fresh = false; // how each page of the pile lands, and whether they still wait
+/** Another pile: a page of each colour by chance and the cover on top, each lying its own way. */
+function deal() {
+  const any = () => Math.random() * 2 - 1, one = (from) => from.splice(Math.floor(Math.random() * from.length), 1)[0];
+  const rest = Object.keys(COLOURS), last = one(rest.filter((c) => c !== "red")), colours = rest.filter((c) => c !== last); // the cover has a red edge, so the red page never lies right under it
+  const names = [...[1, 2, 3].map(() => one(colours)), last].map((c) => PAGES[one([...COLOURS[c]])]).concat(PAGES[0]);
+  for (const a of leaves) a.cancel();
+  pile.innerHTML = names.map((name, i) => `<div class="leaf" style="--i:${i + 1};--x:${any()};--y:${any() * 5}%;--turn:${25 + any() * 15}deg"><img src="${name}" alt=""></div>`).join("");
+  leaves = [...pile.querySelectorAll("img")].map((img, i) => {
+    // From larger, turned and at one side to its place. It can be seen long before it lies still.
+    const side = any() * 50, turned = any() * 10, frames = Array.from({ length: 41 }, (_, k) => {
+      const at = soft(k / 40), rest = 1 - at;
+      return { opacity: Math.min(1, at * 2.5), transform: `translateX(${side * rest}%) rotate(${turned * rest}deg) scale(${1 + rest / 3})` };
+    });
+    const leaf = img.animate(frames, { duration: 900, delay: 150 + i * 130, endDelay: (4 - i) * 130, fill: "both" });
+    leaf.pause();
+    return leaf;
+  });
+  fresh = true;
 }
-function Lost() {
-  const at = [["s16", 22, 22, 24, -6], ["s10", 78, 20, 24, 5], ["s01", 12, 62, 22, 4], ["s07", 86, 60, 21, -5], ["s15", 34, 84, 24, 3], ["s13", 64, 86, 18, 6], ["s02", 50, 14, 22, -3]];
-  main.innerHTML = `<div class="board lost"><p><span class="big">This page isn’t here.</span><a class="line" href="/">Go to the work</a></p>${at.map(([f, ...a]) => stick("k/" + f, ...a)).join("")}</div>`;
-  Board($(".board")); return {};
+/** The lid of the laptop swings up in one move, and its screen wakes on the way and lights the keys. Going away it shuts again. The parts answer as one animation. */
+function lift(s) {
+  const how = { duration: 1300, delay: 200, easing: SOFT, fill: "both" };
+  const parts = [s.querySelector(".lid").animate([{ transform: "rotateX(-90deg)" }, { transform: "rotateX(14deg)" }], how), s.querySelector(".dim").animate([{ opacity: 1 }, { opacity: 1, offset: .45 }, { opacity: 0 }], how), s.querySelector(".shine").animate([{ opacity: 0 }, { opacity: 0, offset: .45 }, { opacity: 1 }], how)];
+  const each = (what) => (...given) => { for (const part of parts) part[what](...given); };
+  each("pause")();
+  return { play: each("play"), finish: each("finish"), reverse: each("reverse"), set playbackRate(rate) { for (const part of parts) part.playbackRate = rate; }, set currentTime(time) { for (const part of parts) part.currentTime = time; } };
 }
-
-/** One piece, large. It grows out of its place, and goes back into it. */
-const viewer = document.body.appendChild(Object.assign(document.createElement("dialog"), { className: "viewer", innerHTML: '<div class="hold"></div><footer><p></p><button type="button">Previous</button><button type="button">Next</button><button type="button">Close</button></footer>' }));
-let all = [], shown = 0;
-const [prev, next, shut] = $$("button", viewer), hold = $(".hold", viewer);
-const show = (n) => {
-  shown = (n + all.length) % all.length;
-  const p = PIECES[all[shown].dataset.open], img = Object.assign(new Image(), { alt: p.n, width: p.w, height: p.h });
-  const fit = () => { const b = hold.getBoundingClientRect(), s = getComputedStyle(hold), W = b.width - 2 * parseFloat(s.paddingLeft), H = b.height - parseFloat(s.paddingTop) - parseFloat(s.paddingBottom), k = Math.min(W / p.w, H / p.h, 1.25); img.style.width = `${p.w * k}px`; img.style.height = `${p.h * k}px`; };
-  const here = location.pathname.split("/")[1] === p.s;
-  $("p", viewer).innerHTML = `${p.n}${here ? "" : `<a href="/${p.s}/">${WORK[p.s].name}</a>`}`;
-  if (!isClear(p)) img.style.background = `url(${small(p.f)}) center / 100% 100%`;
-  img.src = isClear(p) && !p.big ? small(p.f) : full(p.f); if (isClear(p)) { const f = new Image(); f.src = full(p.f); f.decode().then(() => { img.src = f.src; }, () => {}); }
-  hold.replaceChildren(img); fit(); viewer.fit = fit; return img;
-};
-const flip = (img, to, back) => { const a = to.getBoundingClientRect(), z = img.getBoundingClientRect(); const far = { transform: `translate(${a.left + a.width / 2 - z.left - z.width / 2}px,${a.top + a.height / 2 - z.top - z.height / 2}px) scale(${a.width / z.width},${a.height / z.height})` }; return img.animate(back ? [{ transform: "none" }, far] : [far, { transform: "none" }], { duration: 480, easing: EASE, fill: back ? "forwards" : "none" }); };
-const pictureOf = (b) => $("img", b);
-function open(b) {
-  all = $$("[data-open]", b.closest(".wall, .project")); viewer.showModal(); document.documentElement.style.overflow = "hidden";
-  const img = show(all.indexOf(b)); history.pushState({ ...history.state, viewer: true }, "");
-  if (!still.matches) { flip(img, pictureOf(b)); viewer.animate([{ backgroundColor: "#0000" }, { backgroundColor: "#000" }], 350); $("footer", viewer).animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: 250, fill: "backwards" }); }
-}
-let closing = false;
-async function close(fast) {
-  if (!viewer.open || closing) return; closing = true;
-  const b = all[shown], r = pictureOf(b).getBoundingClientRect();
-  document.documentElement.style.overflow = "";
-  if (!fast && !still.matches) {
-    if (r.bottom < 0 || r.top > innerHeight) b.scrollIntoView({ block: "center" });
-    $("footer", viewer).style.opacity = 0; viewer.style.background = "none"; pictureOf(b).style.visibility = "hidden";
-    await flip(hold.firstChild, pictureOf(b), true).finished.catch(() => {});
-    $("footer", viewer).style.opacity = viewer.style.background = ""; pictureOf(b).style.visibility = "";
-  }
-  viewer.close(); hold.replaceChildren(); closing = false; if (b.isConnected) b.focus({ preventScroll: true });
-}
-const leave = () => { if (history.state?.viewer) history.back(); else close(); };
-prev.onclick = () => show(shown - 1); next.onclick = () => show(shown + 1); shut.onclick = hold.onclick = leave;
-viewer.oncancel = (e) => { e.preventDefault(); leave(); };
-viewer.onkeydown = (e) => { if (e.key === "ArrowRight") show(shown + 1); if (e.key === "ArrowLeft") show(shown - 1); };
-{ let x = 0; hold.addEventListener("touchstart", (e) => { x = e.touches[0].clientX; }, { passive: true }); hold.addEventListener("touchend", (e) => { const d = e.changedTouches[0].clientX - x; if (Math.abs(d) > 45) { e.preventDefault(); show(shown + (d < 0 ? 1 : -1)); } }); }
-addEventListener("resize", () => viewer.open && viewer.fit?.());
-document.addEventListener("click", (e) => { const b = e.target.closest?.("[data-open]"); if (b && !viewer.contains(b)) open(b); });
-
-const TITLES = { "": "Vivek Sagar, visual designer in Delhi", everything: "Everything, Vivek Sagar", about: "About, Vivek Sagar" };
-let page = null, ends = null, here = null;
-function render(path) {
-  ends?.abort(); ends = new AbortController();
-  const name = path.split("/")[1], given = { signal: ends.signal, name };
-  page = name === "" || name === "index.html" ? Home(given) : name === "everything" ? Everything(given) : name === "about" ? About(given) : WORK[name] ? Project(given) : Lost(given);
-  here = name; document.title = TITLES[name] ?? (WORK[name] ? `${WORK[name].name}, Vivek Sagar` : "Not here, Vivek Sagar");
-  for (const a of $$(".bar nav a")) if (a.pathname === "/" + name + (name ? "/" : "")) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
-}
-/** From one page to another: the picture that was pressed grows into the next page, the rest fades. */
-async function go(path, y = 0, pressed) {
-  const was = here, to = path.split("/")[1], top = pressed && ($("img:last-child", pressed.querySelector("i")) ?? page?.from?.(to));
-  const swap = () => { if (top) top.style.viewTransitionName = ""; render(path); if (y) main.style.minHeight = `${y + innerHeight}px`; scrollTo(0, y); main.style.minHeight = ""; page.settle?.(); const lead = top ? page.lead?.() : !to && WORK[was] ? page.from(was) : null; if (lead) { const r = lead.getBoundingClientRect(); if (r.bottom > 0 && r.top < innerHeight) lead.style.viewTransitionName = "lead"; } return lead; };
-  if (!document.startViewTransition || still.matches) return swap();
-  if (top) top.style.viewTransitionName = "lead"; else if (!to && WORK[was]) { const l = page?.lead?.(); if (l && l.getBoundingClientRect().bottom > 0) l.style.viewTransitionName = "lead"; }
-  const kind = to && WORK[to] ? to : was; document.documentElement.dataset.move = `${kind === "rybbon" ? "fade" : WORK[to] ? "open" : "shut"}${kind === "amplify" ? " left" : ""}`; // the same picture on both pages: only one of the two is shown, so nothing flickers
-  let lead; const move = document.startViewTransition(() => { lead = swap(); });
-  await move.finished.catch(() => {}); if (lead) lead.style.viewTransitionName = "";
-}
-history.scrollRestoration = "manual";
-let keep = 0; addEventListener("scroll", () => { clearTimeout(keep); keep = setTimeout(() => { if (!viewer.open) history.replaceState({ ...history.state, y: scrollY }, ""); }, 120); }, { passive: true });
-document.addEventListener("click", (e) => {
-  const a = e.target.closest?.("a"); if (!a || a.target || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || a.origin !== location.origin || a.hash || /\.\w+$/.test(a.pathname)) return;
-  e.preventDefault(); clearTimeout(keep);
-  if (viewer.open) { close(true); history.replaceState({}, "", a.pathname); return go(a.pathname); }
-  if (a.pathname === location.pathname) return scrollTo({ top: 0, behavior: still.matches ? "auto" : "smooth" });
-  history.replaceState({ ...history.state, y: scrollY }, ""); history.pushState({}, "", a.pathname);
-  go(a.pathname, 0, a.closest("[data-pile]")); main.focus({ preventScroll: true });
+// A single picture rises from below while its slide comes closer.
+const rises = all.map((s) => {
+  if (s.querySelector(".lap")) return lift(s);
+  if (s.querySelector(".cast")) return null;
+  const rise = s.querySelector(".main:not(.goods)")?.animate([{ transform: "translateY(30%)", opacity: 0 }, { opacity: 1, offset: .6 }, { transform: "none", opacity: 1 }], { duration: 1000, delay: 150, easing: SOFT, fill: "both" });
+  rise?.pause();
+  return rise;
 });
-addEventListener("popstate", () => { if (viewer.open) return close(); if (history.state?.viewer) return history.back(); if (location.pathname.split("/")[1] !== here) go(location.pathname, history.state?.y ?? 0); });
-if (history.state?.viewer) history.replaceState({ ...history.state, viewer: false }, "");
-if (location.pathname === "/" && (WORK[location.hash.slice(1)] || location.hash === "#about")) history.replaceState({}, "", `/${location.hash.slice(1)}/`); // links to the site as it was before
-render(location.pathname);
-if (history.state?.y) { scrollTo(0, history.state.y); page.settle?.(); }
+// Parts that come one after another, each in its place at once and quickly there.
+const comes = all.map((s) => [...s.querySelectorAll("[data-at]")].map((node) => {
+  const come = node.animate([{ opacity: 0, scale: .82 }, { opacity: 1, offset: .55 }, { opacity: 1, scale: 1 }], { duration: 700, delay: 250 + node.dataset.at * 170, easing: SOFT, fill: "both" });
+  come.pause();
+  return come;
+}));
+// The film on the phone. A piece is there from one moment to the next, and at the end the first page of the project comes up over them.
+const film = find(".hand"), filmed = all.indexOf(film.closest(".slide")), LONG = 3.1, peep = film.querySelector(".peep > div");
+const reel = [...[...film.querySelectorAll("g > g > image")].map((node, i) => [node, [{ opacity: 0 }, { opacity: 0, offset: PIECES[i][1] / LONG }, { opacity: 1, offset: (PIECES[i][1] + .35) / LONG }, { opacity: 1 }]]),
+  [peep, [{ transform: "translateY(101%)" }, { transform: "translateY(101%)", offset: 2.2 / LONG, easing: SOFT }, { transform: "none" }]]]
+  .map(([node, frames]) => {
+    const part = node.animate(frames, { duration: LONG * 1000, fill: "both" });
+    part.pause();
+    if (quiet.matches) part.cancel();
+    return part;
+  });
+/** The top of the page itself, small, behind the glass: so opening it is only coming closer. It has a room of its own, so that nothing else on the site finds it. */
+function small(peep, film) {
+  const inside = peep.attachShadow({ mode: "open" }), sheet = find('link[href^="style.css"]').cloneNode(), page = el("article", { className: "piece", inert: true });
+  page.innerHTML = opening("rove");
+  [...page.querySelectorAll(".long img")].slice(3).forEach((img) => img.remove());
+  page.querySelectorAll(".part, .trip").forEach((node) => node.remove());
+  page.style.cssText = "position: absolute; top: 5.478%; left: 50%; width: calc(100vw - 2 * var(--frame) - var(--taken, 0px)); margin: 0; translate: -50%; transform-origin: 50% 0"; // as wide as the page is, and right under the notch: see Handset
+  inside.append(sheet, page);
+  const fit = () => { const column = page.querySelector(".shots").offsetWidth; if (column) page.style.scale = String(inPhone(film.offsetHeight / 2108, column)); };
+  const sized = new ResizeObserver(fit);
+  sized.observe(film); sized.observe(page);
+  sheet.onload = fit;
+}
+small(peep, film);
+/** What is on a slide comes in, or goes the way it came. */
+const signs = Dots(all[0], find(".room"));
+/** The home page and its card are one: the film itself hangs in the card while the menu is open, and moves with it, and the sentence too. */
+const stage = menu.querySelector(".reeled"), words = menu.querySelector(".says"), room = find(".room");
+words.append(all[0].querySelector(".greeting").cloneNode(true)); words.innerHTML = words.innerHTML.replaceAll("h1", "div");
+/** k is how far the menu is open, box where the card is in it (x, y, w, h), and size how large the page is by now. */
+function hang(k, { x, y, w, h, size, all, card }) {
+  if (signs.node && signs.node.parentNode !== stage) stage.append(signs.node);
+  const W = room.clientWidth, H = room.clientHeight, at = room.getBoundingClientRect(), mix = (a, b) => a + (b - a) * k, low = W < H, step = 15;
+  const left = (at.left - all.left) * size, top = (at.top - all.top) * size, middle = low ? [.6, .4] : [.7, .46]; // where the film has its middle, see dots.js
+  const small = low ? card.width / W : card.width / (Math.min(W, H) * .86), scale = mix(size, small);
+  const across = mix(left + middle[0] * W * size, card.width * (low ? .56 : .5)), down = mix(top + middle[1] * H * size, card.height * .42);
+  const text = words.firstChild, long = text.offsetWidth || 1, big = mix(size, Math.min(1, (card.width - 2 * step) / long * .94)), edge = parseFloat(getComputedStyle(text).left) || step;
+  for (const node of [stage, words]) Object.assign(node.style, { width: `${W}px`, height: `${H}px` });
+  stage.style.transform = `translate(${(across - middle[0] * W * scale).toFixed(2)}px, ${(down - middle[1] * H * scale).toFixed(2)}px) scale(${scale.toFixed(5)})`;
+  stage.style.setProperty("--soft", `${(Math.min(1, k * 2.5) * 22).toFixed(2)}%`); // on the page the panel ends it at the right, in the card nothing does
+  words.style.transform = `translate(${mix(left, step - edge * big).toFixed(2)}px, ${(mix(top + H * size, h - step + edge * big) - H * big).toFixed(2)}px) scale(${big.toFixed(5)})`;
+}
+/** Back on its page. */
+function unhang() { if (signs.node && signs.node.parentNode === stage) { all[0].querySelector(".greeting").before(signs.node); signs.draw(); } }
+/** The cards of the menu live: each has what its slide has, whole from the start, and it moves while the menu is open and the card is in sight. */
+const lives = CARDS.map(([n], i) => {
+  const card = menu.querySelectorAll(".card")[i], view = card.querySelector(".view"), eased = SOFT, ever = (node, frames, duration) => { const a = node.animate(frames, { duration, easing: "linear", iterations: Infinity }); a.cancel(); return a; };
+  if (!view && i) return null;
+  if (!i) return { card, start: () => signs.start(true), stop: signs.stop }; // the film and the sentence of the page itself, see hang
+  view.innerHTML = MAIN[n].replace(/(id="|url\(#|href="#)([\w-]+)/g, "$1$2-card"); // names of its own for its colours
+  if (n === "wall") return { card, start() { Wall.cast(view.querySelector(".cast"), true); }, stop() {} };
+  if (n === "amplify") { // its first page lies there already, and the others land on it, the cover last. A while later comes another round
+    const own = view.querySelector(".pile"), any = () => Math.random() * 2 - 1, kinds = ["white", "blue", "yellow", "red"];
+    let timer = 0, left = [], round = 0;
+    const lay = (src, turned) => { const leaf = el("div", { className: "leaf", innerHTML: `<img src="${src}" alt="">` }); leaf.style.cssText = `--i:1;--x:${any()};--y:${any() * 5}%;--turn:${turned}deg`; own.append(leaf); return leaf.firstChild; };
+    const page = (kind) => PAGES[COLOURS[kind][round % COLOURS[kind].length]];
+    const begin = () => { clearTimeout(timer); own.replaceChildren(); left = [...kinds.slice(1), ""]; lay(page("white"), 14); };
+    const next = async () => {
+      if (!left.length) { round++; left = [...kinds, ""]; }
+      const kind = left.shift(), img = lay(kind ? page(kind) : PAGES[0], 25 + any() * 15), side = any() * 50, turned = any() * 10;
+      const land = img.animate(Array.from({ length: 41 }, (_, k) => { const at = soft(k / 40), rest = 1 - at; return { opacity: Math.min(1, at * 2.5), transform: `translateX(${side * rest}%) rotate(${turned * rest}deg) scale(${1 + rest / 3})` }; }), { duration: 900, fill: "both" });
+      land.pause();
+      await img.decode().catch(() => {});
+      if (!img.isConnected) return;
+      land.play();
+      if (own.children.length > 6) { const old = own.firstChild; old.animate({ opacity: [1, 0] }, { duration: 400, delay: 900, fill: "both" }).finished.then(() => old.remove(), () => {}); }
+      timer = setTimeout(next, left.length ? 260 : 6000);
+    };
+    begin();
+    if (quiet.matches) lay(PAGES[0], 22);
+    return { card, fresh: begin, start() { clearTimeout(timer); timer = setTimeout(next, 200); }, stop() { clearTimeout(timer); } };
+  }
+  let parts;
+  if (n === "rybbon") { // the lid goes down a little and up again, and the screen with it
+    parts = [ever(view.querySelector(".lid"), [{ transform: "rotateX(14deg)", easing: eased }, { transform: "rotateX(-58deg)", offset: .3, easing: eased }, { transform: "rotateX(14deg)", offset: .65 }, { transform: "rotateX(14deg)" }], 5200),
+      ever(view.querySelector(".dim"), [{ opacity: 0, easing: eased }, { opacity: .85, offset: .3, easing: eased }, { opacity: 0, offset: .65 }, { opacity: 0 }], 5200)];
+  } else if (n === "inkmation") { // one sticker is there, and the others come after it as they do on the slide
+    const others = [...view.querySelectorAll(".goods img")].filter((img) => !img.src.includes("busy"));
+    parts = others.map((img, k) => { const a = img.animate([{ opacity: 0, scale: .82 }, { opacity: 1, offset: .55 }, { opacity: 1, scale: 1 }], { duration: 700, delay: 100 + k * 80, easing: SOFT, fill: "both" }); if (quiet.matches) a.finish(); else a.pause(); return a; });
+    return { card, fresh() { for (const a of parts) { a.pause(); a.currentTime = 0; } }, start() { for (const a of parts) if (a.playState !== "finished") a.play(); }, stop() { for (const a of parts) if (a.playState === "running") a.pause(); } };
+  } else { // the page goes down, the app is there, and the page comes up again
+    const peep = view.querySelector(".peep > div");
+    parts = [ever(peep, [{ transform: "none" }, { transform: "none", offset: .2, easing: eased }, { transform: "translateY(101%)", offset: .4 }, { transform: "translateY(101%)", offset: .7, easing: eased }, { transform: "none", offset: .9 }, { transform: "none" }], 5600)];
+    small(peep, view.querySelector(".hand"));
+  }
+  return { card, start() { for (const a of parts) a.play(); }, stop() { for (const a of parts) a.pause(); }, rest() { for (const a of parts) a.cancel(); } };
+}).filter(Boolean);
+const sight = new IntersectionObserver((seen) => { for (const { target, isIntersecting } of seen) { const life = lives.find((l) => l.card === target); life.seen = isIntersecting; live(); } }, { root: menu.querySelector(".shelf") });
+for (const life of lives) sight.observe(life.card);
+let awake = false; // whether the menu is open, and all has come to its place
+function live(on = awake) {
+  awake = on;
+  if (body.classList.contains("open") && !(on && !lives[0].seen)) lives[0].start(); else if (here || at || on) lives[0].stop();
+  for (const life of lives.slice(1)) { const go = on && life.seen && !quiet.matches; if (go !== !!life.goes) { life.goes = go; if (go) life.start(); else life.stop(); } }
+}
+let said = false;
+/** The sentence of the home page, the first time it is seen: a dark block stands for each word, and one after another they give way to them. */
+function say() {
+  if (said) return;
+  said = true;
+  if (quiet.matches) return;
+  const lines = [...all[0].querySelector(".greeting").children], covers = [], move = (node, from, duration, delay) => node.animate({ opacity: [from, 1 - from] }, { duration, delay, easing: "cubic-bezier(.33, 1, .68, 1)", fill: "both" });
+  for (const line of lines) line.replaceChildren(...line.textContent.split(" ").flatMap((text, i) => {
+    const word = el("i", {}, el("s", { textContent: text }), el("b", { ariaHidden: "true" }));
+    covers.push(word.lastChild);
+    move(word, 0, 260, 0);
+    return i ? [" ", word] : [word];
+  }));
+  const moves = covers.flatMap((cover, i) => [move(cover, 1, 520, 420 + i * 120), move(cover.previousSibling, 0, 520, 420 + i * 120)]);
+  moves.at(-1).finished.then(() => { for (const cover of covers) cover.remove(); for (const m of moves) m.cancel(); }, () => {});
+}
+function enter(index, on) {
+  if (!index) { if (on) { signs.start(); say(); } else signs.stop(); return; }
+  if (on) shown.add(index);
+  if (index === piled) { heap(on); return; }
+  if (index === TOTAL + 1) { Wall.cast(all[index].querySelector(".cast"), on); return; }
+  if (index === NAMES.indexOf("rybbon") + 1 && on && !quiet.matches) (window.requestIdleCallback || setTimeout)(() => setTimeout(() => (window.requestIdleCallback || setTimeout)(Opening.draw), 1700)); // the ring is drawn before it is asked for
+  if (index === filmed && !quiet.matches) for (const part of reel) { if (on) { part.currentTime = 0; part.play(); } else part.pause(); }
+  if (on) for (const come of comes[index]) { come.currentTime = 0; if (quiet.matches) come.finish(); else come.play(); }
+  const rise = rises[index];
+  if (!rise) return;
+  if (!on) { rise.reverse(); return; }
+  rise.playbackRate = 1;
+  rise.currentTime = 0;
+  if (quiet.matches) rise.finish(); else rise.play();
+}
+/** The pages land one after another, or go the way they came. */
+let lying = false;
+async function heap(on) {
+  if (!on) { if (!fresh) for (const a of leaves) a.reverse(); return; }
+  if (!fresh) deal();
+  if (lying) { fresh = false; for (const a of leaves) a.finish(); return; } // the cover has just come back to it
+  const mine = leaves;
+  await Promise.all([...pile.querySelectorAll("img")].map((img) => img.decode().catch(() => {})));
+  if (mine !== leaves || at !== piled || here) return;
+  fresh = false;
+  for (const a of leaves) if (quiet.matches) a.finish(); else a.play();
+}
+// The pictures follow the pointer a little, the upper pages of the pile more than the lower ones.
+const goal = { x: 0, y: 0 }, now = { x: 0, y: 0 };
+let follows = 0;
+const follow = () => {
+  now.x += (goal.x - now.x) * .1;
+  now.y += (goal.y - now.y) * .1;
+  slides.style.setProperty("--mx", now.x.toFixed(4));
+  slides.style.setProperty("--my", now.y.toFixed(4));
+  follows = Math.hypot(goal.x - now.x, goal.y - now.y) > .001 ? requestAnimationFrame(follow) : 0;
+};
+addEventListener("pointermove", (e) => {
+  if (e.pointerType !== "mouse" || quiet.matches || here) return;
+  goal.x = Math.min(1, e.clientX / slides.clientWidth * 2 - 1); // from the middle of what is left beside the panel
+  goal.y = e.clientY / innerHeight * 2 - 1;
+  follows ||= requestAnimationFrame(follow);
+});
+
+/** The window of Rybbon itself, with two made-up computers in it. It rests while out of sight. Gives back what loads and what ends it. */
+function run(place) {
+  const frame = el("iframe", { title: "Rybbon, running on this page with two made-up computers" }); // empty until load()
+  let near = true, scale = 1;
+  const inside = () => (frame.contentDocument?.readyState === "complete" ? frame.contentWindow.demo : null);
+  const tell = () => inside()?.seen(near, scale);
+  const sized = new ResizeObserver(() => { // as wide as the app is on a computer, made smaller to fit; a phone gets the app's own narrow form
+    const wide = place.clientWidth, across = wide < 600 ? wide : Math.max(1400, wide);
+    scale = wide / across;
+    Object.assign(frame.style, { width: `${across}px`, height: `${place.clientHeight / scale}px`, scale: String(scale) });
+    tell();
+  });
+  const seen = new IntersectionObserver((all) => { near = all.at(-1).isIntersecting; tell(); });
+  // The names above it turn its pages, and follow when one is turned in the app itself.
+  const tabs = [...place.previousElementSibling.children], words = place.closest(".tour").previousElementSibling.querySelector("p");
+  const mark = (page) => { for (const tab of tabs) tab.setAttribute("aria-pressed", tab.dataset.page === page); if (TOUR[page]) words.textContent = TOUR[page]; };
+  for (const tab of tabs) tab.onclick = () => { mark(tab.dataset.page); inside()?.go(tab.dataset.page); };
+  frame.onload = () => {
+    if (!frame.src) return;
+    tell();
+    frame.classList.add("ready");
+    const now = tabs.find((tab) => tab.ariaPressed === "true").dataset.page;
+    if (now !== "desk") inside()?.go(now); // pressed before it was there
+    frame.contentDocument.addEventListener("click", () => setTimeout(() => mark([...frame.contentDocument.querySelectorAll("[id^=page-]")].find((page) => page.offsetWidth)?.id.slice(5))));
+  };
+  place.append(frame);
+  sized.observe(place);
+  seen.observe(place);
+  return { load() { frame.src = "app/demo/index.html"; }, end() { sized.disconnect(); seen.disconnect(); } };
+}
+list.addEventListener("dragstart", (e) => e.preventDefault());
+/** Which project the button opens: the next one, or the one in front. */
+const aim = () => here ? (NAMES.indexOf(here) + 1) % TOTAL : Math.min(Math.max(at, 1), TOTAL) - 1;
+/** The line under the names at the top goes to the one that is on. */
+const cells = find(".cells");
+function underline() {
+  const on = cells.querySelector("[aria-current]");
+  cells.style.setProperty("--x", `${on ? on.offsetLeft : 0}px`);
+  cells.style.setProperty("--w", on ? on.offsetWidth : 0);
+}
+new ResizeObserver(underline).observe(cells);
+document.fonts?.ready.then(underline);
+/** The address says where one is: the home page, the work or a project. So Back and a reload lead to the same place. */
+function mark() {
+  const hash = here ? `#${here}` : at ? "#work" : "";
+  if (location.hash !== hash) history.pushState({ at }, "", location.pathname + location.search + hash);
+  else if (!here) history.replaceState({ at }, "");
+}
+/** What stands at the side belongs to the slide in front, or to the open project. */
+function tell() {
+  const n = here ? NAMES.indexOf(here) + 1 : at;
+  [...list.querySelectorAll("li")].forEach((li, i) => li.setAttribute("aria-current", i + 1 === n));
+  NAMES.forEach((name, i) => { const card = menu.querySelector(`.card[href="#${name}"]`); if (i + 1 === n) card.setAttribute("aria-current", "true"); else card.removeAttribute("aria-current"); }); // the menu marks the same one
+  const word = WORK[here] ? "Next" : "View", what = !here && at > TOTAL ? "Wall" : here || at ? WORK[NAMES[aim()]].name : "Work"; // the button says what it opens
+  cta.innerHTML = `<span><small>${word}</small> <b>${what}</b></span>${ARROW}`;
+  cta.classList.toggle("start", !here && !at);
+  document.querySelectorAll(".cells a[href='#about'], .cells a[href='#wall'], .card[href='#about'], .card[href='#wall']").forEach((a) => { if (here ? a.hash === `#${here}` : at > TOTAL && a.matches(".card[href='#wall']")) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+  for (const [where, on] of [["home", !here && !at], ["work", !!WORK[here] || here === "wall" || !here && !!at]]) document.querySelectorAll(`[data-${where}]`).forEach((a) => { if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+  underline();
+}
+
+/** Where each panel is. Those up to the one in front lie on each other, the older ones further back, so that their upper edges show. The
+    others wait at the sides, turned a little: one at the right, the next at the left. */
+function stack(old = at) {
+  all.forEach((s, i) => {
+    s.classList.toggle("on", i === at);
+    if (!i) return;
+    s.classList.toggle("away", i > at);
+    s.style.setProperty("--deep", Math.max(0, at - i));
+    s.style.setProperty("--from", i % 2 ? 1 : -1);
+    s.style.setProperty("--wait", `${Math.max(0, at > old ? i - old - 1 : old - i) * 90}ms`); // more than one at a time: one after another
+    s.inert = i !== at;
+  });
+}
+const shown = new Set(); // the panels on which everything has come in already
+/** Bring a slide to the front. */
+function slide(to) {
+  bring((to + all.length) % all.length); // the last is followed by the home page
+}
+/** The home page, which is where one arrives. */
+const home = () => bring(0);
+function bring(to) {
+  if (to === at) return;
+  const old = at;
+  at = to;
+  if (!old || !to) enter(0, !to);
+  for (const n of shown) if (n > to) shown.delete(n); // it comes in anew next time
+  stack(old);
+  if (to && !shown.has(to)) enter(to, true);
+  tell();
+  mark();
+}
+/** Open a project. The address says which one, so that Back works and a project can be sent to somebody. */
+const COLOUR = { rybbon: "#4fb9cf", amplify: "#e03a3a", inkmation: "#f08a2c", rove: "#a7f07e" }; // the light at the edge has the colour of where it leads
+let moving = null; // the change from one page to another that is under way
+let crossing = 0; // to which side one goes, while it is asked for at an edge
+let going = ""; // the page that is asked for, which is not there yet while the old one fades
+function open(part, first = false, work = false, dark = false) {
+  going = part;
+  const held = part === "rove" && !here && NAMES[at - 1] === part && !quiet.matches && !body.classList.contains("open") ? phoneOf(all[at]) : null; // the phone one presses is the one that comes closer
+  if (held && !dark) { // its panel turns black first, as what is around the phone is black
+    slides.classList.add("dark");
+    setTimeout(() => { if (going === part && !here) open(part, first, work, true); slides.classList.remove("dark"); }, 200);
+    return;
+  }
+  const calm = quiet.matches || body.classList.contains("open"); // a card of the menu that grows is arrival enough
+  // What goes along from one page to the next: the cover of the magazine, or the pieces of the wall. All else fades around it.
+  const shownWell = (node) => { const r = node?.getBoundingClientRect(); return r && r.width && r.bottom > 0 && r.top < innerHeight ? node : null; }, still = quiet.matches || body.classList.contains("open");
+  const cover = still ? null : part === "amplify" ? shownWell(here === "wall" ? piece.querySelector(".wall.heaped [data-cover] img") : !here && at === piled ? pile.querySelector(".leaf:last-child img") : null) : null;
+  const closes = !still && !part && !first && here === "amplify" && magazine?.closed && shownWell(magazine.home) ? magazine : null;
+  const pieces = still ? null : !part && !first && here === "wall" ? Wall.rects(piece) : part === "wall" && !here && at > TOTAL ? Wall.rects(all[at]) : null;
+  if (cover) cover.style.viewTransitionName = "lead";
+  const front = closes?.cover(); if (front) front.style.viewTransitionName = "lead";
+  let lead = null;
+  const change = () => {
+    let walls = false;
+    if (cover) cover.style.viewTransitionName = "";
+    lying = !!closes; Wall.from = pieces;
+    if (viewer.open) viewer.close();
+    magazine?.remove();
+    if (here) Parts.end();
+    running?.();
+    running = null;
+    magazine = null;
+    if (!part && here) { all[at].classList.remove("on"); at = first ? 0 : here === "wall" ? TOTAL + 1 : NAMES.indexOf(here) + 1 || at || +work; stack(); }
+    const from = NAMES.indexOf(here);
+    here = part;
+    body.classList.toggle("page", !!part);
+    body.classList.toggle("home", !part);
+    body.classList.toggle("walled", part === "wall");
+    body.classList.toggle("cover", part === "amplify"); // the site gets the red edge of the magazine
+    piece.hidden = !part;
+    piece.replaceChildren();
+    title.setAttribute("aria-label", part ? "Vivek Sagar, menu" : "Design portfolio, menu");
+    document.title = part ? `${pageOf(part).name}, Vivek Sagar` : "Vivek Sagar, designer";
+    if (part) {
+      const { name, kinds } = pageOf(part), next = NAMES[(NAMES.indexOf(part) + 1) % TOTAL];
+      piece.innerHTML = `${opening(part)}
+        <footer class="end"><div class="hold"><div class="stay"><div class="low"><a class="next" href="#${next}"><small>${kinds ? "Next" : "First"} project</small><b class="logo">${logo(next)}</b>${ARROW}</a><nav aria-label="Elsewhere"><a href="https://www.linkedin.com/in/vivek-s-58764a26a/" target="_blank" rel="noopener">LinkedIn</a><a href="https://www.behance.net/viveksagar8" target="_blank" rel="noopener">Behance</a><a href="vivek-sagar-resume.pdf" target="_blank" rel="noopener">Resume</a><a href="${MAIL}">Email</a></nav></div></div></div></footer>`;
+      const pages = piece.querySelector(".mag");
+      for (const place of piece.querySelectorAll("[data-part]")) Parts[place.dataset.part](place);
+      if (WORK[part]) Parts.words(piece);
+      if (part === "wall") walls = true;
+      if (part === "rybbon") Parts.arrive(piece);
+      if (part === "inkmation") Parts.stick(piece);
+      const app = piece.querySelector(".window");
+      if (app) { // it is loaded once the ring has opened, so that it does not hold it up
+        const demo = run(app), back = Ball(app.querySelector("iframe"), viewer), rest = Grow(piece.querySelector(".tour")), later = calm && !quiet.matches && setTimeout(demo.load, 1000), clear = quiet.matches ? demo.load() : later ? () => clearTimeout(later) : Opening(demo.load);
+        running = () => { demo.end(); back(); rest(); clear?.(); };
+      }
+      if (part === "inkmation") { const rest = Eye(piece.querySelector(".shots"), viewer), dry = Ink(), clear = calm ? () => {} : Curtain(piece.querySelector("img[width], .shots img")); running = () => { rest(); dry(); clear(); }; }
+      if (part === "rove") { const rest = Line(from), back = Prop(part, viewer), clear = calm ? () => {} : Handset(piece, piece.querySelector(".long img"), held); running = () => { rest(); back(); clear(); }; }
+      if (part === "amplify") running = Prop(part, viewer);
+      if (pages) { magazine = new Magazine(pages, PAGES, name, ease, !!cover); if (cover) { lead = magazine.cover(cover.currentSrc); lead.style.viewTransitionName = "lead"; } }
+    }
+    if (part) { shown.clear(); deal(); signs.stop(); Motion(piece, !!WORK[part]); } else enter(at, true);
+    Pour(piece.querySelector(".end")); Rise(piece.querySelector(".end"));
+    scrollTo(0, 0);
+    if (walls) running = Wall.open(piece);
+    if (closes) { lead = pile.querySelector(".leaf:last-child img"); lead.style.viewTransitionName = "lead"; }
+    lying = false; Wall.from = null;
+    tell();
+    if (WORK[part]) hint();
+  };
+  // From one page to another each project comes in its own way, see cross.js. From and to the start it comes closer or goes away.
+  const way = here && part && here !== "wall" && part !== "wall" ? crossing || (NAMES[(NAMES.indexOf(here) + 1) % TOTAL] === part || NAMES.indexOf(part) > NAMES.indexOf(here) ? 1 : -1) : 0, root = document.documentElement;
+  crossing = 0;
+  root.classList.toggle("back", !part);
+  root.classList.toggle("cross", !!way);
+  root.classList.toggle("leftward", way < 0);
+  root.dataset.to = part && (way || WORK[part]) ? part : "";
+  root.classList.toggle("lifted", !!(cover || closes));
+  if (document.startViewTransition && !pieces && !quiet.matches && !body.classList.contains("open")) {
+    let sheet = null;
+    const move = document.startViewTransition(() => { change(); if (part === "amplify" && !cover) sheet = Sheet(way < 0); }); // a quicker press skips it
+    move.ready.then(() => sheet?.start(), () => sheet?.clear());
+    move.finished.finally(() => { sheet?.clear(); if (lead) lead.style.viewTransitionName = ""; if (cover) magazine?.uncover?.(); });
+    root.dataset.moving = "yes"; moving = move;
+    move.ready.catch(() => {});
+    move.finished.finally(() => { if (moving === move) delete root.dataset.moving; });
+  } else change();
+}
+
+/** A picture at a size where its words can be read, to be moved about. It opens at the place that was pressed. */
+const viewer = find(".viewer"), sheet = viewer.querySelector(".sheet");
+function enlarge(button, e) {
+  const from = button.querySelector("img"), box = from.getBoundingClientRect();
+  const x = e.detail ? (e.clientX - box.left) / box.width : .5, y = e.detail ? (e.clientY - box.top) / box.height : 0;
+  sheet.innerHTML = `<img src="${from.src}" alt="${from.alt}">`;
+  viewer.showModal();
+  // Three times as wide as on a phone, and never past what the picture holds
+  const whole = button.closest(".posters, .passes, .event"), ratio = whole ? from.naturalHeight / from.naturalWidth : box.height / box.width; // these are seen whole
+  const wide = whole ? Math.min(from.naturalWidth, sheet.clientWidth, sheet.clientHeight / ratio) : Math.min(from.naturalWidth || 2400, Math.max(sheet.clientWidth, Math.min(2400, box.width * 3)));
+  Object.assign(sheet.firstChild.style, { width: `${wide}px`, height: `${wide * ratio}px` });
+  sheet.scrollTo(x * wide - sheet.clientWidth / 2, y * wide * ratio - sheet.clientHeight / 2);
+  if (quiet.matches) return;
+  // It grows out of its place, and goes back into it.
+  const img = sheet.firstChild, close = viewer.querySelector("button"), black = "rgb(14 13 13)", clear = "rgb(14 13 13 / 0)"; let all = [];
+  const move = (direction) => {
+    all.forEach((a) => a.cancel());
+    const a = from.getBoundingClientRect(), z = img.getBoundingClientRect(), go = (node, frames, more) => node.animate(frames, { duration: 550, easing: SOFT, fill: "both", direction, ...more });
+    all = [go(img, [{ transform: `translate(${a.left - z.left}px, ${a.top - z.top}px) scale(${a.width / z.width}, ${a.height / z.height})`, transformOrigin: "0 0" }, { transform: "none", transformOrigin: "0 0" }]), go(viewer, [{ backgroundColor: clear, borderColor: clear }, { backgroundColor: black, borderColor: black }], { easing: "ease" }), go(close, [{ opacity: 0 }, { opacity: 0, offset: .5 }, { opacity: 1 }])];
+    return Promise.all(all.map((a) => a.finished));
+  };
+  viewer.classList.add("grown"); from.style.visibility = "hidden";
+  tidy = () => { all.forEach((a) => a.cancel()); from.style.visibility = ""; viewer.classList.remove("grown"); shut = tidy = null; };
+  shut = () => { shut = () => {}; move("reverse").then(() => viewer.close(), () => {}); };
+  move("normal").catch(() => {});
+}
+/** A double page of the magazine leaves its place, folds a little at its middle on the way, as paper does, and lies there large. It goes back the way it came. */
+let shut = null, tidy = null, nearer = null; // sends it back, leaves nothing of it behind, and on a touch screen brings it nearer
+function unfold(button, e) {
+  const from = button.querySelector("img"), box = from.getBoundingClientRect(), ratio = box.height / box.width;
+  sheet.innerHTML = `<img src="${from.src}" alt="${from.alt}">`;
+  viewer.classList.add("opens");
+  viewer.showModal();
+  const img = sheet.firstChild, close = viewer.querySelector("button"), W = sheet.clientWidth, H = sheet.clientHeight;
+  const most = from.naturalWidth || 2400, edge = wide.matches ? 60 : 0, w = Math.min(most, W - edge, (H - 60) / ratio); // both its sides, whole
+  Object.assign(img.style, { width: `${w}px`, height: `${w * ratio}px`, visibility: "hidden" });
+  const touch = !wide.matches || matchMedia("(hover: none)").matches, note = touch && el("p", { className: "note", textContent: "Press to look closer" });
+  if (note) viewer.append(note);
+  let near = false, done = false;
+  nearer = touch && ((e) => { // one side of it, whole; the next press shows both again
+    if (!done) return;
+    const was = img.getBoundingClientRect(), x = e.detail ? (e.clientX - was.left) / was.width : .5, y = e.detail ? (e.clientY - was.top) / was.height : .5;
+    near = !near;
+    const to = near ? Math.min(most, H > W ? W * 2 : W) : w; // upright it is the side that was pressed, as wide as the screen
+    Object.assign(img.style, { width: `${to}px`, height: `${to * ratio}px` });
+    sheet.scrollTo(x < .5 ? 0 : to, y * to * ratio - H / 2);
+    const now = img.getBoundingClientRect();
+    img.animate([{ transform: `translate(${was.left - now.left}px, ${was.top - now.top}px) scale(${was.width / now.width})`, transformOrigin: "0 0" }, { transform: "none", transformOrigin: "0 0" }], { duration: 500, easing: SOFT });
+    note.classList.toggle("gone", near);
+  });
+  const over = el("div", { className: "lift", innerHTML: '<div class="book"><i></i><i></i></div>' }), book = over.firstChild, [left, right] = book.children;
+  left.style.backgroundImage = right.style.backgroundImage = `url("${from.src}")`;
+  book.style.perspective = `${w * 1.8}px`;
+  from.style.visibility = "hidden";
+  viewer.append(over);
+  let all = [];
+  const move = (direction) => {
+    all.forEach((a) => a.cancel());
+    const to = img.getBoundingClientRect(), at = from.getBoundingClientRect(), s = at.width / to.width, room = over.getBoundingClientRect();
+    const head = Math.max(find(".top")?.getBoundingClientRect().bottom || 0, button.closest(".trend")?.firstChild.getBoundingClientRect().bottom || 0), foot = wide.matches ? innerHeight : find(".side").getBoundingClientRect().top;
+    const above = at.top < head ? head - room.top : 0, under = at.bottom > foot ? room.bottom - foot : 0; // it comes out from under the title and the bar, and does not jump over them
+    const x = at.left + at.width / 2 - to.left - to.width / 2, y = at.top + at.height / 2 - to.top - to.height / 2;
+    Object.assign(book.style, { left: `${to.left - room.left}px`, top: `${to.top - room.top}px`, width: `${to.width}px`, height: `${to.height}px`, visibility: "" });
+    img.style.visibility = "hidden";
+    const fold = (t) => 40 * Math.sin(Math.PI * t ** .7) ** 1.5 || 0;
+    const go = (node, look) => node.animate(Array.from({ length: 41 }, (_, i) => look(i / 40)), { duration: 650, easing: SOFT, fill: "both", direction });
+    all = [go(over, (t) => ({ clipPath: `inset(${above * Math.max(0, 1 - t * 2.5)}px 0 ${under * Math.max(0, 1 - t * 2.5)}px)` })), go(book, (t) => ({ transform: `translate(${x * (1 - t)}px, ${y * (1 - t)}px) scale(${s + (1 - s) * t})` })),
+      go(left, (t) => ({ transform: `rotateY(${fold(t)}deg)`, filter: `brightness(${1 - fold(t) / 260})` })), go(right, (t) => ({ transform: `rotateY(${-fold(t)}deg)`, filter: `brightness(${1 - fold(t) / 130})` })),
+      go(viewer, (t) => ({ backgroundColor: `rgb(14 13 13 / ${Math.min(1, t * 1.5)})` })), ...[close, note].filter(Boolean).map((node) => go(node, (t) => ({ opacity: Math.max(0, t * 3 - 2) })))];
+    return Promise.all(all.map((a) => a.finished));
+  };
+  tidy = () => { all.forEach((a) => a.cancel()); from.style.visibility = ""; over.remove(); if (note) note.remove(); viewer.classList.remove("opens"); shut = tidy = nearer = null; };
+  shut = () => { shut = () => {}; done = false; if (near) note.remove(); move("reverse").then(() => viewer.close(), () => {}); };
+  move("normal").then(() => { img.style.visibility = ""; book.style.visibility = "hidden"; done = true; }, () => {});
+}
+viewer.addEventListener("cancel", (e) => { if (shut) { e.preventDefault(); shut(); } });
+viewer.addEventListener("wheel", (e) => { if (shut && wide.matches && viewer.classList.contains("opens")) e.preventDefault(); }, { passive: false }); // the page behind stays where it is
+piece.addEventListener("click", (e) => { const button = e.target.closest(".large"); if (button) (button.closest(".sheet") && !quiet.matches ? unfold : enlarge)(button, e); });
+piece.addEventListener("click", (e) => e.target.closest(".kit button")?.focus()); // Safari does not do this by itself, and a phone has no pointer to show a name with
+viewer.addEventListener("click", (e) => { if (nearer && e.target.closest("img")) nearer(e); else if (e.target.closest("img, button")) shut ? shut() : viewer.close(); });
+viewer.addEventListener("close", () => { tidy?.(); sheet.replaceChildren(); });
+
+/** Slow, fast, slow: the curve of "ease-in-out". */
+function ease(t) {
+  let u = t;
+  for (let i = 0; i < 6; i++) u -= (1.26 * u * (1 - u) ** 2 + 1.74 * u * u * (1 - u) + u ** 3 - t) / (1.26 * (1 - u) ** 2 + .96 * u * (1 - u) + 1.26 * u * u);
+  return 3 * u * u * (1 - u) + u ** 3;
+}
+
+function show(on) {
+  if (on === body.classList.contains("open")) return;
+  const anew = menu.hidden; // not if it was still closing
+  if (on) { menu.hidden = false; menu.offsetWidth; }
+  menu.classList.toggle("shut", !on);
+  body.classList.toggle("open", on);
+  body.classList.toggle("still", on);
+  title.setAttribute("aria-expanded", on);
+  for (const n of [slides, piece]) n.inert = on;
+  reach();
+  if (on) { if (anew) lives.forEach((life) => { if (!quiet.matches) life.fresh?.(); }); live(false); deck.open(() => live(true)); }
+  else { live(false); if (!here && !at) signs.start(true); deck.close(() => { unhang(); menu.hidden = true; lives.forEach((life) => life.rest?.()); }); } // gone in the same moment, so that nothing of it shows once more
+}
+/** The panel goes away to the right and comes back. Its room is the number --open in the styles, so that all beside it moves with it. */
+const wide = matchMedia("(min-width: 666px)"), root = document.documentElement; // on a phone the panel is the bar at the bottom, and stays
+function reach() { // the keyboard passes by what is out of sight
+  const away = wide.matches && root.classList.contains("tucked");
+  find(".side").inert = away || body.classList.contains("open");
+  find(".cells").inert = away;
+}
+tuck.onclick = () => {
+  const away = root.classList.toggle("tucked");
+  tuck.setAttribute("aria-expanded", !away);
+  tuck.title = away ? "Show the panel" : "Hide the panel";
+  reach();
+};
+wide.addEventListener("change", reach);
+const step = (way) => slide(at + way, way);
+
+/** From a page to the work, or to the home page. */
+function leave(work) {
+  history.pushState(null, "", location.pathname + location.search + (work ? "#work" : ""));
+  open("", !work, work);
+}
+document.addEventListener("click", (e) => {
+  const link = e.target.closest("a[href^='#']");
+  if (!link) return;
+  const to = link.hash.slice(1), index = NAMES.indexOf(to) + 1;
+  if (link.closest(".list") && !here) { e.preventDefault(); slide(index); return; } // the first press shows its slide
+  if (!to || to === "work") {
+    e.preventDefault();
+    const first = !to; // home is a page of its own, work is the project where one was, or the first
+    if (here) { leave(!first); } else { if (first) home(); else if (!at) slide(1); }
+    show(false);
+  } else if (to === here) { scrollTo(0, 0); show(false); }
+  else if (body.classList.contains("open")) { location.hash = to; read(); } // at once, so that the card grows into the page
+});
+cta.onclick = () => {
+  if (!here && at > TOTAL) location.hash = "wall";
+  else if (here || at) location.hash = NAMES[aim()];
+  else slide(1);
+};
+title.onclick = () => show(!body.classList.contains("open"));
+const read = () => { const to = location.hash.slice(1), part = pageOf(to) ? to : "", work = to === "work";
+  if (part !== going) { open(part, !work, work); show(false); }
+  else if (!part && !here) { if (!work) home(); else if (!at) slide(1); }
+};
+addEventListener("hashchange", read);
+addEventListener("popstate", read);
+
+// One swipe or one notch of the wheel is one slide.
+let last = 0, size = 0, rolled = 0, moved = 0;
+slides.addEventListener("wheel", (e) => {
+  if (e.ctrlKey) return;
+  e.preventDefault();
+  // The steps of a swipe only get smaller. A larger one, a while after the last slide, is a new swipe. How fast they come says little.
+  const by = (e.deltaMode ? 16 : 1) * (Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY), far = Math.abs(by);
+  const again = e.timeStamp - moved > 700 && (e.timeStamp - last > 300 || far > size * 1.6 + 4 || (far >= 100 && far >= size));
+  last = e.timeStamp;
+  size = again ? far : Math.max(far, size * .8);
+  if (again) rolled = 0;
+  if (rolled === null) return;
+  rolled += by;
+  if (Math.abs(rolled) < 24) return;
+  const way = Math.sign(rolled);
+  rolled = null;
+  moved = e.timeStamp;
+  step(way);
+}, { passive: false });
+let held = null;
+slides.addEventListener("pointerdown", (e) => { held = { x: e.clientX, y: e.clientY, main: e.target.closest(".main, .leaf") }; });
+addEventListener("pointerup", (e) => {
+  const was = held;
+  held = null;
+  if (!was || here) return;
+  const x = was.x - e.clientX, y = was.y - e.clientY, far = Math.abs(x) > Math.abs(y) ? x : y;
+  if (Math.abs(far) > 36 && !at && !wide.matches && far === y) { if (y > 0) slide(1); else show(true); } // on a phone a swipe up on the home page opens the stack of projects, and one down the menu
+  else if (Math.abs(far) > 36) step(Math.sign(far));
+  else if (Math.hypot(x, y) < 6 && was.main) cta.click();
+});
+addEventListener("pointercancel", () => { held = null; });
+addEventListener("keydown", (e) => {
+  if (document.querySelector("dialog[open]")) return;
+  if (e.key === "Escape") { if (body.classList.contains("open")) { show(false); title.focus(); } else if (here) leave(here !== "about" || !!at); }
+  if (here || body.classList.contains("open") || e.metaKey || e.ctrlKey || e.altKey) return;
+  const way = { ArrowDown: 1, ArrowRight: 1, PageDown: 1, ArrowUp: -1, ArrowLeft: -1, PageUp: -1 }[e.key];
+  if (way) { e.preventDefault(); if (!e.repeat) step(way); }
+});
+
+const beside = (way) => { // what lies past the left or the right edge of an open page; the home page and the panels have nothing there
+  if (!here || body.classList.contains("open") || viewer.open) return null;
+  const index = NAMES.indexOf(here), name = NAMES[!WORK[here] ? (way > 0 ? 0 : TOTAL - 1) : (index + way + TOTAL) % TOTAL];
+  return { part: name, name: WORK[name].name, colour: COLOUR[name] };
+};
+const hint = Edges(beside, (way) => {
+  const to = beside(way);
+  if (!to) return;
+  crossing = way;
+  location.hash = to.part;
+});
+menu.classList.add("shut");
+body.className = "home";
+if (location.hash === "#work") at = Math.min(TOTAL + 1, history.state?.at || 1); // where one was before a reload
+deal();
+stack();
+tell();
+read();
+if (!here) enter(at, true);
+}

@@ -1,0 +1,36 @@
+/* The wall: its panel, its page and one piece large, see wall.js */
+.panel .main.cast, .view .main.cast { position: absolute; inset: 0; width: auto; height: auto; max-width: none; margin: 0; translate: none; rotate: none; transform: none; border: 0; border-radius: 0; background: none; cursor: pointer; }
+.main.cast img { position: absolute; left: calc(var(--x) * 1%); top: calc(var(--y) * 1%); width: calc(var(--w) * 1%); height: auto; translate: -50% -50%; border-radius: 4px; }
+.main.cast .lined, .wall .lined img, .near .lined { box-shadow: 0 0 0 1px #33302f; }
+.main.cast .for-high { display: none; }
+@container slide (aspect-ratio < 1) { .main.cast .for-high { display: block; } .main.cast .for-wide { display: none; } }
+.view .cast { container: none; } .view .main.cast .for-wide { display: none; } .view .main.cast .for-high { display: block; }
+.walled .piece { --column: 200vw; }
+.walled .piece > header { padding: 40px 0 0; display: block; }
+.orders-bar { position: sticky; top: calc(var(--frame) + var(--bar)); z-index: 60; background: var(--ink); display: flex; justify-content: space-between; align-items: baseline; padding: 14px 0 16px; margin-bottom: 18px; }
+.orders { display: flex; gap: 22px; } .orders button { font: inherit; background: none; border: 0; color: var(--grey); padding: 8px 0; cursor: pointer; transition: color .2s; letter-spacing: inherit; }
+.orders button[aria-pressed=true] { color: var(--paper); } .orders-bar > span { color: var(--grey); }
+.wall { position: relative; margin-bottom: 60px; }
+.wall > button { position: absolute; padding: 0; border: 0; background: none; cursor: zoom-in; rotate: var(--r, 0deg); transition: rotate .6s cubic-bezier(.3, .75, .15, 1), translate .6s cubic-bezier(.3, .75, .15, 1); }
+.wall > button img { display: block; width: 100%; height: 100%; object-fit: contain; border-radius: 4px; transition: opacity .3s; }
+.wall .under { opacity: 0; } .heaped > button { pointer-events: none; }
+.wall h2 { position: absolute; left: 0; font-size: .9375rem; font-weight: 400; letter-spacing: inherit; } .wall h2 small { font-size: inherit; color: var(--grey); margin-left: .4em; }
+.heap { position: absolute; z-index: 40; display: flex; flex-direction: column; justify-content: flex-end; gap: 7px; } .wall:not(.heaped) .heap { display: none; }
+.heap b { font-weight: 400; font-size: clamp(20px, 2.1vw, 34px); line-height: 1; letter-spacing: var(--tight); text-transform: uppercase; } .heap small { font-size: .875rem; color: var(--grey); }
+.wall[data-fan=rybbon] > [data-of=rybbon], .wall[data-fan=amplify] > [data-of=amplify], .wall[data-fan=inkmation] > [data-of=inkmation], .wall[data-fan=rove] > [data-of=rove] { rotate: calc(var(--r) + var(--fan) * 3.6deg); translate: calc(var(--fan) * 9%) -3%; }
+@media (hover: hover) { .wall:not(.heaped):hover > button:not(:hover) img { opacity: .42; } .orders button:hover { color: var(--paper); } }
+.near { border: 0; padding: 0; width: 100vw; height: 100dvh; max-width: none; max-height: none; background: var(--ink); color: var(--paper); overflow: hidden; } .near::backdrop { background: none; } .near.goes { background: none; } .near.goes footer { opacity: 0; }
+.near[open] { display: grid; grid-template-rows: minmax(0, 1fr) auto; } .near .spot { display: grid; place-items: center; min-height: 0; cursor: zoom-out; } .near img { border-radius: 4px; max-width: none; }
+.near footer { display: flex; gap: 22px; align-items: baseline; padding: 12px 24px 24px; } .near footer p { margin: 0 auto 0 0; } .near footer :is(a, button) { font: inherit; letter-spacing: inherit; background: none; border: 0; padding: 6px 0; color: var(--grey); text-decoration: none; cursor: pointer; transition: color .2s; } .near footer a { margin-left: .7em; }
+@media (hover: hover) { .near footer :is(a, button):hover { color: var(--paper); } }
+@media (max-width: 665px) { .walled .piece > header { padding-top: 26px; } .orders { gap: 18px; } .orders-bar > span { display: none; } .near footer { gap: 16px; padding: 10px 16px 22px; } }
+.view .main.cast { top: 11%; bottom: -3%; }
+/* The cover of the magazine goes from the pile to its page and back, turning straight on its way, while the rest fades: the movement of one picture, see open in site.js */
+.mag .front { position: absolute; inset: 0; margin: auto; pointer-events: none; }
+.early { position: fixed; left: -9999px; top: 0; visibility: hidden; }
+::view-transition-group(lead) { animation-duration: .75s; animation-timing-function: var(--smooth); z-index: 3; }
+::view-transition-old(lead), ::view-transition-new(lead) { width: 100%; height: 100%; animation: none; mix-blend-mode: normal; } ::view-transition-old(lead) { display: none; }
+.lifted[data-to]::view-transition-old(root) { animation: gone .3s ease both; z-index: 0; } .lifted[data-to]::view-transition-new(root) { animation: come .5s .15s ease both; }
+.lifted[data-to=amplify] .top { view-transition-name: top; } .lifted[data-to=amplify] .side { view-transition-name: side; }
+.lifted::view-transition-group(top), .lifted::view-transition-group(side) { z-index: 4; }
+.viewer.grown::backdrop { background: none; }

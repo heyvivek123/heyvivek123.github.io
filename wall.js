@@ -1,0 +1,169 @@
+"use strict";
+/* The wall: every piece of the four projects in one place. On its panel the pieces lie spread out; on its page they gather into four piles, and the piles are dealt out over the whole width. */
+const Wall = (() => {
+  const calm = matchMedia("(prefers-reduced-motion: reduce)"), EASE = "cubic-bezier(.3, 0, .1, 1)", within = (v, low, high) => Math.min(high, Math.max(low, v));
+  const NAMES = { rybbon: "Rybbon", amplify: "Amplify", inkmation: "Inkmation", rove: "Rove" }, KINDS = ["Posters", "Magazine", "Screens", "Stickers", "Passes", "Identity", "Details", "Photos"], ORDERS = ["Piles", "Mixed", "Colour", "Kind"];
+  const small = (f) => `p/${f.replace("/", "-")}.webp`, dark = (p) => (p.s === "rybbon" && p.f !== "w/ring") || p.f === "t/19";
+  const clear = (p) => p.k === "Stickers" || p.f === "w/ring" || (p.k === "Details" && p.s === "rove");
+  const ORBS = { f: "w/orbs", s: "rybbon", k: "Screens", n: "The camera, shared", w: 984, h: 640, c: 14.5 }; // the two orbs of the camera page, near
+  const EVERY = [ORBS, ...PIECES];
+  // What is seen of each pile, from the bottom to the top. The rest lies under it.
+  const TOPS = { rybbon: ["w/phone-1", "w/ring", "w/desk-laptop", "w/phone-0", "w/scenes-dark", "w/orbs"], amplify: ["a/9", "a/16", "a/2", "a/7", "a/6", "m/0"], inkmation: ["k/s11", "k/p9", "k/s04", "k/p0", "k/zizi", "k/p6"], rove: ["t/12", "t/ticket", "t/13", "t/step-2", "t/route", "t/home"] };
+  const LEAN = [-7, 6, -4, 5, -3, 0];
+  // Where they lie spread out: middle in % of the panel and width in % of it, first on a wide panel, then on a high one. The lower left is for the words.
+  const SPREAD = [["w/scenes-dark", 11, 21, 14], ["k/p0", 27, 25, 8.5], ["a/2", 43, 17, 14], ["t/route", 59, 25, 12], ["k/s11", 72, 15, 8], ["m/0", 86, 24, 10.5], ["k/s04", 13, 50, 6.5], ["a/7", 28.5, 56, 13], ["t/step-2", 41.5, 48, 5.5], ["w/orbs", 56, 54, 15], ["k/p6", 71.5, 52, 10], ["t/13", 88, 60, 12], ["w/phone-0", 37, 84, 5.5], ["a/6", 50, 88, 12], ["k/zizi", 63.5, 86, 8], ["t/home", 74, 87, 5.8], ["k/p9", 85, 90, 8]];
+  const SPREAD_HIGH = [["w/scenes-dark", 23, 14, 34], ["k/p6", 55, 15, 22], ["t/route", 82, 11, 28], ["k/s04", 14, 29, 16], ["m/0", 40, 34, 22], ["w/orbs", 74, 29, 40], ["t/home", 13, 46, 13], ["k/p0", 64, 47, 21], ["a/6", 33, 56, 34], ["t/step-2", 88, 47, 13], ["k/zizi", 80, 63, 18], ["w/ring", 55, 66, 18]];
+  const find = (f) => EVERY.find((p) => p.f === f);
+
+  /** The panel and the card of the menu. */
+  const spread = (list, kind) => list.map(([f, x, y, w], i) => { const p = find(f); return `<img data-f="${f}" class="${kind}${dark(p) ? " lined" : ""}" src="${small(f)}" alt="" width="${p.w}" height="${p.h}" draggable="false" style="--x:${x};--y:${y};--w:${w};--i:${i}">`; }).join("");
+  const panel = `<div class="main cast">${spread(SPREAD, "for-wide")}${spread(SPREAD_HIGH, "for-high")}</div>`;
+  /** They are dealt from one heap in the middle to their places. */
+  let dealt = [];
+  /** Where each piece that can be seen is now, so that it goes on from there. */
+  const rects = (place) => new Map([...place.querySelectorAll("[data-f]")].filter((n) => n.offsetWidth && !n.classList.contains("under")).map((n) => { const r = n.getBoundingClientRect(); return [n.dataset.f, { left: r.left + r.width / 2, top: r.top + r.height / 2, w: n.offsetWidth, h: n.offsetHeight, r: parseFloat(getComputedStyle(n).rotate) || 0 }]; }));
+  const soft = (nodes, delay = 250) => { for (const n of nodes) n?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 500, delay, easing: "ease", fill: "backwards" }); };
+  function cast(place, on) {
+    if (!on) return;
+    dealt.forEach((a) => a.cancel()); dealt = [];
+    if (calm.matches) return;
+    const box = place.getBoundingClientRect(), W = place.offsetWidth, H = place.offsetHeight;
+    if (!box.width) return;
+    const come = api.from; // back from the page: each goes to its place on the panel
+    if (come) {
+      const panel = place.closest(".panel"); soft([...panel.querySelectorAll(".corner, .intro")]);
+      for (const img of place.children) {
+        if (!img.offsetWidth) continue;
+        const a = come.get(img.dataset.f), z = img.getBoundingClientRect();
+        dealt.push(a ? img.animate([{ transform: `translate(${a.left - z.left - z.width / 2}px, ${within(a.top, -300, innerHeight + 300) - z.top - z.height / 2}px) rotate(${a.r}deg) scale(${a.w / z.width}, ${a.h / z.height})` }, { transform: "none" }], { duration: 850, easing: EASE, fill: "backwards" }) : img.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 500, delay: 250, easing: "ease", fill: "backwards" }));
+      }
+      return;
+    }
+    [...place.children].filter((img) => img.offsetWidth).forEach((img, i) => {
+      const x = W * .55 - img.offsetLeft, y = H * .52 - img.offsetTop; // its own middle lies on its left and top, see translate in the styles
+      dealt.push(img.animate([{ transform: `translate(${x}px, ${y}px) rotate(${(i * 37) % 19 - 9}deg) scale(.9)` }, { transform: "none" }], { duration: 1100, delay: 350 + (i * 5 % 9) * 28, easing: EASE, fill: "backwards" }));
+    });
+  }
+
+  /** The page. Gives back what ends it. */
+  function open(piece, given) {
+    let order = "Piles", ended = false;
+    const stage = piece.querySelector(".wall"), head = piece.querySelector(".orders"), mixed = EVERY.map((p, i) => [(i * 61 * 37) % 104 * 105 + (i * 17) % 104, p]).sort((a, b) => a[0] - b[0]).map(([, p]) => p);
+    const tiles = new Map(EVERY.map((p) => { const b = el("button", { type: "button", innerHTML: `<img src="${small(p.f)}" alt="${NAMES[p.s]}: ${p.n}" decoding="async" draggable="false">` }); if (dark(p)) b.className = "lined"; b.dataset.of = p.s; b.dataset.f = p.f; if (p.f === "m/0") b.dataset.cover = ""; return [p, b]; }));
+    const piles = Object.fromEntries(Object.entries(NAMES).map(([n, name]) => { const a = el("a", { href: `#${n}`, className: "heap", innerHTML: `<b>${name}</b><small>${EVERY.filter((p) => p.s === n).length} pieces</small>` }); return [n, a]; }));
+    stage.append(...tiles.values(), ...Object.values(piles));
+    head.innerHTML = ORDERS.map((o) => `<button type="button" aria-pressed="${o === order}">${o}</button>`).join("");
+    for (const [n, a] of Object.entries(piles)) { a.onpointerenter = (e) => { if (e.pointerType === "mouse") stage.dataset.fan = n; }; a.onpointerleave = a.onblur = () => delete stage.dataset.fan; a.onfocus = () => { if (a.matches(":focus-visible")) stage.dataset.fan = n; }; }
+    let seen = [], places = new Map(); // the pieces in the order in which one sees them, and where each lies
+
+    /** Where each piece lies in this order. */
+    function plan() {
+      const W = stage.clientWidth, to = new Map(), low = W < 600, gap = low ? 8 : 12;
+      seen = []; const names = [];
+      if (order === "Piles") {
+        const many = low ? 2 : 4, across = (W - (many - 1) * (low ? 14 : 34)) / many, tall = across * 1.04, foot = low ? 78 : 92;
+        Object.keys(NAMES).forEach((n, k) => {
+          const x = (k % many) * (across + (low ? 14 : 34)), y = Math.floor(k / many) * (tall + foot), top = TOPS[n].map(find);
+          Object.assign(piles[n].style, { left: `${x}px`, top: `${y}px`, width: `${across}px`, height: `${tall + foot - 22}px` });
+          const under = mixed.filter((p) => p.s === n && !top.includes(p));
+          [...under, ...top].forEach((p, i, all) => {
+            const j = i - under.length, s = Math.min(across * .76 / Math.sqrt(p.w * p.h), across * .98 / p.w, tall * .98 / p.h) * (p.k === "Stickers" || p.k === "Details" ? .7 : 1) * (j < 0 ? .6 : 1), w = p.w * s, h = p.h * s;
+            to.set(p, { x: x + (across - w) / 2, y: y + (tall - h) / 2, w, h, r: j < 0 ? 0 : LEAN[j], z: i + 1, hide: j < 0, fan: j < 0 || j === 5 ? 0 : (j % 2 ? 1 : -1) * Math.ceil((5 - j) / 2) });
+          });
+        });
+        return { to, names, high: Math.ceil(4 / many) * (tall + foot) };
+      }
+      const row = within(W * .115, 88, 176), groups = order === "Kind" ? KINDS.map((k) => [k, EVERY.filter((p) => p.k === k)]) : [["", order === "Colour" ? [...EVERY].sort((a, b) => a.c - b.c) : mixed]];
+      let y = 0;
+      const wide = (p) => within(p.w / p.h, .4, 2.6);
+      for (const [name, all] of groups) {
+        if (name) { names.push([name, all.length, y]); y += 32; }
+        for (let i = 0; i < all.length;) { // rows as wide as the page; a last short one keeps its height
+          let j = i, sum = 0;
+          while (j < all.length && sum * row + (j - i - 1) * gap < W) sum += wide(all[j++]);
+          const fits = (W - (j - i - 1) * gap) / sum, h = j === all.length && fits > row * 1.1 ? row : fits;
+          for (let x = 0; i < j; i++) { const p = all[i], w = wide(p) * h; to.set(p, { x, y, w, h, r: 0, z: 1, fan: 0 }); seen.push(p); x += w + gap; }
+          y += h + gap;
+        }
+        if (name) y += 34;
+      }
+      return { to, names, high: y };
+    }
+    function put(from, drop = 0) { // from: where they were; drop: how far the page itself went
+      const { to, names, high } = plan(), heaped = order === "Piles";
+      stage.classList.toggle("heaped", heaped);
+      stage.style.height = `${high}px`;
+      stage.querySelectorAll("h2").forEach((h) => h.remove());
+      for (const [name, many, y] of names) { const h = el("h2", { innerHTML: `${name} <small>${many}</small>` }); h.style.top = `${y}px`; stage.append(h); if (from && !calm.matches) h.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 400, delay: 500, fill: "backwards" }); }
+      const top = stage.getBoundingClientRect().top, near = (y, h) => y + top + h > -200 && y + top < innerHeight + 200;
+      let k = 0;
+      for (const [p, b] of tiles) {
+        const z = to.get(p), a = from?.get(p);
+        Object.assign(b.style, { left: `${z.x}px`, top: `${z.y}px`, width: `${z.w}px`, height: `${z.h}px`, zIndex: z.z });
+        b.style.setProperty("--r", `${z.r}deg`); b.style.setProperty("--fan", z.fan);
+        b.tabIndex = heaped ? -1 : 0; b.classList.toggle("under", !!z.hide);
+        b.getAnimations().forEach((m) => { if (!(m instanceof CSSTransition)) m.cancel(); });
+        if (from && !a && !calm.matches && !z.hide) b.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 350, delay: 450, easing: "ease", fill: "backwards" });
+        if (!a || calm.matches || !(near(a.y + drop, a.h) || near(z.y, z.h))) continue;
+        const ay = within(a.y + drop + top, -300, innerHeight + 300) - top, zy = z.y; // what is far away comes from just outside
+        b.animate([{ transform: `translate(${a.x + a.w / 2 - z.x - z.w / 2}px, ${ay + a.h / 2 - zy - z.h / 2}px) rotate(${a.r - z.r}deg) scale(${a.w / z.w}, ${a.h / z.h})`, opacity: a.hide ? 0 : 1 }, { opacity: 1, offset: .3 }, { opacity: z.hide ? 1 : 1, offset: .8 }, { transform: "none", opacity: z.hide ? 0 : 1 }], { duration: 850, delay: (k++ * 7 % 13) * 8, easing: EASE, fill: "backwards" });
+      }
+      if (from && heaped && !calm.matches) for (const a of Object.values(piles)) a.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 400, delay: 650, fill: "backwards" });
+      places = to;
+      if (!heaped) for (const p of seen) stage.append(tiles.get(p)); // so that Tab goes the way the eye does
+    }
+    head.onclick = ({ target }) => {
+      const to = target.closest("button")?.textContent; if (!to || to === order) return;
+      order = to; delete stage.dataset.fan;
+      for (const b of head.children) b.setAttribute("aria-pressed", b.textContent === order);
+      const before = stage.getBoundingClientRect().top;
+      const line = head.parentNode.offsetTop - parseFloat(getComputedStyle(head.parentNode).top || 0); if (scrollY > line) scrollTo(0, Math.max(0, line));
+      put(places, before - stage.getBoundingClientRect().top);
+    };
+    // They come from where they lay on the panel, and gather.
+    const W = stage.clientWidth, come = api.from, at = stage.getBoundingClientRect(), from = come && new Map(EVERY.map((p) => { const a = come.get(p.f); return [p, a && { x: a.left - at.left - a.w / 2, y: a.top - at.top - a.h / 2, w: a.w, h: a.h, r: a.r }]; }));
+    if (come) soft([piece.querySelector("header"), head.parentNode, piece.querySelector(".end")]);
+    put(from);
+    let old = W;
+    const sized = new ResizeObserver(() => { if (!ended && stage.clientWidth !== old) { old = stage.clientWidth; put(); } });
+    sized.observe(stage);
+    stage.onclick = (e) => { const b = e.target.closest("button"); if (b && order !== "Piles") Large(b, seen, tiles); };
+    return () => { ended = true; sized.disconnect(); if (view?.open) view.close(); };
+  }
+
+  /** One piece, large. It grows out of its place, and goes back into it. */
+  let view = null;
+  function Large(button, seen, tiles) {
+    view ??= document.body.appendChild(el("dialog", { className: "near", innerHTML: '<div class="spot"></div><footer><p></p><button type="button">Previous</button><button type="button">Next</button><button type="button">Close</button></footer>' }));
+    view.setAttribute("aria-label", "One piece, larger");
+    const hold = view.firstChild, foot = view.lastChild, [prev, next, shut] = foot.querySelectorAll("button"), of = (n) => tiles.get(seen[n]).firstChild;
+    let at = seen.findIndex((p) => tiles.get(p) === button), closing = false;
+    const show = (n) => {
+      at = (n + seen.length) % seen.length;
+      const p = seen[at], img = el("img", { alt: p.n }), W = hold.clientWidth - 2 * 15, H = hold.clientHeight - 2 * 15, k = Math.min(W / p.w, H / p.h, 1.2);
+      Object.assign(img.style, { width: `${p.w * k}px`, height: `${p.h * k}px` });
+      if (dark(p)) img.className = "lined";
+      img.src = small(p.f); const full = new Image(); full.src = `${p.f}.webp`; full.decode().then(() => { img.src = full.src; }, () => {});
+      hold.replaceChildren(img); foot.firstChild.innerHTML = `${p.n} <a href="#${p.s}">${NAMES[p.s]}</a>`;
+      return img;
+    };
+    const fly = (img, back) => { const a = of(at).getBoundingClientRect(), z = img.getBoundingClientRect(), there = { transform: `translate(${a.left + a.width / 2 - z.left - z.width / 2}px, ${a.top + a.height / 2 - z.top - z.height / 2}px) scale(${a.width / z.width}, ${a.height / z.height})` }; return img.animate(back ? [{ transform: "none" }, there] : [there, { transform: "none" }], { duration: 500, easing: EASE, fill: back ? "forwards" : "none" }); };
+    view.showModal();
+    const img = show(at);
+    if (!calm.matches) { fly(img); view.animate([{ backgroundColor: "rgb(14 13 13 / 0)" }, { backgroundColor: "rgb(14 13 13)" }], 380); foot.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: 280, fill: "backwards" }); }
+    async function close() {
+      if (closing) return; closing = true;
+      const tile = tiles.get(seen[at]), r = tile.getBoundingClientRect();
+      if (r.bottom < 120 || r.top > innerHeight - 60) tile.scrollIntoView({ block: "center", behavior: "instant" });
+      if (!calm.matches) { of(at).style.visibility = "hidden"; view.classList.add("goes"); await fly(hold.firstChild, true).finished.catch(() => {}); of(at).style.visibility = ""; }
+      view.close(); view.classList.remove("goes"); tile.focus({ preventScroll: true });
+    }
+    prev.onclick = () => show(at - 1); next.onclick = () => show(at + 1); shut.onclick = hold.onclick = close;
+    foot.onclick = (e) => { if (e.target.closest("a")) view.close(); };
+    view.oncancel = (e) => { e.preventDefault(); close(); };
+    view.onkeydown = (e) => { e.stopPropagation(); if (e.key === "ArrowRight") show(at + 1); if (e.key === "ArrowLeft") show(at - 1); };
+    let x = 0; hold.ontouchstart = (e) => { x = e.touches[0].clientX; }; hold.ontouchend = (e) => { const d = e.changedTouches[0].clientX - x; if (Math.abs(d) > 45) { e.preventDefault(); show(at + (d < 0 ? 1 : -1)); } };
+  }
+  const api = { panel, cast, open, rects, from: null, many: EVERY.length };
+  return api;
+})();

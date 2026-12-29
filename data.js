@@ -1,5 +1,5 @@
-// Made by build.py: every piece on the site, with its place in the order of colours.
-export const PIECES = [{"f":"w/desk-laptop","s":"rybbon","k":"Screens","n":"Your desk","w":2880,"h":1800,"c":38.55},
+// Every piece on the site, with its place in the order of colours.
+const PIECES = [{"f":"w/desk-laptop","s":"rybbon","k":"Screens","n":"Your desk","w":2880,"h":1800,"c":38.55},
 {"f":"w/files-dark","s":"rybbon","k":"Screens","n":"Files","w":1920,"h":1200,"c":38.61,"t":1},
 {"f":"w/sound-dark","s":"rybbon","k":"Screens","n":"Sound","w":1920,"h":1200,"c":38.04},
 {"f":"w/camera-dark","s":"rybbon","k":"Screens","n":"Camera","w":1920,"h":1200,"c":37.94},
