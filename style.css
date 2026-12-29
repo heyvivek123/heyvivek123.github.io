@@ -134,7 +134,7 @@ ol, ul { list-style: none; } h1, h2, h3 { font-weight: 400; } img { display: blo
 /* The end of a project: the next one, and a way to write */
 /* The end of a page: a bar that gets up from the lower edge of the window, over the space left free for it, see Rise in motion.js. .stay keeps to that edge, and .hold lets it do so from the start */
 .end { --high: 88px; position: relative; overflow: clip; height: calc(min(150px, 17vh) + var(--high)); margin: 0 calc(-1 * var(--pad)) calc(-1 * var(--step)); } .hold { position: absolute; left: 0; right: 0; bottom: 0; height: 200%; display: flex; flex-direction: column; justify-content: flex-end; } .stay { position: sticky; bottom: var(--frame); height: var(--high); overflow: clip; }
-.low { --in: clamp(20px, 2.4vw, 34px); height: 100%; display: grid; grid-template-columns: 1fr auto; border-top: var(--hair); background: color-mix(in srgb, var(--paper) 5%, var(--ink)); }
+.low { --in: clamp(20px, 2.4vw, 34px); height: 100%; display: grid; grid-template-columns: 1fr auto; border-top: var(--hair); background: var(--ink); }
 .low small { font-size: var(--label); line-height: 1; letter-spacing: var(--wide); text-transform: uppercase; color: var(--grey); white-space: nowrap; }
 .next { display: flex; align-items: center; gap: 24px; min-width: 0; padding: 0 var(--in); } .next svg { flex: none; height: 24px; margin-left: auto; overflow: visible; } .next path { vector-effect: non-scaling-stroke; }
 .low nav { display: flex; align-items: center; gap: 26px; padding: 0 var(--in); border-left: var(--thin); } .low nav a { font-size: 16px; line-height: 1.2; letter-spacing: -.02em; transition: color .3s; }
@@ -145,6 +145,13 @@ ol, ul { list-style: none; } h1, h2, h3 { font-weight: 400; } img { display: blo
 .phone { aspect-ratio: 390 / 844; overflow: hidden; border-radius: 13% / 6%; border: 5px solid #000; box-shadow: 0 0 0 2px #4c4a48; } .phone img { width: 100%; }
 .phones { display: flex; justify-content: space-evenly; } .phones .phone { width: 25%; }
 .shots { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--step); } .shots:has(.long) { gap: 0; } .long img { display: block; width: 100%; height: auto; }
+/* Amplify: its four trends side by side, and then each with its pages, the first large and the others in pairs */
+.trends, .spreads, .trend { margin-inline: calc(-1 * var(--out)); } .trend .spreads { margin-inline: 0; } .shots { --out: calc(var(--pad) - var(--in, clamp(20px, 2.4vw, 34px))); }
+.trends { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--step); margin-block: 90px 110px; } .trends button { display: grid; align-content: start; grid-template-columns: minmax(0, 1fr) auto; gap: 14px 10px; align-items: baseline; text-align: left; } .cover4 { display: block; position: relative; grid-column: 1 / -1; overflow: hidden; aspect-ratio: 1200 / 1697; } .cover4 img { position: absolute; inset: 0 auto 0 0; width: 200%; max-width: none; height: 100%; transition: transform .7s cubic-bezier(.2, .7, .2, 1); transform-origin: 25% 50%; } .trends b { font-weight: 400; font-size: 18px; line-height: 1.15; letter-spacing: -.02em; } .trends small, .trend small { font-size: var(--label); letter-spacing: var(--wide); color: var(--grey); }
+@media (hover: hover) { .trends button:hover img { transform: scale(1.035); } }
+.spreads { display: grid; grid-template-columns: 1fr 1fr; gap: var(--step); } .spreads.led > :first-child, .spreads.led > :last-child:nth-child(even) { grid-column: 1 / -1; }
+.trend { margin-top: 110px; scroll-margin-top: var(--bar); } .trend h2 { position: sticky; top: calc(var(--frame) + var(--bar) - 1px); z-index: 2; display: flex; align-items: baseline; justify-content: space-between; padding: 18px 0 16px; background: var(--ink); font-weight: 400; font-size: 26px; line-height: 1; letter-spacing: -.02em; }
+@media (max-width: 665px) { .shots { --out: 0px; } .trends { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px var(--step); margin-block: 60px; } .trends b { font-size: 16px; } .spreads { grid-template-columns: minmax(0, 1fr); } .trend { margin-top: 70px; } .trend h2 { font-size: 22px; } }
 .shots figure { overflow: hidden; } .shots figure img { width: 100%; height: auto; transform: scale(1.014); } .shots .sheet img { transform: none; }
 /* The app, at work: the names of its pages, and all of its window in sight. Its picture stands there until it runs. */
 .tour { --high: calc(100svh - 2 * var(--frame) - var(--bar) - 78px); width: min(100%, var(--high) * 1.6); margin: 0 auto; }
