@@ -39,3 +39,5 @@
 [data-from=amplify]:not([data-to=amplify])::view-transition-old(frame) { display: block; z-index: 1; animation: gone .3s ease both; }
 [data-from=amplify]:not([data-to=amplify])::view-transition-image-pair(frame) { isolation: auto; }
 .round > img { max-width: none; user-select: none; }
+/* The page is often shorter than the screen: its foot stays at the bottom */
+.walled .piece { display: flex; flex-direction: column; } .walled .piece > * { flex: none; } .walled .piece > .end { margin-top: auto; }
