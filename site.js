@@ -472,17 +472,29 @@ function enlarge(button, e) {
   sheet.scrollTo(x * wide - sheet.clientWidth / 2, y * wide * box.height / box.width - sheet.clientHeight / 2);
 }
 /** A double page of the magazine leaves its place, folds a little at its middle on the way, as paper does, and lies there large. It goes back the way it came. */
-let shut = null, tidy = null; // sends it back, and leaves nothing of it behind
+let shut = null, tidy = null, nearer = null; // sends it back, leaves nothing of it behind, and on a touch screen brings it nearer
 function unfold(button, e) {
   const from = button.querySelector("img"), box = from.getBoundingClientRect(), ratio = box.height / box.width;
-  const px = e.detail ? (e.clientX - box.left) / box.width : .5, py = e.detail ? (e.clientY - box.top) / box.height : 0;
   sheet.innerHTML = `<img src="${from.src}" alt="${from.alt}">`;
   viewer.classList.add("opens");
   viewer.showModal();
   const img = sheet.firstChild, close = viewer.querySelector("button"), W = sheet.clientWidth, H = sheet.clientHeight;
-  const w = Math.min(from.naturalWidth || 2400, wide.matches ? Math.min(W - 60, (H - 60) / ratio) : box.width * 3); // all of it, and on a phone so large that its words can be read
+  const most = from.naturalWidth || 2400, edge = wide.matches ? 60 : 0, w = Math.min(most, W - edge, (H - 60) / ratio); // both its sides, whole
   Object.assign(img.style, { width: `${w}px`, height: `${w * ratio}px`, visibility: "hidden" });
-  sheet.scrollTo(px * w - W / 2, py * w * ratio - H / 2);
+  const touch = !wide.matches || matchMedia("(hover: none)").matches, note = touch && el("p", { className: "note", textContent: "Press to look closer" });
+  if (note) viewer.append(note);
+  let near = false, done = false;
+  nearer = touch && ((e) => { // one side of it, whole; the next press shows both again
+    if (!done) return;
+    const was = img.getBoundingClientRect(), x = e.detail ? (e.clientX - was.left) / was.width : .5, y = e.detail ? (e.clientY - was.top) / was.height : .5;
+    near = !near;
+    const to = near ? Math.min(most, H > W ? W * 2 : W) : w; // upright it is the side that was pressed, as wide as the screen
+    Object.assign(img.style, { width: `${to}px`, height: `${to * ratio}px` });
+    sheet.scrollTo(x < .5 ? 0 : to, y * to * ratio - H / 2);
+    const now = img.getBoundingClientRect();
+    img.animate([{ transform: `translate(${was.left - now.left}px, ${was.top - now.top}px) scale(${was.width / now.width})`, transformOrigin: "0 0" }, { transform: "none", transformOrigin: "0 0" }], { duration: 500, easing: "cubic-bezier(.5, 0, .15, 1)" });
+    note.classList.toggle("gone", near);
+  });
   const over = el("div", { className: "lift", innerHTML: '<div class="book"><i></i><i></i></div>' }), book = over.firstChild, [left, right] = book.children;
   left.style.backgroundImage = right.style.backgroundImage = `url("${from.src}")`;
   book.style.perspective = `${w * 1.8}px`;
@@ -501,18 +513,18 @@ function unfold(button, e) {
     const go = (node, look) => node.animate(Array.from({ length: 41 }, (_, i) => look(i / 40)), { duration: 800, easing: "cubic-bezier(.5, 0, .15, 1)", fill: "both", direction });
     all = [go(over, (t) => ({ clipPath: `inset(${above * Math.max(0, 1 - t * 2.5)}px 0 ${under * Math.max(0, 1 - t * 2.5)}px)` })), go(book, (t) => ({ transform: `translate(${x * (1 - t)}px, ${y * (1 - t)}px) scale(${s + (1 - s) * t})` })),
       go(left, (t) => ({ transform: `rotateY(${fold(t)}deg)`, filter: `brightness(${1 - fold(t) / 260})` })), go(right, (t) => ({ transform: `rotateY(${-fold(t)}deg)`, filter: `brightness(${1 - fold(t) / 130})` })),
-      go(viewer, (t) => ({ backgroundColor: `rgb(14 13 13 / ${Math.min(1, t * 1.5)})` })), go(close, (t) => ({ opacity: Math.max(0, t * 3 - 2) }))];
+      go(viewer, (t) => ({ backgroundColor: `rgb(14 13 13 / ${Math.min(1, t * 1.5)})` })), ...[close, note].filter(Boolean).map((node) => go(node, (t) => ({ opacity: Math.max(0, t * 3 - 2) })))];
     return Promise.all(all.map((a) => a.finished));
   };
-  tidy = () => { all.forEach((a) => a.cancel()); from.style.visibility = ""; over.remove(); viewer.classList.remove("opens"); shut = tidy = null; };
-  shut = () => { shut = () => {}; move("reverse").then(() => viewer.close(), () => {}); };
-  move("normal").then(() => { img.style.visibility = ""; book.style.visibility = "hidden"; }, () => {});
+  tidy = () => { all.forEach((a) => a.cancel()); from.style.visibility = ""; over.remove(); if (note) note.remove(); viewer.classList.remove("opens"); shut = tidy = nearer = null; };
+  shut = () => { shut = () => {}; done = false; if (near) note.remove(); move("reverse").then(() => viewer.close(), () => {}); };
+  move("normal").then(() => { img.style.visibility = ""; book.style.visibility = "hidden"; done = true; }, () => {});
 }
 viewer.addEventListener("cancel", (e) => { if (shut) { e.preventDefault(); shut(); } });
 viewer.addEventListener("wheel", (e) => { if (shut && wide.matches) e.preventDefault(); }, { passive: false }); // the page behind stays where it is
 piece.addEventListener("click", (e) => { const button = e.target.closest(".large"); if (button) (button.closest(".sheet") && !quiet.matches ? unfold : enlarge)(button, e); });
 piece.addEventListener("click", (e) => e.target.closest(".kit button")?.focus()); // Safari does not do this by itself, and a phone has no pointer to show a name with
-viewer.addEventListener("click", (e) => { if (e.target.closest("img, button")) shut ? shut() : viewer.close(); });
+viewer.addEventListener("click", (e) => { if (nearer && e.target.closest("img")) nearer(e); else if (e.target.closest("img, button")) shut ? shut() : viewer.close(); });
 viewer.addEventListener("close", () => { tidy?.(); sheet.replaceChildren(); });
 
 /** Slow, fast, slow: the curve of "ease-in-out". */
