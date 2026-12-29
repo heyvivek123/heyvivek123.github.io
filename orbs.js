@@ -312,10 +312,12 @@ class Orb {
       Orb.go();
     });
     this.sized.observe(this.node);
+    Orb.look(this);
   }
 
   /** What it was for is gone. */
   remove() {
+    Orb.eyes.unobserve(this.canvas);
     this.sized.disconnect();
     this.node.remove();
     Orb.all = Orb.all.filter((orb) => orb !== this);
@@ -368,6 +370,7 @@ class Orb {
   get lively() { return this.sound || this.tones.melt < 1 || this.pushes.length > 0; }
 
   draw() {
+    if (!this.near) return;
     const side = Math.round(this.canvas.clientWidth * Math.min(SHARP, devicePixelRatio || 1) * Orb.shown);
     const tool = side && this.tones.now && brush("orb", ORB, ["size", "time", "seed", "loud", "busy", "gone", "tones", "steps", "form", "pushes", "starts"]);
     if (!tool) return;
@@ -397,8 +400,25 @@ class Orb {
     this.node.classList.add("drawn"); // so nothing of the plain gradient shows around it
   }
 
+  /** Only those in sight, or nearly, are drawn: the others wait as they are, and are drawn when they come near. */
+  static eyes = new IntersectionObserver((all) => {
+    for (const { target, isIntersecting } of all) { const orb = target.orb, was = orb.near; orb.near = isIntersecting; if (isIntersecting && !was) Orb.late.add(orb); }
+    if (Orb.late.size && !Orb.busy) { Orb.busy = true; requestAnimationFrame(Orb.few); }
+    Orb.go();
+  }, { rootMargin: "120px" });
+  /** What comes near is drawn two at a time, so that many together do not hold up the page. */
+  static late = new Set();
+  static few = () => {
+    let n = 0;
+    for (const orb of Orb.late) { Orb.late.delete(orb); if (orb.near) { orb.draw(); n++; } if (n === 2) break; }
+    Orb.busy = Orb.late.size > 0;
+    if (Orb.busy) requestAnimationFrame(Orb.few);
+  };
+  static scrolled = -1e4; // when the page last moved
+  static look(orb) { orb.near = false; orb.canvas.orb = orb; Orb.eyes.observe(orb.canvas); }
+
   /** Those that can be seen, unless nothing is to move. */
-  static get moving() { return document.hidden || Orb.asleep || still.matches ? [] : Orb.all.filter((orb) => orb.canvas.clientWidth); }
+  static get moving() { return document.hidden || Orb.asleep || still.matches ? [] : Orb.all.filter((orb) => orb.near && orb.canvas.clientWidth); }
 
   /** Move them for as long as that is so and the window is in use: 30 times a second, or 20 while they only drift. */
   static go() {
@@ -409,7 +429,8 @@ class Orb {
       const passed = time - last;
       last = time;
       const moving = Orb.moving;
-      for (const orb of moving) orb.step(Math.min(passed, 100));
+      const still = performance.now() - Orb.scrolled < 140; // while the page moves the colours do not drift: only what plays or was pressed goes on
+      for (const orb of moving) if (!still || orb.pushes?.length || orb.sound?.hits) orb.step(Math.min(passed, 100));
       Orb.quick = moving.some((orb) => orb.lively);
       Orb.going = moving.length > 0 && !(Orb.resting() && moving.every((orb) => !orb.pushes?.length)); // a push still sinks
       if (Orb.going) next();
@@ -438,6 +459,8 @@ class Pair {
       this.draw();
       Orb.go();
     }).observe(this.node);
+    Orb.look(this);
+    setTimeout(() => { if (!this.near && this.node.isConnected) { this.near = true; this.draw(); this.near = false; } }, 2600); // once before it is seen, as its first drawing takes longest
   }
 
   /** used is whether a program uses the camera now. */
@@ -476,6 +499,7 @@ class Pair {
   }
 
   draw() {
+    if (!this.near) return;
     const { clientWidth: wide, clientHeight: high } = this.canvas, sharp = Math.min(SHARP, devicePixelRatio || 1) * Orb.shown;
     const tool = wide && this.tones[0].now && brush("pair", PAIR, ["size", "time", "seed", "apart", "joined", "flow", "beat", "one", "two", "stepsOne", "stepsTwo", "formOne", "formTwo"]);
     if (!tool) return;
@@ -500,6 +524,7 @@ class Pair {
   }
 }
 document.addEventListener("visibilitychange", () => Orb.go());
+addEventListener("scroll", () => { Orb.scrolled = performance.now(); }, { passive: true });
 if (typeof resting !== "undefined") { // not on the website
   Orb.resting = () => resting();
   wakes[1] = () => Orb.go();

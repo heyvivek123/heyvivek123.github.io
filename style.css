@@ -289,8 +289,8 @@ ol, ul { list-style: none; } h1, h2, h3 { font-weight: 400; } img { display: blo
 [data-to=rybbon] .frame::before, [data-to=rybbon] .frame::after { transition: none; }
 @property --wide { syntax: "<number>"; inherits: true; initial-value: 0; } /* how far the ring is open: all of it follows this one number */
 .opening { display: contents; } .opening > div { position: fixed; z-index: 3; inset: calc(var(--frame) + var(--bar)) calc(var(--frame) + var(--taken, 0px)) var(--frame) var(--frame); overflow: hidden; pointer-events: none; }
-.opening .veil { mix-blend-mode: darken; background: radial-gradient(circle, #fff calc(var(--wide) * 440px), var(--ink) calc(var(--wide) * 550px)); } /* it only darkens what stands on the page, so the black itself never changes */
-.opening .round { position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform: scale(0); will-change: transform; } .opening .round > canvas { position: absolute; left: -730px; top: -730px; width: 1460px; height: 1460px; }
+.opening .veil { background: radial-gradient(circle, rgb(14 13 13 / 0) calc(var(--wide) * 440px), var(--ink) calc(var(--wide) * 550px)); }
+.opening .round { position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform: scale(0); will-change: transform; } .opening .round > img { position: absolute; left: -730px; top: -730px; width: 1460px; height: 1460px; }
 .opening .orb { position: absolute; width: 260px; left: -130px; top: -130px; }
 @media (max-width: 665px) { .opening > div { bottom: calc(var(--frame) + var(--foot)); } }
 /* Back to the start: the last page is gone first, with its edge, then the start is there. The two are never seen through one another */
@@ -302,7 +302,7 @@ ol, ul { list-style: none; } h1, h2, h3 { font-weight: 400; } img { display: blo
 .curtain { position: fixed; z-index: 3; inset: calc(var(--frame) + var(--bar)) calc(var(--frame) + var(--taken, 0px)) var(--frame) var(--frame); overflow: hidden; pointer-events: none; }
 .curtain > div { position: absolute; top: 0; bottom: 0; left: 0; width: 53%; transform-origin: 0 0; } .curtain > div + div { left: auto; right: 0; transform-origin: 100% 0; --way: -1; } .curtain svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; } .curtain > div + div svg { scale: -1 1; }
 .curtain > .swag { top: 0; bottom: auto; left: 0; width: 100%; height: min(24%, 200px); } .curtain > .swag svg { inset: -14px 0 auto; }
-.curtain.open > div { animation: part 1.1s .1s var(--smooth) both; } .curtain.open > .swag { animation-name: lift; } /* one move: the sides and the drapes start and end together */
+.curtain.open > div { animation: part 1.1s .42s var(--smooth) both; } .curtain.open > .swag { animation-name: lift; } /* one move: the sides and the drapes start and end together */
 @keyframes part { to { transform: translateX(calc(var(--way, 1) * -62%)) scaleX(.6); } }
 @keyframes lift { to { transform: translateY(-115%); } }
 @media (max-width: 665px) { .curtain { bottom: calc(var(--frame) + var(--foot)); } }
@@ -330,7 +330,7 @@ ol, ul { list-style: none; } h1, h2, h3 { font-weight: 400; } img { display: blo
 @property --open { syntax: "<number>"; inherits: true; initial-value: 1; }
 .tuck { display: none; } .hero { pointer-events: none; } .hero.on { pointer-events: auto; }
 @media (min-width: 666px) {
-  :root { --side: max(13.3rem, 200px); --taken: calc(var(--side) * var(--open)); --away: calc(var(--side) - var(--taken)); transition: --open var(--slow) var(--smooth); } .tucked { --open: 0; }
+  :root { --side: max(15.8rem, 252px); --taken: calc(var(--side) * var(--open)); --away: calc(var(--side) - var(--taken)); transition: --open var(--slow) var(--smooth); } .tucked { --open: 0; }
   .side { transform: translateX(var(--away)); }
   .cells { margin-right: calc(var(--away) * -1); flex: none; justify-content: space-between; padding: 0 var(--step); border-left: var(--hair); border-bottom: var(--hair); font-size: max(11px, .75rem); }
   .cells > * { flex: none; padding: 0; border: 0; color: var(--grey); transition: color .2s; } .cells > :is(:hover, :active, :focus-visible, [aria-current]) { background: none; color: var(--paper); }
@@ -349,7 +349,7 @@ ol, ul { list-style: none; } h1, h2, h3 { font-weight: 400; } img { display: blo
   /* The projects share the whole height, each with its picture. The one that is on is bright. */
   .list li + li { border-top: var(--thin); }
   @media (min-height: 621px) {
-    .list ol { flex: 1; min-height: 0; padding: 0; } .list li { flex: 1; }
+    .list ol { flex: 1; min-height: 0; padding: 0; } .list li { flex: 1 0 25%; } /* four fill it; with more, each stays as large and the list scrolls */
     .list a { display: grid; grid-template: auto minmax(0, 1fr) / auto minmax(0, 1fr); gap: 12px var(--step); height: 100%; padding: 15px var(--step); }
     .list img { display: block; grid-area: 2 / 2; width: 100%; height: 100%; object-fit: contain; object-position: 0 50%; opacity: .4; transition: opacity .4s; }
     .list [aria-current="true"] img { opacity: 1; } .home .list:not(:has([aria-current="true"])) img { opacity: .7; }

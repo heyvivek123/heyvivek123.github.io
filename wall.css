@@ -27,10 +27,15 @@
 .view .main.cast { top: 11%; bottom: -3%; }
 /* The cover of the magazine goes from the pile to its page and back, turning straight on its way, while the rest fades: the movement of one picture, see open in site.js */
 .mag .front { position: absolute; inset: 0; margin: auto; pointer-events: none; }
-.early { position: fixed; left: -9999px; top: 0; visibility: hidden; }
 ::view-transition-group(lead) { animation-duration: .75s; animation-timing-function: var(--smooth); z-index: 3; }
 ::view-transition-old(lead), ::view-transition-new(lead) { width: 100%; height: 100%; animation: none; mix-blend-mode: normal; } ::view-transition-old(lead) { display: none; }
 .lifted[data-to]::view-transition-old(root) { animation: gone .3s ease both; z-index: 0; } .lifted[data-to]::view-transition-new(root) { animation: come .5s .15s ease both; }
 .lifted[data-to=amplify] .top { view-transition-name: top; } .lifted[data-to=amplify] .side { view-transition-name: side; }
 .lifted::view-transition-group(top), .lifted::view-transition-group(side) { z-index: 4; }
 .viewer.grown::backdrop { background: none; }
+@media (max-width: 665px) { .cells { font-size: 11px; } .cells > * { padding: 0 5px; } } @media (max-width: 375px) { .title .words { display: none; } }
+@media (max-width: 375px) { .list a { padding-inline: 7px; } }
+/* The red edge of Amplify fades with its page, and is not gone before it */
+[data-from=amplify]:not([data-to=amplify])::view-transition-old(frame) { display: block; z-index: 1; animation: gone .3s ease both; }
+[data-from=amplify]:not([data-to=amplify])::view-transition-image-pair(frame) { isolation: auto; }
+.round > img { max-width: none; user-select: none; }

@@ -287,7 +287,6 @@ function enter(index, on) {
   if (on) shown.add(index);
   if (index === piled) { heap(on); return; }
   if (index === TOTAL + 1) { Wall.cast(all[index].querySelector(".cast"), on); return; }
-  if (index === NAMES.indexOf("rybbon") + 1 && on && !quiet.matches) (window.requestIdleCallback || setTimeout)(() => setTimeout(() => (window.requestIdleCallback || setTimeout)(Opening.draw), 1700)); // the ring is drawn before it is asked for
   if (index === filmed && !quiet.matches) for (const part of reel) { if (on) { part.currentTime = 0; part.play(); } else part.pause(); }
   if (on) for (const come of comes[index]) { come.currentTime = 0; if (quiet.matches) come.finish(); else come.play(); }
   const rise = rises[index];
@@ -378,12 +377,13 @@ function mark() {
 function tell() {
   const n = here ? NAMES.indexOf(here) + 1 : at;
   [...list.querySelectorAll("li")].forEach((li, i) => li.setAttribute("aria-current", i + 1 === n));
+  if (list.scrollHeight > list.clientHeight + 1) { const on = list.querySelector("[aria-current=true]"); list.scrollTo({ top: on ? on.offsetTop + on.offsetHeight / 2 - list.clientHeight / 2 : 0, behavior: quiet.matches ? "auto" : "smooth" }); } // more projects than fit: it goes to the one that is on
   NAMES.forEach((name, i) => { const card = menu.querySelector(`.card[href="#${name}"]`); if (i + 1 === n) card.setAttribute("aria-current", "true"); else card.removeAttribute("aria-current"); }); // the menu marks the same one
   const word = WORK[here] ? "Next" : "View", what = !here && at > TOTAL ? "Wall" : here || at ? WORK[NAMES[aim()]].name : "Work"; // the button says what it opens
   cta.innerHTML = `<span><small>${word}</small> <b>${what}</b></span>${ARROW}`;
   cta.classList.toggle("start", !here && !at);
-  document.querySelectorAll(".cells a[href='#about'], .cells a[href='#wall'], .card[href='#about'], .card[href='#wall']").forEach((a) => { if (here ? a.hash === `#${here}` : at > TOTAL && a.matches(".card[href='#wall']")) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
-  for (const [where, on] of [["home", !here && !at], ["work", !!WORK[here] || here === "wall" || !here && !!at]]) document.querySelectorAll(`[data-${where}]`).forEach((a) => { if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+  document.querySelectorAll(".cells a[href='#about'], .cells a[href='#wall'], .card[href='#about'], .card[href='#wall']").forEach((a) => { if (here ? a.hash === `#${here}` : at > TOTAL && a.hash === "#wall") a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+  for (const [where, on] of [["home", !here && !at], ["work", !!WORK[here] || !here && !!at && at <= TOTAL]]) document.querySelectorAll(`[data-${where}]`).forEach((a) => { if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
   underline();
 }
 
@@ -479,7 +479,7 @@ function open(part, first = false, work = false, dark = false) {
       if (part === "inkmation") { const rest = Eye(piece.querySelector(".shots"), viewer), dry = Ink(), clear = calm ? () => {} : Curtain(piece.querySelector("img[width], .shots img")); running = () => { rest(); dry(); clear(); }; }
       if (part === "rove") { const rest = Line(from), back = Prop(part, viewer), clear = calm ? () => {} : Handset(piece, piece.querySelector(".long img"), held); running = () => { rest(); back(); clear(); }; }
       if (part === "amplify") running = Prop(part, viewer);
-      if (pages) { magazine = new Magazine(pages, PAGES, name, ease, !!cover); if (cover) { lead = magazine.cover(cover.currentSrc); lead.style.viewTransitionName = "lead"; } }
+      if (pages) { magazine = new Magazine(pages, PAGES, name, ease, !!cover || !!way); if (cover) { lead = magazine.cover(cover.currentSrc); lead.style.viewTransitionName = "lead"; } }
     }
     if (part) { shown.clear(); deal(); signs.stop(); Motion(piece, !!WORK[part]); } else enter(at, true);
     Pour(piece.querySelector(".end")); Rise(piece.querySelector(".end"));
@@ -497,6 +497,7 @@ function open(part, first = false, work = false, dark = false) {
   root.classList.toggle("cross", !!way);
   root.classList.toggle("leftward", way < 0);
   root.dataset.to = part && (way || WORK[part]) ? part : "";
+  root.dataset.from = here; // the edge of Amplify goes with its page
   root.classList.toggle("lifted", !!(cover || closes));
   if (document.startViewTransition && !pieces && !quiet.matches && !body.classList.contains("open")) {
     let sheet = null;
@@ -708,6 +709,7 @@ const hint = Edges(beside, (way) => {
   crossing = way;
   location.hash = to.part;
 });
+if (!quiet.matches) addEventListener("load", () => setTimeout(Opening.early, 600)); // the ring of Rybbon
 menu.classList.add("shut");
 body.className = "home";
 if (location.hash === "#work") at = Math.min(TOTAL + 1, history.state?.at || 1); // where one was before a reload

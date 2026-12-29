@@ -199,7 +199,7 @@ function Handset(piece, picture, from) {
   const clear = () => { cancelAnimationFrame(frame); moves.forEach((move) => { move.onfinish = null; move.cancel(); }); Object.assign(piece.style, { translate: "", rotate: "", scale: "", transform: "", transformOrigin: "" }); document.body.classList.remove("closer"); node.remove(); };
   if (picture) picture.loading = "eager";
   const wait = (now) => {
-    if ((document.documentElement.dataset.moving || (picture && !picture.complete)) && now - begun < 1500) { frame = requestAnimationFrame(wait); return; } // nobody waits longer than that
+    if (((from ? document.documentElement.dataset.moving : now - begun < 180) || (picture && !picture.complete)) && now - begun < 1500) { frame = requestAnimationFrame(wait); return; } // nobody waits longer than that
     const go = (what, { rotate, ...one }, { rotate: _, ...two }, id) => [what.animate([one, two], { ...how, id }), what.animate([{ rotate }, { rotate: "0deg" }], { ...how, duration: 950, easing: "cubic-bezier(.5, 0, .3, 1)" })]; // it is upright before it is large, so that the page is soon straight
     moves = [...go(phone, start, place(0, 0, "0deg", 0, size), "closer"), ...go(piece, first, place(0, 0, "0deg", 0, 1), ""),
       ...(there ? [] : [phone.querySelector(".shown").animate([{ clipPath: sheet(2058) }, { clipPath: sheet(-60) }], rise), brim.animate([{ transform: "translateY(2008px)" }, { transform: "translateY(-110px)" }], rise)])];
@@ -215,14 +215,14 @@ function Handset(piece, picture, from) {
 function Opening(then) {
   const cover = el("div", { className: "veil" }), ring = el("div", { className: "round" }), node = el("div", { className: "opening", ariaHidden: "true" }, cover, el("div", {}, ring));
   document.body.append(node);
-  Opening.draw();
-  if (Opening.drawn) ring.append(Opening.drawn);
+  Opening.early();
   let frame = 0, done = false;
   const clear = () => { done = true; cancelAnimationFrame(frame); node.remove(); };
   const { width, height } = cover.getBoundingClientRect(), to = Math.hypot(width, height) / 2 / 440; // at the end the clear part of the cover reaches the corners, and the orbs are past them
   const begun = performance.now(), how = { duration: 1400, easing: "cubic-bezier(.4, 0, .3, 1)", fill: "both" };
   const wait = (now) => {
-    if (now - begun < 60) { frame = requestAnimationFrame(wait); return; } // it begins while the last page fades, so that it is never just black
+    if (now - begun < 60 || (!Opening.drawn && now - begun < 1200)) { frame = requestAnimationFrame(wait); return; } // it begins while the last page fades, so that it is never just black
+    if (Opening.drawn) ring.append(Opening.drawn);
     ring.animate([{ transform: "scale(0) rotate(-50deg)" }, { transform: `scale(${to}) rotate(130deg)` }], how);
     node.animate([{ "--wide": "0" }, { "--wide": String(to) }], { ...how, id: "widen" }).onfinish = () => { if (!done) { clear(); then(); } };
   };
@@ -230,26 +230,9 @@ function Opening(then) {
   return clear;
 }
 
-/** The ring as one picture, drawn once and kept. */
-Opening.draw = () => {
-  if (Opening.drawn) return;
-  const looks = ["violet", "ember", "coral", "teal", "meadow", "pink", "lagoon", "amber", "green", "dusk", "aurora", "sunset"], WIDE = 600, ORB = 260; // from the middle of the ring to the middle of an orb, and how large an orb is
-  const hold = document.body.appendChild(el("div", { className: "opening early", ariaHidden: "true" }));
-  const orbs = looks.map((look, i) => {
-    const orb = new Orb(i * 3 + 1), way = (i * Math.PI) / 6;
-    orb.node.style.translate = `${Math.sin(way) * WIDE}px ${-Math.cos(way) * WIDE}px`;
-    hold.append(orb.node);
-    orb.wear(look, null, true);
-    Orb.all = Orb.all.filter((other) => other !== orb); // drawn once: its colours rest while the ring moves
-    return orb;
-  });
-  if (orbs.length && orbs.every((orb) => orb.node.classList.contains("drawn"))) {
-    const side = 2 * WIDE + ORB, sharp = 1.5, whole = el("canvas", { width: side * sharp, height: side * sharp }), g = whole.getContext("2d");
-    orbs.forEach((orb, i) => { const way = (i * Math.PI) / 6; g.drawImage(orb.canvas, (WIDE + Math.sin(way) * WIDE) * sharp, (WIDE - Math.cos(way) * WIDE) * sharp, ORB * sharp, ORB * sharp); orb.remove(); });
-    Opening.drawn = whole; // kept for the next time
-  }
-  hold.remove();
-};
+/** The ring is one picture, made once from the orbs themselves. It is fetched early, so that nothing is drawn when it is asked for. */
+Opening.drawn = null;
+Opening.early = () => (Opening.coming ||= (() => { const img = Object.assign(new Image(), { src: "ring.webp?v=103", alt: "", draggable: false }); return img.decode().then(() => { Opening.drawn = img; }, () => {}); })());
 
 /** The edges. next(way) says what lies on that side, as { part, name, colour }, or nothing; go(way) goes there. */
 function Edges(next, go) {

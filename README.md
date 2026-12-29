@@ -10,4 +10,4 @@ The portfolio of Vivek. Plain HTML, CSS and JavaScript: open `index.html` throug
 
 ## The wall
 
-`wall.js` and `wall.css` make the fifth panel and its page `#wall`: every piece from the four projects, listed in `data.js`, with small pictures in `p/`. The folders `rybbon`, `amplify`, `inkmation`, `rove`, `everything` and `about` only lead older links to the right page.
+`wall.js` and `wall.css` make the fifth panel and its page `#wall`, which is in the bar at the top: every piece from the four projects, listed in `data.js`, with small pictures in `p/`. The folders `rybbon`, `amplify`, `inkmation`, `rove`, `everything` and `about` only lead older links to the right page.
