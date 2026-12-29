@@ -144,7 +144,7 @@ function deal() {
       const at = soft(k / 40), rest = 1 - at;
       return { opacity: Math.min(1, at * 2.5), transform: `translateX(${side * rest}%) rotate(${turned * rest}deg) scale(${1 + rest / 3})` };
     });
-    const leaf = img.animate(frames, { duration: 1170, delay: 195 + i * 170, endDelay: (4 - i) * 170, fill: "both" });
+    const leaf = img.animate(frames, { duration: 1800, delay: 250 + i * 280, endDelay: (4 - i) * 280, fill: "both" });
     leaf.pause();
     return leaf;
   });
@@ -168,7 +168,7 @@ const rises = all.map((s) => {
 });
 // Parts that come one after another, each in its place at once and quickly there.
 const comes = all.map((s) => [...s.querySelectorAll("[data-at]")].map((node) => {
-  const come = node.animate([{ opacity: 0, scale: .82 }, { opacity: 1, offset: .55 }, { opacity: 1, scale: 1 }], { duration: 910, delay: 325 + node.dataset.at * 220, easing: SOFT, fill: "both" });
+  const come = node.animate([{ opacity: 0, scale: .82 }, { opacity: 1, offset: .55 }, { opacity: 1, scale: 1 }], { duration: 1500, delay: 350 + node.dataset.at * 290, easing: SOFT, fill: "both" });
   come.pause();
   return come;
 }));
@@ -424,7 +424,9 @@ const COLOUR = { rybbon: "#4fb9cf", amplify: "#e03a3a", inkmation: "#f08a2c", ro
 let moving = null; // the change from one page to another that is under way
 let crossing = 0; // to which side one goes, while it is asked for at an edge
 let going = ""; // the page that is asked for, which is not there yet while the old one fades
+let projects = false; // Work was pressed on the wall: then a project comes, and not the panel of the wall
 function open(part, first = false, work = false, dark = false) {
+  const own = projects; projects = false;
   going = part;
   const held = part === "rove" && !here && NAMES[at - 1] === part && !quiet.matches && !body.classList.contains("open") ? phoneOf(all[at]) : null; // the phone one presses is the one that comes closer
   if (held && !dark) { // its panel turns black first, as what is around the phone is black
@@ -437,7 +439,7 @@ function open(part, first = false, work = false, dark = false) {
   const shownWell = (node) => { const r = node?.getBoundingClientRect(); return r && r.width && r.bottom > 0 && r.top < innerHeight ? node : null; }, still = quiet.matches || body.classList.contains("open");
   const cover = still ? null : part === "amplify" ? shownWell(here === "wall" ? piece.querySelector(".wall.heaped [data-cover] img") : !here && at === piled ? pile.querySelector(".leaf:last-child img") : null) : null;
   const closes = !still && !part && !first && here === "amplify" && magazine?.closed && shownWell(magazine.home) ? magazine : null;
-  const pieces = still ? null : !part && !first && here === "wall" ? Wall.rects(piece) : part === "wall" && !here && at > TOTAL ? Wall.rects(all[at]) : null;
+  const pieces = still ? null : !part && !first && !own && here === "wall" ? Wall.rects(piece) : part === "wall" && !here && at > TOTAL ? Wall.rects(all[at]) : null;
   if (cover) cover.style.viewTransitionName = "lead";
   const front = closes?.cover(); if (front) front.style.viewTransitionName = "lead";
   let lead = null;
@@ -451,7 +453,7 @@ function open(part, first = false, work = false, dark = false) {
     running?.();
     running = null;
     magazine = null;
-    if (!part && here) { all[at].classList.remove("on"); at = first ? 0 : here === "wall" ? TOTAL + 1 : NAMES.indexOf(here) + 1 || at || +work; stack(); }
+    if (!part && here) { all[at].classList.remove("on"); at = first ? 0 : own ? (at && at <= TOTAL ? at : 1) : here === "wall" ? TOTAL + 1 : NAMES.indexOf(here) + 1 || at || +work; stack(); }
     const from = NAMES.indexOf(here);
     here = part;
     body.classList.toggle("page", !!part);
@@ -648,7 +650,7 @@ document.addEventListener("click", (e) => {
   if (!to || to === "work") {
     e.preventDefault();
     const first = !to; // home is a page of its own, work is the project where one was, or the first
-    if (here) { leave(!first); } else { if (first) home(); else if (!at) slide(1); }
+    if (here) { projects = !first && here === "wall"; leave(!first); } else { if (first) home(); else if (!at || at > TOTAL) slide(1); }
     show(false);
   } else if (to === here) { scrollTo(0, 0); show(false); }
   else if (body.classList.contains("open")) { location.hash = to; read(); } // at once, so that the card grows into the page
