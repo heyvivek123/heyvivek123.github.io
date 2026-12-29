@@ -256,7 +256,7 @@ function Rise(foot) {
   const place = () => {
     if (!foot.isConnected) { stop.abort(); sized.disconnect(); return; }
     const { top, height } = foot.getBoundingClientRect(), edge = innerHeight - parseFloat(getComputedStyle(stay).bottom), left = 1 - Math.min(1, Math.max(0, (edge - top) / (height - 1)));
-    low.style.translate = `0 ${(left * left * 101).toFixed(2)}%`;
+    low.style.translate = `0 ${(left ** Math.min(2, height / stay.offsetHeight) * 101).toFixed(2)}%`; // it slows down as it arrives, and is never faster than the page, so that it covers nothing
   };
   addEventListener("scroll", place, { passive: true, signal: stop.signal });
   addEventListener("resize", place, { signal: stop.signal });
