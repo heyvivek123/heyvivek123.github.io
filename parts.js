@@ -433,8 +433,63 @@ function journey(place) {
   leave = () => { stop.abort(); sized.disconnect(); rest(); };
 }
 
+/* Booking a trip in Rove, as its screens have it: what one does, more about it, and what the screen shows. */
+const TRIP = [
+  ["Plan the trip", "Choose start, destination, departure time and transport preferences.", "Plan your trip: from Saket to Akshardham, leaving now, by metro or bus"],
+  ["Compare routes", "Compare routes by time, fare, distance and number of changes.", "Three routes with their time, fare and changes, the fastest one chosen"],
+  ["Check the journey", "See the next departure and follow each walk, ride and interchange.", "The next train in 3 minutes, and each part of the journey below it"],
+  ["Book the ticket", "Set passengers, pick a payment method and slide to pay.", "Booking a ticket: one adult, paid with the travel card"],
+  ["Ride with a QR ticket", "A QR ticket is ready to scan at the gate or save to the phone wallet.", "The ticket with its QR code"]];
+/** One phone and the steps beside it. While it is in sight it goes through them once by itself: the ring round the number fills, and the next
+    screen comes in from the side, as in an app. From the first press on it only goes where one presses. */
+function steps(place) {
+  place.innerHTML = `<ol>${TRIP.map(([what, more], i) => `<li><button type="button"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19"/><circle cx="20" cy="20" r="19" pathLength="1"/><text x="20" y="20">${i + 1}</text></svg><b>${what}</b></button><div><p>${more}</p></div></li>`).join("")}</ol>
+    <div class="shows"><button type="button" class="device" aria-label="Next step"><span><span>${TRIP.map(([, , shows], i) => `<img src="t/step-${i + 1}.webp" width="840" height="1904" loading="lazy" decoding="async" alt="${shows}">`).join("")}</span><i></i></span></button></div>`;
+  const all = [...place.querySelectorAll("li")], screens = [...place.querySelectorAll("img")], phone = place.querySelector(".device");
+  let at = -1;
+  function go(to) {
+    if (to === at) return;
+    const old = at;
+    at = to;
+    all.forEach((one, i) => { one.classList.toggle("on", i === to); one.classList.toggle("been", i < to); one.firstChild.setAttribute("aria-current", i === to ? "step" : "false"); });
+    screens.forEach((one, i) => { one.classList.toggle("before", i < to); one.classList.toggle("after", i > to); one.classList.toggle("moves", i === to || i === old); one.setAttribute("aria-hidden", i !== to); });
+  }
+  const press = (to) => { place.classList.remove("runs"); go(to); };
+  all.forEach((one, i) => { one.firstChild.onclick = () => press(i); });
+  phone.onclick = () => press((at + 1) % TRIP.length);
+  place.addEventListener("animationend", (e) => { if (e.animationName === "around" && place.classList.contains("runs")) { if (at < TRIP.length - 1) go(at + 1); else place.classList.remove("runs"); } });
+  go(0);
+  let begun = still.matches;
+  whenSeen(phone, (now) => { if (now && !begun) { begun = true; screens.forEach((one) => { one.loading = "eager"; }); place.classList.add("runs"); } place.classList.toggle("rests", !now); }, .5);
+}
+
+/* What the designer does, and where one can see it: the skill, its picture in s, what that is, and the project it is from. */
+const SKILLS = [
+  ["Visual design", "visual", "The cover of Rove, a transit app for Delhi.", "rove"],
+  ["Motion design", "motion", "Rybbon’s website, where each computer turns as you drag it.", "rybbon"],
+  ["Video editing", "", "Freelance motion and video editor since 2023."],
+  ["Branding", "branding", "Inkmation, a creative event about illustration and animation.", "inkmation"],
+  ["Typography", "typography", "Script against thin capitals, in the Amplify magazine.", "amplify"],
+  ["Layout design", "layout", "A spread from Amplify, 38 pages about dressing loud.", "amplify"]];
+/** The skills in a large list. The one that is pointed at or pressed is lit, and its picture stands beside it. The last one stays. */
+function skills(place) {
+  place.innerHTML = SKILLS.map(([name, picture, about, from]) => `<li><button type="button">${name}</button><div class="proof"><div>${picture ? `<img src="s/${picture}.webp" width="720" height="720" decoding="async" alt="">` : ""}<p>${about}${from ? ` <a href="#${from}">View project</a>` : ""}</p></div></div></li>`).join("");
+  const all = [...place.children];
+  const go = (to) => {
+    place.style.setProperty("--at", to);
+    all.forEach((one, i) => { one.classList.toggle("on", i === to); one.firstChild.setAttribute("aria-expanded", i === to); });
+  };
+  all.forEach((one, i) => {
+    const name = one.firstChild;
+    name.onclick = () => go(i);
+    name.onpointerenter = (e) => { if (e.pointerType === "mouse") go(i); };
+    name.onfocus = () => { if (name.matches(":focus-visible")) go(i); };
+  });
+  go(0);
+}
+
 return {
-  journey,
+  journey, steps, skills,
   send(place) {
     place.innerHTML = `<div class="ring">${"<i></i>".repeat(12)}<p><span class="dots"></span>of 12 files<span>on Windows PC</span></p></div>`;
     sorting(place);
