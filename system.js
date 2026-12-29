@@ -21,7 +21,7 @@ const choose = (kind, names, draw) => `<div class="${kind}" data-choose>${each(n
 
 return (place) => {
   place.innerHTML = `<div class="sign"><svg viewBox="0 0 257 98" role="img" aria-label="rybbon">${each(LOGO, (d) => `<path d="${d}" pathLength="1"/>`)}</svg></div>`
-    + chapter("Colour", "One set of names with two modes. Switch the mode, and all of this section follows.", `<div class="modes" data-modes><button type="button" aria-pressed="true">Dark</button><button type="button" aria-pressed="false">Light</button></div><ul class="colours">${each(COLOURS, ([name]) => `<li><i></i><b>${name}</b><small></small></li>`)}</ul>`)
+    + chapter("Colour", "One set of names with two modes. Switch the mode, and all of this section follows.", `<div class="modes" data-modes><button type="button" aria-pressed="true">Dark</button><button type="button" aria-pressed="false">Light</button></div><div class="bands">${each([["Surface", 0, 6], ["Text", 6, 14], ["Action, accent and line", 14, 20]], ([title, from, to]) => `<div><h4>${title}</h4><ul>${each(COLOURS.slice(from, to), ([name], i) => `<li class="${i ? "" : "wide"}"><button type="button"><span><b>${name.split("/")[1]}</b><small></small></span></button></li>`)}</ul></div>`)}</div>`)
     + chapter("Orbs", "Each gradient as a ball that drifts slowly. It ripples when it is pressed or when sound goes through it.", '<ul class="orbs"></ul>')
     + chapter("Components", "The parts the app is made of. Switches, rows and tabs can be tried.", `<ul class="parts">${
       one("Button", "40 px high. One main button per page.", '<div class="row"><button type="button" class="strong">Send</button><button type="button" class="white">Cancel</button><button type="button" class="danger">Remove</button></div>')
@@ -29,15 +29,15 @@ return (place) => {
       + one("Switch", "48 × 28. Lime is for what is on.", `<div class="row">${toggle("First switch", true)}${toggle("Second switch")}</div>`)
       + one("Slider", "For what has no steps, such as how loud.", '<input type="range" value="50" aria-label="Slider" style="--at: 50%">')
       + one("Field and list", "A round line, which turns red for an error.", '<div class="column"><input type="text" value="MacBook" aria-label="Field" autocomplete="off" spellcheck="false"><label class="select"><select aria-label="List"><option>Automatic</option><option>Always</option><option>Never</option></select>' + icon("down") + "</label></div>")
-      + one("Badge and key", "The state of something, in one word.", '<div class="row"><span class="badge">Ready</span><span class="badge on">On</span><kbd>Ctrl</kbd><kbd>V</kbd></div>')
-      + one("Computer row", "52 px high. The one you chose is on a surface.", choose("computers", [["MacBook", "laptop"], ["Windows PC", "screen"]], ([name, drawing]) => `${icon(drawing)}${name}<span class="badge">Connected</span>`))
+      + one("Badge and key", "The state of something, in one word.", '<div class="row"><span class="badge">Ready</span><span class="badge on">On</span><kbd>Ctrl</kbd><kbd>V</kbd></div>')}</ul>`)
+    + chapter("Motion", "Two ways to move. Press one to see it.", `<div class="moves"><button type="button"><i></i><b>Spring, .7 s</b><small>What is pressed or switched</small></button><button type="button" class="glide"><i></i><b>Glide, .5 s</b><small>What appears or moves</small></button></div>`)
+    + '<button type="button" class="whole" aria-expanded="false">Show all of it</button><div class="rest" hidden>'
+    + chapter("More components", "Rows, messages and what is under way.", `<ul class="parts">${one("Computer row", "52 px high. The one you chose is on a surface.", choose("computers", [["MacBook", "laptop"], ["Windows PC", "screen"]], ([name, drawing]) => `${icon(drawing)}${name}<span class="badge">Connected</span>`))
       + one("Page button", "A round button with its name below.", choose("pages", [["Desk", "screen"], ["Files", "folder"], ["Sound", "sound"]], ([name, drawing]) => `<i>${icon(drawing)}</i>${name}`))
       + one("Setting row", "The name, one short line if it is needed, and the switch.", `<label class="setting"><span><b>Main computer</b><small>Its mouse and keys work on all</small></span>${toggle("Main computer", true)}</label>`)
       + one("Message", "What just happened, on top of everything.", '<span class="message">Copied on MacBook</span>')
       + one("Confirmation", "Names the thing. The button says what it does.", '<div class="confirm"><b>Remove MacBook?</b><p>To use it again, add it with a new code.</p><div class="row"><button type="button" class="strong">Remove</button><button type="button" class="white">Cancel</button></div></div>')
       + one("Progress", "Lime again, as it is under way.", '<div class="progress"><i></i></div>')}</ul>`)
-    + chapter("Motion", "Two ways to move. Press one to see it.", `<div class="moves"><button type="button"><i></i><b>Spring, .7 s</b><small>What is pressed or switched</small></button><button type="button" class="glide"><i></i><b>Glide, .5 s</b><small>What appears or moves</small></button></div>`)
-    + '<button type="button" class="whole" aria-expanded="false">Show all of it</button><div class="rest" hidden>'
     + chapter("Gradients", "Sixteen. Each stands for one computer or scene. White words only, no shadow behind them and nothing else on top.", `<ul class="gradients">${each(GRADIENTS, (name) => `<li class="${name}">${upper(name)}</li>`)}</ul>`)
     + chapter("Text", "Urbanist. Regular for reading and titles, Medium for names and buttons, SemiBold only for the brand.", `<div class="sizes">${sizes("App", APP)}${sizes("Website", WEB)}</div>`)
     + chapter("Icons", "In a box of 24 px, with a line of 1.5 and round ends. 16 px in buttons and rows.", `<div class="icons">${each(Object.keys(ICONS), icon)}</div>`)
@@ -52,13 +52,17 @@ return (place) => {
   Parts.balls(place.querySelector(".orbs"), GRADIENTS, upper);
   const mode = (light) => {
     place.classList.toggle("light", light);
-    all(".colours li").forEach((node, i) => {
+    all(".bands li").forEach((node, i) => {
       const value = COLOURS[i][light ? 1 : 2], [colour, part] = value.split(" ");
-      node.querySelector("i").style.setProperty("--it", part ? `color-mix(in srgb, ${colour} ${part}, transparent)` : colour);
+      const button = node.firstChild, solid = !part || parseInt(part) > 45, [r, g, b] = [1, 3, 5].map((at) => parseInt(colour.slice(at, at + 2), 16));
+      button.style.setProperty("--it", part ? `color-mix(in srgb, ${colour} ${part}, transparent)` : colour);
+      button.style.setProperty("--on", solid ? (r * .3 + g * .59 + b * .11 > 135 ? "#16181c" : "#f2f4f6") : "var(--ink)");
       node.querySelector("small").textContent = value;
     });
   };
   mode(false);
+  const open = ({ target }) => { const one = target.closest(".bands li"); if (one) for (const other of one.parentNode.children) other.classList.toggle("wide", other === one); };
+  place.addEventListener("pointerover", open); place.addEventListener("focusin", open);
   place.onclick = ({ target }) => {
     const button = target.closest("button"), group = button?.closest("[data-choose], [data-modes]");
     if (group) for (const other of group.children) other.setAttribute("aria-pressed", other === button);

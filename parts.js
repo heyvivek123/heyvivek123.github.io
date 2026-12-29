@@ -99,7 +99,7 @@ const STEP = 1.22; // from one ball to the next, in the ring as well as beside i
 /** Files as balls. They go into the ring one after the other, and the number in it counts them. When it is full it starts anew.
     A press sends one there, or back, and they can be dragged as well. The ring turns as the page is scrolled. */
 function sorting(node) {
-  const small = () => node.clientWidth < 600;
+  const small = () => parseFloat(getComputedStyle(node).width) < 600;
   const ring = node.querySelector(".ring"), number = ring.querySelector(".dots"), hollows = [...ring.querySelectorAll("i")], held = hollows.map(() => null);
   let timer, seen = false, size = 0, center = [0, 0], turn = 0; // how often the ring has gone round
   const files = FILES.map(([icon, name, look, seed], i) => {
@@ -500,14 +500,15 @@ return {
   sound(place) { place.append(route(["Playing on", "Heard on"], 11, colours), route(["Microphone on", "Used on"], 31, colours.slice(2), true)); },
   camera,
   scenes(place) {
-    const small = () => place.clientWidth < 600, ring = el("div", { className: "orbit" });
+    const small = () => parseFloat(getComputedStyle(place).width) < 600, ring = el("div", { className: "orbit" });
     const arrow = (way, name, to) => `<button type="button" data-way="${way}" aria-label="Hold to turn the scenes to the ${name}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${to}"/></svg></button>`;
     place.append(ring);
     place.insertAdjacentHTML("beforeend", arrow(-1, "left", "m14.5 5.5-6.5 6.5 6.5 6.5") + arrow(1, "right", "m9.5 5.5 6.5 6.5-6.5 6.5"));
     // On a narrow screen there are fewer, on a circle that is wider than the screen, so that they stay large.
     ring.append(...SCENES.slice(0, small() ? 8 : 12).map((one) => scene(one, ring)));
-    orbit(ring, { wide: () => (small() ? .66 : .47), deep: 1.9, tilt: .17, gone: 0, drift: .022, pull: .1, held: holding(place) });
+    orbit(ring, { wide: () => (small() ? (innerWidth < 1000 ? .66 : .4) : .47), deep: 1.9, tilt: .17, gone: 0, drift: .022, pull: .1, held: holding(place) });
   },
+  dots: drawDots,
   more(place) {
     place.innerHTML = MORE.map(([name, about, drawing]) => `<li>${drawing}<h3>${name}</h3><p>${about}</p></li>`).join("");
     for (const one of place.children) whenSeen(one, (now) => now && one.classList.add("seen"), .5); // each drawing draws itself once
