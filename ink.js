@@ -63,6 +63,25 @@ Parts.stick = (piece) => {
     for (const img of all(".stickers img")) img.classList.add("unstuck");
     if (wide) for (const row of all(".stickers > div")) once(row, .3, () => [...row.children].forEach(stuck)); else for (const img of all(".stickers img")) once(img, .3, () => stuck(img, 0));
   }
+  // The pictures of the event lie about like loose prints, and get straight in their rows as one scrolls.
+  if (!still) {
+    const LOOSE = { ew: [7, 13, -7], eh: [-9, 5, 6], es: [16, 9, 9], en: [-5, 15, -5], ef: [-20, 4, 8], ec: [24, 10, -8], eg: [-12, 18, 6], ee: [14, 3, -5], ed: [-26, 12, 9], ea: [9, 14, 5], eb: [-8, 6, -7] }; // to the side and down in % of their size, and how far they are turned
+    const table = piece.querySelector(".event"), prints = all(".event button"); let frame = 0;
+    const lie = () => {
+      frame = 0;
+      const { top, bottom } = table.getBoundingClientRect(), high = innerHeight, rest = document.documentElement.scrollHeight - high - scrollY, phone = innerWidth < 666;
+      if (top > high * 1.2 || bottom < -100) return;
+      for (const print of prints) {
+        const i = [...print.parentNode.children].indexOf(print), late = phone ? 0 : i * .05, y = (top + print.offsetTop - table.offsetTop) / high;
+        const end = Math.max(.3, y - rest / high + .03 + late * 1.6), from = Math.max(.92, end + .3); // the last ones are in place before the page ends
+        const t = Math.min(1, Math.max(0, (from - late - y) / (from - end))), left = 1 - t * t * (3 - 2 * t), [x, down, turn] = LOOSE[print.dataset.n], near = phone ? .35 : 1;
+        print.style.transform = left ? `translate(${(x * left * near).toFixed(2)}%, ${((down * near + 8) * left).toFixed(2)}%) rotate(${(turn * left * (phone ? .6 : 1)).toFixed(3)}deg)` : "";
+        print.style.zIndex = left ? 1 + (i * 2) % 3 : "";
+      }
+    };
+    const soon = () => { frame ||= requestAnimationFrame(lie); };
+    addEventListener("scroll", soon, { signal, passive: true }); addEventListener("resize", soon, { signal }); lie();
+  }
   // With a mouse a sticker follows the hand, leans the way it is moved, and glides on a little when let go. It stays inside.
   const box = piece.querySelector(".stickers"); let top = 1;
   box.addEventListener("pointerdown", (e) => {
