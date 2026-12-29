@@ -144,6 +144,10 @@ ol, ul { list-style: none; } h1, h2, h3 { font-weight: 400; } img { display: blo
 .shots figure { overflow: hidden; } .shots figure img { width: 100%; height: auto; transform: scale(1.014); } .shots .sheet img { transform: none; }
 /* The app, at work: the names of its pages, and all of its window in sight. Its picture stands there until it runs. */
 .tour { --high: calc(100svh - 2 * var(--frame) - var(--bar) - 78px); width: min(100%, var(--high) * 1.6); margin: 0 auto; }
+/* On a computer it comes up as a small card, stands still in the middle, and opens from edge to edge as one scrolls on (Grow in motion.js). Its names come last */
+.tour.grows { width: calc(100% + 2 * var(--pad)); height: calc(155vh - 2 * var(--frame) - var(--bar)); margin: 0 calc(-1 * var(--pad)); }
+.grows .hold { position: sticky; top: calc(var(--frame) + var(--bar)); display: flex; flex-direction: column; height: calc(100vh - 2 * var(--frame) - var(--bar)); overflow: hidden; }
+.grows .window { flex: 1; aspect-ratio: auto; border: 0; } .grows .tabs { border: 0; border-bottom: var(--thin); opacity: 0; translate: 0 -100%; pointer-events: none; transition: opacity .35s, translate .5s cubic-bezier(.2, .7, .2, 1); } .grows .full .tabs { opacity: 1; translate: none; pointer-events: auto; }
 .tabs { display: flex; border: var(--thin); border-bottom: 0; } .tabs button { flex: 1; padding: 15px 0; font-size: var(--label); line-height: 1; letter-spacing: var(--wide); text-transform: uppercase; color: var(--grey); transition: color .2s; } .tabs button + button { border-left: var(--thin); }
 .tabs [aria-pressed=true] { background: var(--paper); color: var(--ink); } @media (hover: hover) { .tabs [aria-pressed=false]:hover { color: var(--paper); } }
 .window { position: relative; aspect-ratio: 16 / 10; overflow: hidden; border: var(--thin); background: #111315 url(w/desk-dark.webp) 50% / cover; }

@@ -26,7 +26,7 @@ const WORK = {
   rybbon: { name: "Rybbon", facts: { Role: "Idea, design, motion and website", Year: "2026" }, kinds: ["Motion", "Visual", "Product"], short: "One mouse and keyboard for your Mac and PC. Sound, camera and files cross over too.", about: "One mouse and keyboard for your Mac and PC. Sound, camera, files and whole screens cross over too.", link: '<a href="https://rybbon.app" target="_blank" rel="noopener">rybbon.app</a>', shots: [
     idea("I wanted one keyboard and mouse for my MacBook and my PC. And with wired earphones in the PC, I couldn’t hear anything from the MacBook.", "Each computer is an orb with a colour of its own on every page, so you see at a glance where your sound or camera goes.", "A free app for Mac and Windows. The sound of both can now follow the earphones to the computer you plug them into."),
     part("Try the app", TOUR.desk),
-    `<div class="tour"><div class="tabs">${Object.keys(TOUR).map((page) => `<button data-page="${page}" aria-pressed="${page === "desk"}">${page}</button>`).join("")}</div><div class="window"></div></div>`,
+    `<div class="tour"><div class="hold"><div class="tabs">${Object.keys(TOUR).map((page) => `<button data-page="${page}" aria-pressed="${page === "desk"}">${page}</button>`).join("")}</div><div class="window"></div></div></div>`,
     part("User journey", "From installing it to the first call across two computers, with the turns it can take on the way."), '<div class="journey" data-part="journey"></div>',
     part("Send files", "Drop a file or a whole folder on the other computer and it arrives in Downloads. It goes straight across your own network, so nothing is uploaded, and either computer can pause or stop it. Drag an orb into the ring to send it, or press it."), '<div class="stage" data-part="send"></div>',
     part("Share sound", "Hear your PC through the MacBook’s earphones, or the other way round. The microphone can cross too, so you can be in a call on one computer and speak into the other. The button between two orbs swaps the computers."), '<div class="stage" data-part="sound"></div>',
@@ -233,7 +233,7 @@ function run(place) {
   });
   const seen = new IntersectionObserver((all) => { near = all.at(-1).isIntersecting; tell(); });
   // The names above it turn its pages, and follow when one is turned in the app itself.
-  const tabs = [...place.previousElementSibling.children], words = place.parentNode.previousElementSibling.querySelector("p");
+  const tabs = [...place.previousElementSibling.children], words = place.closest(".tour").previousElementSibling.querySelector("p");
   const mark = (page) => { for (const tab of tabs) tab.setAttribute("aria-pressed", tab.dataset.page === page); if (TOUR[page]) words.textContent = TOUR[page]; };
   for (const tab of tabs) tab.onclick = () => { mark(tab.dataset.page); inside()?.go(tab.dataset.page); };
   frame.onload = () => {
@@ -323,8 +323,8 @@ function open(part, first = false, work = false) {
       for (const place of piece.querySelectorAll("[data-part]")) Parts[place.dataset.part](place);
       const app = piece.querySelector(".window");
       if (app) { // it is loaded once the ring has opened, so that it does not hold it up
-        const demo = run(app), back = Ball(app.querySelector("iframe"), viewer), clear = quiet.matches ? demo.load() : Opening(demo.load);
-        running = () => { demo.end(); back(); clear?.(); };
+        const demo = run(app), back = Ball(app.querySelector("iframe"), viewer), rest = Grow(piece.querySelector(".tour")), clear = quiet.matches ? demo.load() : Opening(demo.load);
+        running = () => { demo.end(); back(); rest(); clear?.(); };
       }
       if (part === "inkmation") { const rest = Eye(piece.querySelector(".shots"), viewer), dry = Ink(), clear = quiet.matches ? () => {} : Curtain(piece.querySelector("img[width], .shots img")); running = () => { rest(); dry(); clear(); }; }
       if (part === "rove") { const rest = Line(from), back = Prop(part, viewer), clear = quiet.matches ? () => {} : Handset(piece, piece.querySelector(".long img"), held); running = () => { rest(); back(); clear(); }; }

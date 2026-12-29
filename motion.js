@@ -61,9 +61,47 @@ const Motion = (() => {
     wait(".kit li", "rises", among);
     // Only the first picture of a project: the others are there at once, so that nobody waits for them.
     const first = page.querySelector(".tour, .shots figure img, .long img");
-    if (first) wait([first], first.closest(".sheet") ? "opens" : "rolls");
+    if (first && !first.matches(".grows")) wait([first], first.closest(".sheet") ? "opens" : "rolls");
     // What stands right under it on the first screen fades in with it, so that there is no hard edge beside the soft one.
     wait([...page.querySelectorAll(".long img")].filter((img) => img !== first && img.getBoundingClientRect().top + scrollY < innerHeight), "fades");
     sized.observe(page); // looks at once, and again when something above changes its height
   };
 })();
+
+/** The window with the app comes up as a small card with round corners and grows. In the middle of the screen it stands still, and its sides
+    move apart as one scrolls on, until it reaches from edge to edge. Only with a mouse and with room, and not for those who asked for less
+    motion: the others see it as it is. Gives back how to stop. */
+function Grow(node) {
+  const roomy = matchMedia("(min-width: 900px) and (min-height: 480px) and (hover: hover) and (prefers-reduced-motion: no-preference)"), stop = new AbortController();
+  const hold = node.querySelector(".hold"), tabs = node.querySelector(".tabs"), card = node.querySelector(".window");
+  const between = (from, to, way) => from + (to - from) * way, part = (value) => Math.min(1, Math.max(0, value));
+  let now = -1, frame = 0;
+  const goal = () => { // from 0 to 1 it comes up, from 1 to 2 it stands still and opens
+    const top = parseFloat(getComputedStyle(hold).top), above = node.getBoundingClientRect().top - top, open = innerHeight * .4;
+    return above > 0 ? part(1 - above / hold.offsetHeight) : 1 + part(-above / open);
+  };
+  const step = () => {
+    const to = goal();
+    now = now < 0 || Math.abs(to - now) < .001 ? to : now + (to - now) * .3; // a wheel moves in steps, this does not
+    const up = part(now), out = part(now - 1), wide = between(between(.34, .56, up), 1, out), high = between(between(.6, .78, up), 1, out), full = out === 1;
+    card.style.scale = full ? "" : high.toFixed(4);
+    card.style.translate = full ? "" : `0 ${(-tabs.offsetHeight / 2 * (1 - out)).toFixed(1)}px`; // in the middle, until its names need their place
+    card.style.clipPath = full ? "" : `inset(0 ${((1 - wide / high) * 50).toFixed(3)}% round ${(22 * (1 - out)).toFixed(1)}px)`;
+    card.style.willChange = now === to ? "" : "scale, translate, clip-path"; // at rest it is drawn anew, so that its words are sharp
+    hold.classList.toggle("full", out > .97);
+    frame = now === to ? 0 : requestAnimationFrame(step);
+  };
+  const soon = () => { if (roomy.matches) frame ||= requestAnimationFrame(step); }, sized = new ResizeObserver(soon);
+  const fit = () => {
+    node.classList.toggle("grows", roomy.matches);
+    if (roomy.matches) return step();
+    cancelAnimationFrame(frame); frame = 0; now = -1;
+    Object.assign(card.style, { scale: "", translate: "", clipPath: "", willChange: "" });
+  };
+  addEventListener("scroll", soon, { passive: true, signal: stop.signal });
+  addEventListener("resize", soon, { signal: stop.signal });
+  roomy.addEventListener("change", fit, { signal: stop.signal });
+  sized.observe(node);
+  fit();
+  return () => { stop.abort(); sized.disconnect(); cancelAnimationFrame(frame); };
+}
