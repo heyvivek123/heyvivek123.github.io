@@ -473,9 +473,10 @@ function enlarge(button, e) {
   sheet.innerHTML = `<img src="${from.src}" alt="${from.alt}">`;
   viewer.showModal();
   // Three times as wide as on a phone, and never past what the picture holds
-  const wide = Math.min(from.naturalWidth || 2400, Math.max(sheet.clientWidth, Math.min(2400, box.width * 3)));
-  Object.assign(sheet.firstChild.style, { width: `${wide}px`, height: `${wide * box.height / box.width}px` });
-  sheet.scrollTo(x * wide - sheet.clientWidth / 2, y * wide * box.height / box.width - sheet.clientHeight / 2);
+  const whole = button.closest(".posters, .passes, .event"), ratio = whole ? from.naturalHeight / from.naturalWidth : box.height / box.width; // these are seen whole
+  const wide = whole ? Math.min(from.naturalWidth, sheet.clientWidth, sheet.clientHeight / ratio) : Math.min(from.naturalWidth || 2400, Math.max(sheet.clientWidth, Math.min(2400, box.width * 3)));
+  Object.assign(sheet.firstChild.style, { width: `${wide}px`, height: `${wide * ratio}px` });
+  sheet.scrollTo(x * wide - sheet.clientWidth / 2, y * wide * ratio - sheet.clientHeight / 2);
 }
 /** A double page of the magazine leaves its place, folds a little at its middle on the way, as paper does, and lies there large. It goes back the way it came. */
 let shut = null, tidy = null, nearer = null; // sends it back, leaves nothing of it behind, and on a touch screen brings it nearer
