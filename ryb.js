@@ -369,26 +369,32 @@ Parts.words = (piece) => {
   look();
 };
 
-/** How the parts below arrive: the phones rise into their row, the colours unfold from the first one,
-    one orb becomes sixteen, and near the mouse the lines of the features are lighter. Without motion all of it simply stands there. */
-Parts.arrive = (piece) => {
-  if (still.matches) return;
-  const { signal } = closed, one = (what) => piece.querySelector(what), phones = [...piece.querySelectorAll(".show .phone")], wide = matchMedia("(min-width: 1000px)");
-  const part = (from, to, v) => within((v - from) / (to - from), 0, 1);
-
-  let frame = 0;
+/** Things in a row that rise into it as one scrolls, each from a little lower than the one before. */
+const part = (from, to, v) => within((v - from) / (to - from), 0, 1);
+function climb(all, row) { // row: how many stand beside each other, 0 where they stay still
+  if (still.matches || !all.length) return;
+  const { signal } = closed; let frame = 0;
   const look = () => {
     frame = 0;
-    const high = innerHeight, row = wide.matches;
-    const box = phones[0]?.parentNode.getBoundingClientRect();
-    if (box) phones.forEach((phone, i) => {
-      const left = row ? (1 - part(1, .42, box.top / high)) ** 2 : 0; // it slows down as it gets there
-      phone.style.translate = left ? `0 ${(left * (90 + i * 90)).toFixed(1)}px` : "";
+    const high = innerHeight, many = row(), box = all[0].parentNode.getBoundingClientRect(), first = all[0].offsetTop;
+    all.forEach((one, i) => {
+      const top = box.top + (one.offsetTop - first), left = many ? (1 - part(1, .42, top / high)) ** 2 : 0; // it slows down as it gets there
+      one.style.translate = left ? `0 ${(left * (many > 2 ? 90 + i % many * 90 : 50 + i % many * 60)).toFixed(1)}px` : "";
     });
   };
   const soonLook = () => { frame ||= requestAnimationFrame(look); };
   addEventListener("scroll", soonLook, { passive: true, signal }); addEventListener("resize", soonLook, { signal });
   look();
+}
+/** Amplify: the covers of its four trends come up like that. */
+Parts.climb = (piece) => climb([...piece.querySelectorAll(".trends button")], () => (innerWidth > 665 ? 4 : 2));
+
+/** How the parts below arrive: the phones rise into their row, the colours unfold from the first one,
+    one orb becomes sixteen, and near the mouse the lines of the features are lighter. Without motion all of it simply stands there. */
+Parts.arrive = (piece) => {
+  if (still.matches) return;
+  const { signal } = closed, one = (what) => piece.querySelector(what), phones = [...piece.querySelectorAll(".show .phone")], wide = matchMedia("(min-width: 1000px)");
+  climb(phones, () => (wide.matches ? 3 : 0));
 
   const once = (node, share, then) => {
     const watch = new IntersectionObserver((all) => { if (all.at(-1).isIntersecting) { watch.disconnect(); then(); } }, { threshold: share });

@@ -494,3 +494,4 @@ ol, ul { list-style: none; } h1, h2, h3 { font-weight: 400; } img { display: blo
 .soon a { pointer-events: none; } .soon i { display: none; } .lined .list .soon::before { opacity: .35; }
 @media (max-width: 665px) { .list .soon { display: none; } }
 @media (min-width: 666px) and (min-height: 621px) { .soon i { display: block; grid-area: 2 / 2; height: 100%; aspect-ratio: 4 / 3; max-width: 100%; border: 1px dashed #4a4643; border-radius: 6px; } }
+.music { border-top: var(--thin); padding: 18px 0 60px; } .music h2 { font-size: var(--label); line-height: 1; letter-spacing: var(--wide); text-transform: uppercase; color: var(--grey); } .music iframe { display: block; max-width: 620px; margin-top: 24px; border: 0; color-scheme: normal; }

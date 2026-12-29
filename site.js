@@ -59,7 +59,8 @@ const ABOUT = { name: "About", facts: { Studying: "Bachelor’s in design, NSUT"
   `<div class="lists">${[["Experience", [["2023–now", "Motion and video editor", "Freelance, Delhi"], ["2025–now", "Visual designer", "Tetrix, Delhi"]]], ["Education", [["2027", "B.Des.", "Netaji Subhas University of Technology"], ["2022", "Class XII", "St. Mary’s Christian School"]]]].map(([name, lines]) => `<section><h2>${name}</h2><ul>${lines.map((line) => (Array.isArray(line) ? `<li class="when"><small>${line[0]}</small><span>${line[1]}<i>${line[2]}</i></span></li>` : `<li>${line}</li>`)).join("")}</ul></section>`).join("")}</div>`,
   '<section class="skills"><h2>Skills</h2><ul data-part="skills"></ul></section>',
   `<section class="likes"><h2>Interests</h2><ul>${["Music", "Movies", "New tech"].map((one) => `<li>${one}</li>`).join("")}</ul></section>`,
-  `<div class="tools"><h2>Tools</h2><ul class="kit">${["Figma", "After Effects", "Illustrator", "Photoshop", "Canva", "Claude"].map((tool) => `<li><button><img src="i/${tool.toLowerCase().replace(" ", "-")}.svg" alt=""><span>${tool}</span></button></li>`).join("")}</ul></div>`] };
+  `<div class="tools"><h2>Tools</h2><ul class="kit">${["Figma", "After Effects", "Illustrator", "Photoshop", "Canva", "Claude"].map((tool) => `<li><button><img src="i/${tool.toLowerCase().replace(" ", "-")}.svg" alt=""><span>${tool}</span></button></li>`).join("")}</ul></div>`,
+  '<div class="music"><h2>Listening to</h2><iframe title="Spotify: a song" data-testid="embed-iframe" style="border-radius:12px" src="https://open.spotify.com/embed/track/35EfXlRKogBr1RvrkFBMHr?utm_source=generator&theme=0&si=8d0cefb6cf5645c9" width="100%" height="152" frameborder="0" allowfullscreen allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe></div>'] };
 // The page with every piece on it, see wall.js. Its panel lies on top of the four projects.
 const WALL = { name: "Wall", about: `${Wall.many} pieces from four projects, in one place.` };
 const pageOf = (part) => (part === "about" ? ABOUT : part === "wall" ? WALL : WORK[part]);
@@ -481,6 +482,7 @@ function open(part, first = false, work = false, dark = false) {
       if (WORK[part]) Parts.words(piece);
       if (part === "wall") walls = true;
       if (part === "rybbon") Parts.arrive(piece);
+      if (part === "amplify") Parts.climb(piece);
       if (part === "inkmation") Parts.stick(piece);
       const app = piece.querySelector(".window");
       if (app) { // it is loaded once the ring has opened, so that it does not hold it up
