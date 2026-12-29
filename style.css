@@ -424,3 +424,14 @@ ol, ul { list-style: none; } h1, h2, h3 { font-weight: 400; } img { display: blo
 }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) { .next:hover svg { translate: 12px; } }
 @media (hover: hover) and (min-width: 666px) and (prefers-reduced-motion: no-preference) { .list a { transition: color .4s, translate .4s var(--smooth); } .list a:hover { translate: 6px; } }
+
+/* The page about the designer: who, the tools in one bar, and four short lists */
+.piece > .me { grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); gap: var(--step) 60px; padding-bottom: 60px; } .me .facts { display: flex; flex-direction: column; border: 0; padding: 0; } .me h1 { margin-bottom: 36px; } .me p + p { margin-top: 1em; } .me .facts .ask { margin-top: auto; padding-top: 36px; }
+.portrait { position: relative; aspect-ratio: 4 / 5; border: var(--thin); overflow: hidden; } .portrait img { width: 100%; height: 100%; object-fit: cover; } .portrait span { position: absolute; left: 14px; bottom: 14px; }
+.portrait span, .when small { font-size: var(--label); letter-spacing: var(--wide); text-transform: uppercase; color: var(--grey); }
+.shots:has(.lists) { gap: 0; } .tools h2, .lists h2 { font-size: var(--label); line-height: 1; letter-spacing: var(--wide); text-transform: uppercase; color: var(--grey); }
+.tools .kit { width: fit-content; max-width: none; margin: 24px 0 0; padding: 0; gap: 0; grid-template-columns: repeat(6, 54px); } .tools .kit li { position: static; } .tools .kit li + li { border-left: var(--thin); } .tools .kit button { height: 54px; display: grid; place-items: center; } .tools .kit img { width: 28px; } .tools .kit button:is(:hover, :focus) img { transform: translateY(-3px); }
+.tools { position: relative; border-top: var(--thin); padding: 18px 0 60px; } .tools .kit span { inset: 0 auto auto calc(100% + 18px); height: 100%; display: grid; place-items: center; translate: none; color: var(--paper); }
+.lists { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 60px; padding-bottom: 60px; } .lists section { border-top: var(--thin); padding-top: 18px; } .lists ul { margin-top: 24px; display: grid; gap: 9px; font-size: min(18px, 1.125rem); line-height: 1.24; } .lists ul:has(.when) { gap: 18px; }
+.when { display: grid; grid-template-columns: 84px minmax(0, 1fr); align-items: baseline; } .when i { display: block; margin-top: 3px; font-style: normal; color: var(--grey); }
+@media (max-width: 665px) { .tools .kit { grid-template-columns: repeat(6, 44px); } .tools .kit button { height: 44px; } .tools .kit img { width: 24px; } .tools .kit { position: static; } .tools .kit span { inset: 18px 0 auto auto; height: auto; } .piece > .me { grid-template-columns: minmax(0, 1fr); gap: 36px; } .me h1 { margin-bottom: 24px; } .portrait { aspect-ratio: 1; } .lists { grid-template-columns: minmax(0, 1fr); gap: 42px; padding-bottom: 42px; } }

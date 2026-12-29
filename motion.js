@@ -59,6 +59,7 @@ const Motion = (() => {
     wait(".facts > p, .facts > a, .facts dl > div, .ask", "rises", (node, i) => i + 1);
     wait(".part > p", "rises", () => 1);
     wait(".kit li", "rises", among);
+    wait(".portrait, .tools h2, .lists section", "rises", among);
     // Only the first picture of a project: the others are there at once, so that nobody waits for them.
     const first = page.querySelector(".tour, .shots figure img, .long img");
     if (first && !first.matches(".grows")) wait([first], first.closest(".sheet") ? "opens" : "rolls");
