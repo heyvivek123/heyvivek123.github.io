@@ -9,7 +9,7 @@ const end = Parts.end;
 Parts.end = () => { closed.abort(); closed = new AbortController(); end(); };
 
 /* Rove: two wireframes that become the finished screens as one scrolls, and go back when one scrolls up. A line runs down each. */
-Parts.drawn = (place) => {
+Parts.wires = (place) => {
   place.innerHTML = [["home", "home", 1170, 2652, "The home screen"], ["ticket", "step-5", 840, 1904, "The ticket with its QR code"]].map(([from, to, w, h, about]) => `<div><span><img src="t/wire-${from}.svg" width="840" height="1904" alt="${about}, as a wireframe"><img src="t/${to}.webp" width="${w}" height="${h}" decoding="async" alt="${about}, finished"><i></i></span></div>`).join("");
   const all = [...place.children], set = (i, p) => all[i].style.setProperty("--p", p.toFixed(4));
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) { all.forEach((_, i) => set(i, 1)); return; }

@@ -15,8 +15,15 @@ const Ball = (() => {
     last = rest[Math.floor(Math.random() * rest.length)];
     orb.wear(last, null, true);
     const light = Light(ORBS[last]); // of the colour of the orb
-    let inside = null; // the page in the frame
+    let inside = null, leaving = 0; // the page in the frame, and the moment the mouse went out of one of the two pages
+    const under = () => { // what the mouse is over, also in the frame
+      const what = document.elementFromPoint(mouse.x, mouse.y);
+      if (what !== frame || !inside) return what;
+      const box = frame.getBoundingClientRect(), scale = box.width / frame.offsetWidth;
+      return inside.elementFromPoint((mouse.x - box.left) / scale, (mouse.y - box.top) / scale);
+    };
     function show(over) {
+      clearTimeout(leaving);
       root.classList.toggle("faced", !!mouse);
       inside?.documentElement.classList.toggle("faced", !!mouse);
       light.near(mouse);
@@ -24,9 +31,9 @@ const Ball = (() => {
       const home = viewer.open ? viewer : document.body; // an open picture lies over all of the page
       if (place.parentNode !== home) { home.append(place); Orb.go(); }
       place.style.translate = `${mouse.x}px ${mouse.y}px`;
-      place.classList.toggle("over", !!(over || document.elementFromPoint(mouse.x, mouse.y))?.closest(PRESS));
+      place.classList.toggle("over", !!(over || under())?.closest?.(PRESS));
     }
-    const press = () => { if (mouse) { place.classList.add("down"); orb.press(); } }, free = () => place.classList.remove("down"), gone = () => { mouse = null; show(); };
+    const press = () => { if (mouse) { place.classList.add("down"); orb.press(); } }, free = () => place.classList.remove("down"), gone = () => { clearTimeout(leaving); leaving = setTimeout(() => { mouse = null; show(); }, 60); }; // from the page into the frame it only looks as if it left
     on("pointermove", () => show());
     on("scroll", () => show());
     on("click", () => setTimeout(() => { if (!stop.signal.aborted) show(); })); // what was pressed may have opened or closed something
@@ -48,7 +55,7 @@ const Ball = (() => {
       on("pointerleave", gone, inside.documentElement);
     }, frame);
     show();
-    return () => { stop.abort(); light.end(); orb.remove(); place.remove(); root.classList.remove("faced"); };
+    return () => { stop.abort(); clearTimeout(leaving); light.end(); orb.remove(); place.remove(); root.classList.remove("faced"); };
   };
 })();
 
