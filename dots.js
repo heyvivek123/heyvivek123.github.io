@@ -1,7 +1,7 @@
 "use strict";
 /* The home page: a film made of small signs on the right. Shapes and pictures from the projects take turns. The mouse pushes the signs aside, and they come back. Where a browser cannot draw it, the sentence stands alone. */
 function Dots(host, room) { // room is as large as the page, and stays when the film hangs in the menu
-  const calm = matchMedia("(prefers-reduced-motion: reduce)"), SIGNS = " .:-=+*x#%@", LONG = 6.5, FADE = 1.4; // seconds for a scene, and to the next
+  const calm = matchMedia("(prefers-reduced-motion: reduce)"), SIGNS = " .:-=+*x#%@", LONG = 4.5, FADE = 1.4; // seconds for a scene, and to the next
   const node = el("canvas", { className: "dots", ariaHidden: "true" }), gl = node.getContext("webgl", { alpha: true, antialias: false, powerPreference: "low-power" });
   host.querySelector(".greeting").before(node);
   if (!gl) return { start() {}, stop() {} };
@@ -148,7 +148,7 @@ function Dots(host, room) { // room is as large as the page, and stays when the 
   }
   /** Shapes and pictures in turn: the flower first, the rest in another order each time, with a picture after each shape. */
   function shuffle() {
-    const shots = SHOTS.filter((n) => pictures[n]).sort(() => Math.random() - .5);
+    const shots = SHOTS.filter((n) => pictures[n]).sort((a, b) => (a === "amplify") - (b === "amplify") || Math.random() - .5); // the last one comes first
     const shapes = [0, ...Array.from({ length: SHAPES - 1 }, (_, i) => i + 1).sort(() => Math.random() - .5)];
     deck = []; shapes.forEach((shape, i) => { deck.push(shape); if (shots.length) deck.push(shots.pop()); });
     now = 0; next = 1;
@@ -191,7 +191,7 @@ function Dots(host, room) { // room is as large as the page, and stays when the 
     press(dt); draw();
     frame = on ? requestAnimationFrame(run) : 0;
   }
-  for (const name of SHOTS) { const image = el("img", { src: `d/${name}.webp` }); image.onload = () => { pictures[name] = { image, on: program && texture(2, image, true) }; if (Object.keys(pictures).length === SHOTS.length && since < LONG - 1 && now === 0) shuffle(); }; }
+  for (const name of SHOTS) { const image = el("img", { src: `d/${name}.webp` }); image.onload = () => { pictures[name] = { image, on: program && texture(2, image, true) }; if (Object.keys(pictures).length === SHOTS.length && since < LONG && now === 0) shuffle(); }; }
   addEventListener("pointermove", (e) => {
     if (!on || calm.matches) return;
     const box = node.getBoundingClientRect(), x = (e.clientX - box.left) * wide / box.width, y = (e.clientY - box.top) * tall / box.height;
