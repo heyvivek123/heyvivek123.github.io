@@ -63,11 +63,12 @@ ol, ul { list-style: none; } h1, h2, h3 { font-weight: 400; } img { display: blo
 .page .slides { display: none; }
 .slide { position: absolute; inset: 0; }
 .hero { opacity: 0; transition: opacity .5s ease; } .hero.on { opacity: 1; }
-.panel { --gap: 10px; inset: calc(var(--bar) + var(--step) + 2.4 * var(--gap)) var(--step) var(--step); translate: 0 calc(var(--deep) * var(--gap) * -1); scale: calc(1 - var(--deep) * .028); transform-origin: 50% 0; transition: translate 1s cubic-bezier(.3, .75, .15, 1) var(--wait), rotate 1s cubic-bezier(.3, .75, .15, 1) var(--wait), scale 1s cubic-bezier(.3, .75, .15, 1) var(--wait), visibility 0s; }
+.panel { --gap: 10px; inset: calc(var(--bar) + var(--step) + 2.4 * var(--gap)) var(--step) 0; translate: 0 calc(var(--deep) * var(--gap) * -1); scale: calc(1 - var(--deep) * .028); transform-origin: 50% 0; transition: translate 1s cubic-bezier(.3, .75, .15, 1) var(--wait), rotate 1s cubic-bezier(.3, .75, .15, 1) var(--wait), scale 1s cubic-bezier(.3, .75, .15, 1) var(--wait), visibility 0s; }
 .panel.away { translate: calc(var(--from) * 112%) 5%; rotate: calc(var(--from) * 7deg); visibility: hidden; transition-delay: var(--wait), var(--wait), var(--wait), calc(1s + var(--wait)); }
-.panel > div { position: absolute; inset: 0; border: var(--hair); overflow: hidden; background: var(--ink); container: slide / size; perspective: max(100vw - 60px, 100vh); transition: border-color .2s; }
+.panel::before { content: ""; position: absolute; inset: calc(100% - 1px) 0 -45%; border: var(--hair); border-block: 0; background: var(--ink); transition: border-color .2s; } /* its sides go on straight down, past the frame */
+.panel > div { position: absolute; inset: 0; border: var(--hair); border-bottom: 0; overflow: hidden; background: var(--ink); container: slide / size; perspective: max(100vw - 60px, 100vh); transition: border-color .2s; }
 .panel > div::after { content: ""; position: absolute; z-index: 2; inset: 0 0 auto; height: calc(1.5 * var(--gap)); background: var(--ink); opacity: 0; transition: opacity .3s .5s; } .panel:not(.on, .away) > div::after { opacity: 1; } /* the edge of an older one stays empty */
-.dark .on > div { border-color: transparent; } .dark .panel:not(.on), .dark :is(.corner, .intro) { opacity: 0; }
+.dark .on > div, .dark .on::before { border-color: transparent; } .dark .panel:not(.on), .dark :is(.corner, .intro) { opacity: 0; }
 .corner { position: absolute; z-index: 1; left: var(--step); top: var(--step); font-size: .8125rem; line-height: 1; letter-spacing: .016em; text-transform: uppercase; color: var(--grey); } .corner span { margin-right: .9em; }
 .intro { position: absolute; z-index: 1; left: var(--step); bottom: var(--step); pointer-events: none; }
 .intro p { margin-top: 15px; max-width: 15em; font-size: .9375rem; line-height: 1.1; letter-spacing: -.01em; }
@@ -246,7 +247,7 @@ ol, ul { list-style: none; } h1, h2, h3 { font-weight: 400; } img { display: blo
   .intro a { display: none; } /* the button says View */
   .slides { inset: var(--frame) var(--frame) calc(var(--frame) + var(--foot)); }
   /* What a slide shows stands in the room between the bar and the project's name */
-  .panel { --gap: 8px; inset: calc(var(--bar) + 10px + 2.4 * var(--gap)) 8px 8px; --above: 40px; --below: 112px; --room: calc(100cqh - var(--above) - var(--below)); }
+  .panel { --gap: 8px; inset: calc(var(--bar) + 10px + 2.4 * var(--gap)) 8px 0; --above: 40px; --below: 112px; --room: calc(100cqh - var(--above) - var(--below)); }
   .pile { inset: var(--above) var(--step) var(--below); } .leaf { width: min(76%, .53 * var(--room)); }
   .goods { top: 14px; }
   @container slide (max-height: 600px) { .goods { top: 32px; bottom: 45px; } .goods img { width: calc(var(--w2) * .8); } }
