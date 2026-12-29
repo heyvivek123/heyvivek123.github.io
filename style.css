@@ -133,6 +133,8 @@ ol, ul { list-style: none; } h1, h2, h3 { font-weight: 400; } img { display: blo
 .end { margin-top: min(150px, 17vh); border-top: var(--thin); } .next { display: block; padding: 30px 0 45px; } .next small { font-size: var(--label); line-height: 1; letter-spacing: var(--wide); text-transform: uppercase; color: var(--grey); }
 .next > span { display: flex; align-items: center; justify-content: space-between; margin-top: 30px; font-size: min(72px, 13cqw); line-height: .86; letter-spacing: var(--tight); text-indent: -.05em; text-transform: uppercase; } .next b { font-weight: 400; } .next svg { flex: none; height: .6em; overflow: visible; } .next path { vector-effect: non-scaling-stroke; }
 @media (hover: hover) { .next:hover path { fill: currentColor; } .end p a:hover { background: var(--paper); color: var(--ink); } }
+/* The logo of the next project is an outline first, see Pour in motion.js */
+.pours { position: relative; } .pours > img { opacity: 0; } .pours > canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .end p { padding: 22px 0 15px; border-top: var(--thin); font-size: min(18px, 1.125rem); line-height: 1.24; color: var(--grey); } .end p a { color: var(--paper); text-decoration: underline; text-underline-offset: 2px; white-space: nowrap; }
 .phone { aspect-ratio: 390 / 844; overflow: hidden; border-radius: 13% / 6%; border: 5px solid #000; box-shadow: 0 0 0 2px #4c4a48; } .phone img { width: 100%; }
 .phones { display: flex; justify-content: space-evenly; } .phones .phone { width: 25%; }

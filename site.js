@@ -343,6 +343,7 @@ function open(part, first = false, work = false, dark = false) {
       if (pages) magazine = new Magazine(pages, PAGES, name, ease);
     }
     if (part) { shown.clear(); deal(); signs.stop(); Motion(piece, !!WORK[part]); } else enter(at, true);
+    Pour(piece.querySelector(".end"));
     scrollTo(0, 0);
     tell();
     if (WORK[part]) hint();
