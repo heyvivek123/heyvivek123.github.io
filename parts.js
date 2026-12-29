@@ -471,21 +471,24 @@ const SKILLS = [
   ["Branding", "branding", "Inkmation, a creative event about illustration and animation.", "inkmation"],
   ["Typography", "typography", "Script against thin capitals, in the Amplify magazine.", "amplify"],
   ["Layout design", "layout", "A spread from Amplify, 38 pages about dressing loud.", "amplify"]];
-/** The skills in a large list. The one that is pointed at or pressed is lit, and its picture stands beside it. The last one stays. */
+/** The skills in a large list. The one that is pointed at or pressed is lit, and its picture stands beside it. At rest none is. */
 function skills(place) {
   place.innerHTML = SKILLS.map(([name, picture, about, from]) => `<li><button type="button">${name}</button><div class="proof"><div>${picture ? `<img src="s/${picture}.webp" width="720" height="720" decoding="async" alt="">` : ""}<p>${about}${from ? ` <a href="#${from}">View project</a>` : ""}</p></div></div></li>`).join("");
   const all = [...place.children];
   const go = (to) => {
-    place.style.setProperty("--at", to);
+    if (to >= 0) place.style.setProperty("--at", to);
+    place.classList.toggle("lit", to >= 0);
     all.forEach((one, i) => { one.classList.toggle("on", i === to); one.firstChild.setAttribute("aria-expanded", i === to); });
   };
   all.forEach((one, i) => {
     const name = one.firstChild;
-    name.onclick = () => go(i);
+    name.onclick = (e) => go(e.pointerType !== "mouse" && one.classList.contains("on") ? -1 : i); // a second press closes it
     name.onpointerenter = (e) => { if (e.pointerType === "mouse") go(i); };
     name.onfocus = () => { if (name.matches(":focus-visible")) go(i); };
   });
-  go(0);
+  place.onpointerleave = (e) => { if (e.pointerType === "mouse") go(-1); };
+  place.onfocusout = (e) => { if (!place.contains(e.relatedTarget) && !place.matches(":hover")) go(-1); };
+  go(-1);
 }
 
 return {
