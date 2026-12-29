@@ -179,9 +179,9 @@ const reel = [...[...film.querySelectorAll("g > g > image")].map((node, i) => [n
   sheet.onload = fit;
 }
 /** What is on a slide comes in, or goes the way it came. */
-const bouncer = Bouncer(all[0]);
+const signs = Dots(all[0]);
 function enter(index, on) {
-  if (!index) { if (on) bouncer.start(); else bouncer.stop(); return; }
+  if (!index) { if (on) signs.start(); else signs.stop(); return; }
   if (index === piled) { heap(on); return; }
   if (index === filmed && !quiet.matches) for (const part of reel) { if (on) { part.currentTime = 0; part.play(); } else part.pause(); }
   if (on) for (const come of comes[index]) { come.currentTime = 0; if (quiet.matches) come.finish(); else come.play(); }
@@ -331,7 +331,7 @@ function open(part, first = false, work = false) {
       if (part === "amplify") running = Prop(part, viewer);
       if (pages) magazine = new Magazine(pages, PAGES, name, ease);
     }
-    if (part) { deal(); bouncer.stop(); Motion(piece, !!WORK[part]); } else enter(at, true);
+    if (part) { deal(); signs.stop(); Motion(piece, !!WORK[part]); } else enter(at, true);
     scrollTo(0, 0);
     tell();
     if (WORK[part]) hint();
@@ -447,7 +447,7 @@ slides.addEventListener("wheel", (e) => {
   step(way);
 }, { passive: false });
 let held = null;
-slides.addEventListener("pointerdown", (e) => { if (!at && ROOMY.matches) return; /* on the home page one draws */ held = { x: e.clientX, y: e.clientY, main: e.target.closest(".main, .leaf") }; });
+slides.addEventListener("pointerdown", (e) => { held = { x: e.clientX, y: e.clientY, main: e.target.closest(".main, .leaf") }; });
 addEventListener("pointerup", (e) => {
   const was = held;
   held = null;
