@@ -374,6 +374,13 @@ function mark() {
   if (location.hash !== hash) history.pushState({ at }, "", location.pathname + location.search + hash);
   else if (!here) history.replaceState({ at }, "");
 }
+/** With more projects than fit, the list fades out where it goes on. */
+function ends() {
+  const more = list.scrollHeight - list.clientHeight;
+  list.classList.toggle("above", more > 1 && list.scrollTop > 2); list.classList.toggle("below", more > 1 && list.scrollTop < more - 2);
+}
+list.addEventListener("scroll", ends, { passive: true });
+new ResizeObserver(ends).observe(list);
 /** What stands at the side belongs to the slide in front, or to the open project. */
 function tell() {
   const n = here ? NAMES.indexOf(here) + 1 : at;

@@ -327,6 +327,7 @@ ol, ul { list-style: none; } h1, h2, h3 { font-weight: 400; } img { display: blo
 
 /* The panel at the side, calm: names in a column, one light button, one line of facts. On a phone it is a bar and stays as it is.
    --open goes from 1 to 0 while the panel goes away. What stands beside it is laid out with --taken, and so moves along. */
+@property --up { syntax: "<length>"; inherits: false; initial-value: 0px; } @property --down { syntax: "<length>"; inherits: false; initial-value: 0px; }
 @property --open { syntax: "<number>"; inherits: true; initial-value: 1; }
 .tuck { display: none; } .hero { pointer-events: none; } .hero.on { pointer-events: auto; }
 @media (min-width: 666px) {
@@ -348,6 +349,8 @@ ol, ul { list-style: none; } h1, h2, h3 { font-weight: 400; } img { display: blo
   @media (max-height: 400px) { .list ol { padding: 6px 0; } .list a { padding-block: 7px; } } /* a phone on its side: all four names fit over the button */
   /* The projects share the whole height, each with its picture. The one that is on is bright. */
   .list li + li { border-top: var(--thin); }
+  .list { --up: 0px; --down: 0px; transition: --up .5s var(--smooth), --down .5s var(--smooth); } .list.above { --up: 110px; } .list.below { --down: 110px; } /* more above or below: it fades out there */
+  .list:is(.above, .below) { -webkit-mask-image: linear-gradient(transparent, #000 var(--up), #000 calc(100% - var(--down)), transparent); mask-image: linear-gradient(transparent, #000 var(--up), #000 calc(100% - var(--down)), transparent); }
   @media (min-height: 621px) {
     .list ol { flex: 1; min-height: 0; padding: 0; } .list li { flex: 1 0 25%; } /* four fill it; with more, each stays as large and the list scrolls */
     .list a { display: grid; grid-template: auto minmax(0, 1fr) / auto minmax(0, 1fr); gap: 12px var(--step); height: 100%; padding: 15px var(--step); }

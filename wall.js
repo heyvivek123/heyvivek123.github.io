@@ -112,9 +112,22 @@ const Wall = (() => {
       places = to;
       if (!heaped) for (const p of seen) stage.append(tiles.get(p)); // so that Tab goes the way the eye does
     }
+    // Pointing at a piece lights every piece of its project, and the line above says which. A short wait, so that passing over them does not flicker.
+    const count = head.parentNode.lastElementChild, plain = count.textContent; let lit = null, soon = 0;
+    const light = (s, wait = 130) => { clearTimeout(soon); soon = setTimeout(() => {
+      if (order === "Piles") s = null;
+      if (ended || s === lit) return; lit = s;
+      for (const [p, b] of tiles) b.classList.toggle("dull", !!s && p.s !== s);
+      count.textContent = s ? `${NAMES[s]}, ${EVERY.filter((p) => p.s === s).length} pieces` : plain;
+    }, wait); };
+    const whose = (e) => e.target.closest(".wall > button")?.dataset.of;
+    stage.onpointerover = (e) => { const s = whose(e); if (s && e.pointerType === "mouse" && !view?.open) light(s); };
+    stage.onpointerleave = () => { if (!view?.open) light(null); };
+    stage.onfocusin = (e) => { const s = whose(e); if (s && e.target.matches(":focus-visible")) light(s); };
+    stage.onfocusout = () => { if (!view?.open) light(null); };
     head.onclick = ({ target }) => {
       const to = target.closest("button")?.textContent; if (!to || to === order) return;
-      order = to; delete stage.dataset.fan;
+      order = to; delete stage.dataset.fan; light(null, 0);
       for (const b of head.children) b.setAttribute("aria-pressed", b.textContent === order);
       const before = stage.getBoundingClientRect().top;
       const line = head.parentNode.offsetTop - parseFloat(getComputedStyle(head.parentNode).top || 0); if (scrollY > line) scrollTo(0, Math.max(0, line));
@@ -127,38 +140,38 @@ const Wall = (() => {
     let old = W;
     const sized = new ResizeObserver(() => { if (!ended && stage.clientWidth !== old) { old = stage.clientWidth; put(); } });
     sized.observe(stage);
-    stage.onclick = (e) => { const b = e.target.closest("button"); if (b && order !== "Piles") Large(b, seen, tiles); };
+    stage.onclick = (e) => { const b = e.target.closest("button"); if (b && order !== "Piles") Large(b, seen, tiles, light); };
     return () => { ended = true; sized.disconnect(); if (view?.open) view.close(); };
   }
 
   /** One piece, large. It grows out of its place, and goes back into it. */
   let view = null;
-  function Large(button, seen, tiles) {
+  function Large(button, seen, tiles, light) {
     view ??= document.body.appendChild(el("dialog", { className: "near", innerHTML: '<div class="spot"></div><footer><p></p><button type="button">Previous</button><button type="button">Next</button><button type="button">Close</button></footer>' }));
     view.setAttribute("aria-label", "One piece, larger");
     const hold = view.firstChild, foot = view.lastChild, [prev, next, shut] = foot.querySelectorAll("button"), of = (n) => tiles.get(seen[n]).firstChild;
     let at = seen.findIndex((p) => tiles.get(p) === button), closing = false;
     const show = (n) => {
       at = (n + seen.length) % seen.length;
-      const p = seen[at], img = el("img", { alt: p.n }), W = hold.clientWidth - 2 * 15, H = hold.clientHeight - 2 * 15, k = Math.min(W / p.w, H / p.h, 1.2);
+      const p = seen[at], img = el("img", { alt: p.n }), room = hold.clientWidth < innerWidth ? 44 : 15, W = hold.clientWidth - 2 * room, H = hold.clientHeight - 2 * room, k = Math.min(W / p.w, H / p.h, 1.2);
       Object.assign(img.style, { width: `${p.w * k}px`, height: `${p.h * k}px` });
       if (dark(p)) img.className = "lined";
       img.src = small(p.f); const full = new Image(); full.src = `${p.f}.webp`; full.decode().then(() => { img.src = full.src; }, () => {});
-      hold.replaceChildren(img); foot.firstChild.innerHTML = `${p.n} <a href="#${p.s}">${NAMES[p.s]}</a>`;
+      hold.replaceChildren(img); foot.firstChild.innerHTML = `${p.n} <a href="#${p.s}">${NAMES[p.s]}</a>`; light(p.s, 0);
       return img;
     };
     const fly = (img, back) => { const a = of(at).getBoundingClientRect(), z = img.getBoundingClientRect(), there = { transform: `translate(${a.left + a.width / 2 - z.left - z.width / 2}px, ${a.top + a.height / 2 - z.top - z.height / 2}px) scale(${a.width / z.width}, ${a.height / z.height})` }; return img.animate(back ? [{ transform: "none" }, there] : [there, { transform: "none" }], { duration: 650, easing: EASE, fill: back ? "forwards" : "none" }); };
     view.showModal();
     const img = show(at);
-    if (!calm.matches) { fly(img); view.animate([{ backgroundColor: "rgb(14 13 13 / 0)" }, { backgroundColor: "rgb(14 13 13)" }], 495); foot.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: 280, fill: "backwards" }); }
+    if (!calm.matches) { fly(img); view.animate([{ backgroundColor: "rgb(14 13 13 / 0)" }, {}], 495); view.animate([{ transform: "translateX(100%)" }, { transform: "none" }], { duration: 650, easing: EASE, pseudoElement: "::before" }); foot.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: 280, fill: "backwards" }); }
     async function close() {
       if (closing) return; closing = true;
       const tile = tiles.get(seen[at]), r = tile.getBoundingClientRect();
       if (r.bottom < 120 || r.top > innerHeight - 60) tile.scrollIntoView({ block: "center", behavior: "instant" });
       if (!calm.matches) { of(at).style.visibility = "hidden"; view.classList.add("goes"); await fly(hold.firstChild, true).finished.catch(() => {}); of(at).style.visibility = ""; }
-      view.close(); view.classList.remove("goes"); tile.focus({ preventScroll: true });
+      view.close(); view.classList.remove("goes"); tile.focus({ preventScroll: true }); light(null, 450); // unless the mouse lies on a piece: that one says so itself, before
     }
-    prev.onclick = () => show(at - 1); next.onclick = () => show(at + 1); shut.onclick = hold.onclick = close;
+    prev.onclick = () => show(at - 1); next.onclick = () => show(at + 1); shut.onclick = hold.onclick = close; view.onclick = (e) => { if (e.target === view) close(); }; view.onwheel = (e) => e.preventDefault();
     foot.onclick = (e) => { if (e.target.closest("a")) view.close(); };
     view.oncancel = (e) => { e.preventDefault(); close(); };
     view.onkeydown = (e) => { e.stopPropagation(); if (e.key === "ArrowRight") show(at + 1); if (e.key === "ArrowLeft") show(at - 1); };
