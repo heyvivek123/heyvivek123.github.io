@@ -428,6 +428,7 @@ function open(part, first = false, work = false, dark = false) {
         <footer class="end"><div class="hold"><div class="stay"><div class="low"><a class="next" href="#${next}"><small>${kinds ? "Next" : "First"} project</small><b class="logo">${logo(next)}</b>${ARROW}</a><nav aria-label="Elsewhere"><a href="https://www.linkedin.com/in/vivek-s-58764a26a/" target="_blank" rel="noopener">LinkedIn</a><a href="https://www.behance.net/viveksagar8" target="_blank" rel="noopener">Behance</a><a href="vivek-sagar-resume.pdf" target="_blank" rel="noopener">Resume</a><a href="${MAIL}">Email</a></nav></div></div></div></footer>`;
       const pages = piece.querySelector(".mag");
       for (const place of piece.querySelectorAll("[data-part]")) Parts[place.dataset.part](place);
+      if (part !== "about") Parts.words(piece);
       if (part === "rybbon") Parts.arrive(piece);
       const app = piece.querySelector(".window");
       if (app) { // it is loaded once the ring has opened, so that it does not hold it up

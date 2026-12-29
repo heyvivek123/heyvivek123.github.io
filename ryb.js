@@ -288,28 +288,44 @@ void main() {
   place.onpointerleave = () => { [aim[0], aim[1]] = REST; go(); };
 };
 
-/** How the parts below arrive: the idea lights up as it is read, the phones rise into their row, the colours unfold from the first one,
-    one orb becomes sixteen, and near the mouse the lines of the features are lighter. Without motion all of it simply stands there. */
-Parts.arrive = (piece) => {
-  if (still.matches) return;
-  const { signal } = closed, one = (what) => piece.querySelector(what), idea = one(".idea"), phones = [...piece.querySelectorAll(".show .phone")], wide = matchMedia("(min-width: 1000px)");
-  const part = (from, to, v) => within((v - from) / (to - from), 0, 1);
-
-  // The words, each in its own span. A reader of the page still gets one sentence.
+/** On the page of each project the idea lights up word by word, as it is read. */
+Parts.words = (piece) => {
+  const { signal } = closed, idea = piece.querySelector(".idea");
+  if (!idea || still.matches) return;
+  // Each word in its own span. A reader of the page still gets one sentence.
   const texts = [...idea.querySelectorAll("dd")].map((dd) => {
     const words = dd.textContent.trim().split(/\s+/);
     dd.innerHTML = words.map((word) => `<span>${word}</span>`).join(" ");
     return [...dd.children];
   });
+  const part = (from, to, v) => within((v - from) / (to - from), 0, 1);
+  let frame = 0;
+  const look = () => {
+    frame = 0;
+    const high = innerHeight, all = [...idea.children], row = all.length > 1 && all[0].offsetTop === all[1].offsetTop, { top } = idea.getBoundingClientRect();
+    texts.forEach((words, i) => {
+      const own = words[0].parentNode.getBoundingClientRect();
+      // Beside each other they light up one after another, below each other each as it comes up, however long it is.
+      const at = row ? part(.93, .58, top / high) * all.length - i : (high * .92 - own.top) / (high * .16 + own.height);
+      words.forEach((word, n) => { word.style.opacity = (.24 + .76 * part(0, 3, within(at, 0, 1) * (words.length + 2) - n)).toFixed(3); });
+    });
+  };
+  const soonLook = () => { frame ||= requestAnimationFrame(look); };
+  addEventListener("scroll", soonLook, { passive: true, signal }); addEventListener("resize", soonLook, { signal });
+  look();
+};
+
+/** How the parts below arrive: the phones rise into their row, the colours unfold from the first one,
+    one orb becomes sixteen, and near the mouse the lines of the features are lighter. Without motion all of it simply stands there. */
+Parts.arrive = (piece) => {
+  if (still.matches) return;
+  const { signal } = closed, one = (what) => piece.querySelector(what), phones = [...piece.querySelectorAll(".show .phone")], wide = matchMedia("(min-width: 1000px)");
+  const part = (from, to, v) => within((v - from) / (to - from), 0, 1);
+
   let frame = 0;
   const look = () => {
     frame = 0;
     const high = innerHeight, row = wide.matches;
-    const { top } = idea.getBoundingClientRect();
-    texts.forEach((words, i) => {
-      const at = row ? part(.93, .58, top / high) * 3 - i : part(.92, .66, words[0].getBoundingClientRect().top / high);
-      words.forEach((word, n) => { word.style.opacity = (.24 + .76 * part(0, 3, within(at, 0, 1) * (words.length + 2) - n)).toFixed(3); });
-    });
     const box = phones[0]?.parentNode.getBoundingClientRect();
     if (box) phones.forEach((phone, i) => {
       const left = row ? (1 - part(1, .42, box.top / high)) ** 2 : 0; // it slows down as it gets there
