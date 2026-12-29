@@ -267,7 +267,7 @@ ol, ul { list-style: none; } h1, h2, h3 { font-weight: 400; } img { display: blo
   .facts .ask { display: grid; grid-template-columns: 1fr 1fr; } .facts .ask a { margin: 0; text-align: center; } .ask a:nth-child(odd):not(:first-child) { border-left: 1px solid var(--paper); } .ask a:nth-child(n + 3) { border-top: 0; }
   .shelf { scroll-snap-type: x mandatory; } .card { --tall: min(.82 * (100svh - 2 * var(--frame) - var(--bar)), 131vw); scroll-snap-align: center; } /* one swipes here, and a piece of the next card shows that there is more */
 }
-@media (max-width: 350px) { .list ol { padding: 0 4px; } .list a { padding: 0 6px; font-size: 11px; } .lined .list span { left: 6px !important; } .lined .list li:last-child::before { right: calc(100% - 11px) !important; } .cta { width: 68px; font-size: 1rem; } .title .words { display: none; } }
+@media (max-width: 350px) { .list ol { padding: 0 4px; } .list a { padding: 0 6px; font-size: 11px; } .lined .list span { left: 6px !important; } .lined .list li:nth-last-child(1 of :not(.soon))::before { right: calc(100% - 11px) !important; } .cta { width: 68px; font-size: 1rem; } .title .words { display: none; } }
 /* A project opens and closes the way the slides change. What stands around it stays still. */
 .top { view-transition-name: top; } .side { view-transition-name: side; } .frame { view-transition-name: frame; }
 ::view-transition-group(top), ::view-transition-group(side), ::view-transition-group(frame), ::view-transition-old(top), ::view-transition-old(side), ::view-transition-old(frame) { animation: none; }
@@ -405,7 +405,7 @@ ol, ul { list-style: none; } h1, h2, h3 { font-weight: 400; } img { display: blo
 .lined .list span::after { display: none; } .lined .list [aria-current=true] span::before { width: 17px; height: 17px; margin: -8.5px; border-width: 1.5px; } .lined .list [aria-current=true] span::after { display: block; width: 9px; height: 9px; margin: -4.5px; border: 0; background: var(--metro); animation: ride var(--time) .35s ease-in-out both; }
 @media (min-width: 666px) and (min-height: 621px) { .lined .list li + li::before { top: calc(-100% + 24px); } }
 @media (max-width: 665px) { /* here the line runs along the row, over the names */
-  .lined .list ol { clip-path: inset(0 0 0 10px); } .lined .list li + li::before { content: none; } .lined .list li:last-child::before { content: ""; left: auto; right: calc(100% - 15px); top: 13px; width: 100vw; height: 2.5px; }
+  .lined .list ol { clip-path: inset(0 0 0 10px); } .lined .list li + li::before { content: none; } .lined .list li:nth-last-child(1 of :not(.soon))::before { content: ""; left: auto; right: calc(100% - 15px); top: 13px; width: 100vw; height: 2.5px; }
   .lined .list a { padding-top: 17px; } .lined .list span { position: absolute; left: 10px; top: 9px; width: 11px; height: 11px; } .lined .list [aria-current=true] span::before { width: 13px; height: 13px; margin: -6.5px; } .lined .list [aria-current=true] span::after { width: 7px; height: 7px; margin: -3.5px; }
 }
 @keyframes ride { from { transform: translate(var(--trip)); } }
@@ -490,3 +490,7 @@ ol, ul { list-style: none; } h1, h2, h3 { font-weight: 400; } img { display: blo
   .proof, .on .proof { position: static; width: auto; translate: none; display: grid; grid-template-rows: 0fr; transition: grid-template-rows .5s var(--smooth), opacity .3s, visibility 0s .5s; } .on .proof { grid-template-rows: 1fr; transition: grid-template-rows .5s var(--smooth), opacity .3s; }
   .proof > div { min-height: 0; overflow: hidden; gap: 14px; } .proof > div::after { content: ""; grid-column: 1 / -1; height: 4px; } .proof p { font-size: 16px; } 
 }
+/* The place of the next project: an empty frame, not to be pressed. On a phone the bar has no room for it */
+.soon a { pointer-events: none; } .soon i { display: none; } .lined .list .soon::before { opacity: .35; }
+@media (max-width: 665px) { .list .soon { display: none; } }
+@media (min-width: 666px) and (min-height: 621px) { .soon i { display: block; grid-area: 2 / 2; height: 100%; aspect-ratio: 4 / 3; max-width: 100%; border: 1px dashed #4a4643; border-radius: 6px; } }
