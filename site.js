@@ -144,7 +144,7 @@ function deal() {
       const at = soft(k / 40), rest = 1 - at;
       return { opacity: Math.min(1, at * 2.5), transform: `translateX(${side * rest}%) rotate(${turned * rest}deg) scale(${1 + rest / 3})` };
     });
-    const leaf = img.animate(frames, { duration: 1800, delay: 250 + i * 280, endDelay: (4 - i) * 280, fill: "both" });
+    const leaf = img.animate(frames, { duration: 1300, delay: 250 + i * 1000, endDelay: (4 - i) * 1000, fill: "both" }); // one by one: the next comes when the last one lies
     leaf.pause();
     return leaf;
   });
