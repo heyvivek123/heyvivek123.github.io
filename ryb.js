@@ -8,6 +8,25 @@ let closed = new AbortController(); // everything below ends with the page
 const end = Parts.end;
 Parts.end = () => { closed.abort(); closed = new AbortController(); end(); };
 
+/* Rove: two wireframes that become the finished screens as one scrolls, and go back when one scrolls up. A line runs down each. */
+Parts.drawn = (place) => {
+  place.innerHTML = [["home", "home", 1170, 2652, "The home screen"], ["ticket", "step-5", 840, 1904, "The ticket with its QR code"]].map(([from, to, w, h, about]) => `<div><span><img src="t/wire-${from}.svg" width="840" height="1904" alt="${about}, as a wireframe"><img src="t/${to}.webp" width="${w}" height="${h}" decoding="async" alt="${about}, finished"><i></i></span></div>`).join("");
+  const all = [...place.children], set = (i, p) => all[i].style.setProperty("--p", p.toFixed(4));
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) { all.forEach((_, i) => set(i, 1)); return; }
+  const now = [0, 0]; let running = 0, last = 0;
+  // Down the middle of the screen: it begins when the top of the phone is well in sight and is done before the phone leaves.
+  const goal = (i) => { const r = all[i].getBoundingClientRect(), t = within((innerHeight * .62 - r.top) / (innerHeight * .42) - i * .18, 0, 1); return t * t * (3 - 2 * t); };
+  const step = (time) => {
+    const k = 1 - Math.exp(-Math.min(50, time - (last || time - 16)) / 110); last = time;
+    let rest = true;
+    all.forEach((_, i) => { const to = goal(i), d = to - now[i]; now[i] = Math.abs(d) < .001 ? to : now[i] + d * k; if (now[i] !== to) rest = false; set(i, now[i]); });
+    running = rest || closed.signal.aborted ? 0 : requestAnimationFrame(step); if (!running) last = 0;
+  };
+  const go = () => { running ||= requestAnimationFrame(step); };
+  addEventListener("scroll", go, { passive: true, signal: closed.signal }); addEventListener("resize", go, { signal: closed.signal });
+  all.forEach((_, i) => set(i, now[i] = goal(i))); go();
+};
+
 /* The light where the cursor crosses, as the app draws it. */
 const COLOURS = { mac: ["#ffc79f", "#f07a48", "#c98a86", "#5d8fb8"], pc: ["#c4e8ff", "#3fb0cf", "#1f8f9c", "#7fa9d8"] };
 const DEPTH = 190, SECONDS = 1.4, CURVE = [.25, .1, .25, 1];
