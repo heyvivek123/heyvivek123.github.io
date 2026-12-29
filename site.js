@@ -530,7 +530,7 @@ addEventListener("pointerup", (e) => {
   held = null;
   if (!was || here) return;
   const x = was.x - e.clientX, y = was.y - e.clientY, far = Math.abs(x) > Math.abs(y) ? x : y;
-  if (Math.abs(far) > 36 && !at && !wide.matches && far === y) show(true); // on a phone a swipe up or down on the home page opens the menu
+  if (Math.abs(far) > 36 && !at && !wide.matches && far === y) { if (y > 0) show(true); else slide(1); } // on a phone a swipe up on the home page opens the menu, and one down the stack of projects
   else if (Math.abs(far) > 36) step(Math.sign(far));
   else if (Math.hypot(x, y) < 6 && was.main) cta.click();
 });
