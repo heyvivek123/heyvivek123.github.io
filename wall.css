@@ -49,7 +49,8 @@
 }
 /* The kinds as folders: the pieces lie between nothing and the front of the folder, and come up behind it */
 .shut > button { pointer-events: none; } .shut > button:not(.lies) { translate: 0 0; } .shut > button.up { translate: calc(var(--fan) * 7%) var(--out); rotate: calc(var(--r) * 1.8); } .wall:not(.heaped) > .lies { pointer-events: none; }
-.folder { position: absolute; z-index: 40; transition: opacity .45s .6s, visibility 0s .6s; } .wall:not(.shut) .folder { opacity: 0; visibility: hidden; transition: opacity .3s, visibility 0s .3s; }
+/* Their fronts are never see-through: they rise over the pieces like a pocket, and sink again */
+.folder { position: absolute; z-index: 40; clip-path: inset(-10px -10px -5px); } .wall:not(.shut) .folder { visibility: hidden; }
 .folder button { position: absolute; inset: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-align: left; cursor: pointer; }
 .folder button::before, .folder button::after { content: ""; position: absolute; left: 0; background: #262322; transition: background .55s var(--smooth); } .folder button::before { top: var(--room); right: 0; bottom: 0; border-radius: 0 6px 6px 6px; } .folder button::after { top: calc(var(--room) - 16px); width: 44%; height: 17px; border-radius: 6px 0 0 0; clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 100%, 0 100%); }
 .folder :is(b, small) { position: absolute; z-index: 1; left: 16px; transition: color .55s var(--smooth); } .folder b { top: calc(var(--room) + 15px); font-weight: 400; font-size: clamp(18px, 1.75vw, 28px); line-height: 1; letter-spacing: var(--tight); text-transform: uppercase; } .folder small { bottom: 14px; font-size: .875rem; color: var(--grey); }

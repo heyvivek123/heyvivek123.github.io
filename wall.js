@@ -55,7 +55,8 @@ const Wall = (() => {
     const folders = Object.fromEntries(KINDS.map((k) => { const all = EVERY.filter((p) => p.k === k), box = el("div", { className: "folder", innerHTML: `<button type="button"><b>${k}</b><small>${all.length} pieces</small></button>` }); return [k, { box, all, peek: [0, 1, 2].map((i) => all[Math.floor(all.length * i / 3)]) }]; }));
     let inside = null; // which folder is open
     stage.append(...tiles.values(), ...Object.values(piles), ...Object.values(folders).map((f) => f.box));
-    const reach = (k) => { stage.classList.toggle("peeks", !!k); for (const [name, f] of Object.entries(folders)) { f.box.classList.toggle("up", name === k); for (const p of f.peek) tiles.get(p).classList.toggle("up", name === k); } };
+    let busy = 0, wake = 0; // while pieces go in, pointing at a folder waits
+    const reach = (k) => { if (k && performance.now() < busy) return; stage.classList.toggle("peeks", !!k); for (const [name, f] of Object.entries(folders)) { f.box.classList.toggle("up", name === k); for (const p of f.peek) tiles.get(p).classList.toggle("up", name === k); } };
     for (const [k, { box }] of Object.entries(folders)) {
       box.onpointerenter = (e) => { if (e.pointerType === "mouse") reach(k); }; box.onpointerleave = () => reach(null);
       box.firstChild.onfocus = () => { if (box.firstChild.matches(":focus-visible")) reach(k); }; box.firstChild.onblur = () => reach(null);
@@ -88,9 +89,9 @@ const Wall = (() => {
         KINDS.forEach((k, n) => {
           const { box, all, peek } = folders[k], x = (n % many) * (across + space), y = Math.floor(n / many) * (room + tall + foot);
           Object.assign(box.style, { left: `${x}px`, top: `${y}px`, width: `${across}px`, height: `${room + tall}px` }); box.style.setProperty("--room", `${room}px`);
-          all.forEach((p) => {
+          all.forEach((p, i) => {
             const j = peek.indexOf(p), s = Math.min(tall * .84 / p.h, across * .5 / p.w), w = p.w * s, h = p.h * s, out = Math.min(room * .95, h * .72), rest = Math.min(low ? 30 : 15, h * .3);
-            to.set(p, { x: x + across * [.29, .5, .71][Math.max(0, j)] - w / 2, y: y + room - rest, w, h, r: j < 0 ? 0 : (j - 1) * 5, z: j + 2, hide: j < 0 || !!inside, fan: j - 1, out: out - rest });
+            to.set(p, { x: x + across * [.29, .5, .71][j < 0 ? i % 3 : j] - w / 2, y: y + room - (j < 0 ? -6 : rest), w, h, r: j < 0 ? 0 : (j - 1) * 5, z: j + 2, hide: j < 0 || !!inside, fan: j - 1, out: out - rest, line: y + room });
           });
         });
         if (!inside) return { to, names, high: 8 / many * (room + tall + foot) };
@@ -111,16 +112,31 @@ const Wall = (() => {
       }
       return { to, names, high: y };
     }
-    function put(from, drop = 0) { // from: where they were; drop: how far the page itself went
+    function put(from, drop = 0, was) { // was: what was there before the change, "" for the wall, "shut" for the folders, or the name of the one that was open; from: where they were; drop: how far the page itself went
       const { to, names, high } = plan(), heaped = order === "Piles", shut = order === "Kind" && !inside;
       stage.classList.toggle("heaped", heaped); stage.classList.toggle("shut", shut); reach(null);
-      stage.querySelector(".allof")?.remove(); for (const { box } of Object.values(folders)) box.inert = !shut;
+      stage.querySelector(".allof")?.remove(); for (const { box } of Object.values(folders)) {
+        box.inert = !shut;
+        if (was === undefined || calm.matches || shut === (was === "shut")) continue;
+        const low = "translateY(calc(100% - var(--room) + 24px))", b = box.firstChild; b.getAnimations().forEach((m) => { if (m.id === "rise") m.cancel(); }); // on one clock with the pieces
+        if (shut) b.animate([{ transform: low }, { transform: "none" }], { id: "rise", duration: 650, delay: 60, easing: EASE, fill: "backwards" });
+        else { b.animate([{ transform: "none" }, { transform: low }], { id: "rise", duration: 450, delay: inside ? 240 + folders[inside].all.length * 22 : 0, easing: EASE, fill: "forwards" }); box.animate([{ visibility: "visible" }, { visibility: "visible" }], inside ? 690 + folders[inside].all.length * 22 : 450); }
+      }
       stage.style.height = `${high}px`;
       stage.querySelectorAll("h2").forEach((h) => h.remove());
       for (const [name, many, y] of names) { const h = el("h2", { innerHTML: `${name} <small>${many}</small>` }); h.style.top = `${y}px`; stage.append(h); if (from && !calm.matches) h.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 400, delay: 500, fill: "backwards" }); }
       if (inside) { const b = el("div", { className: "allof", innerHTML: '<button type="button">All folders</button>' }); b.firstChild.onclick = () => shutFolder(); stage.append(b); if (from && !calm.matches) b.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 400, delay: 500, fill: "backwards" }); }
       const top = stage.getBoundingClientRect().top, near = (y, h) => y + top + h > -200 && y + top < innerHeight + 200;
       let k = 0;
+      // Into a folder and out of it. A piece is carried to just over the folder, in front of everything, and only then goes down behind its front, one after the other.
+      const over = (f, z) => `translate(${f.x + f.w / 2 - z.x - z.w / 2}px, ${f.line - 20 - f.h * .34 - z.y - z.h / 2}px) scale(${.68 * f.w / z.w}, ${.68 * f.h / z.h})`, DROP = "cubic-bezier(.45, 0, .3, 1)";
+      const go = new Map(); // which pieces go in, and when: all of the folder that was open, or a few for each folder from what one sees of the wall
+      if (from && shut && !calm.matches) KINDS.forEach((kind, n) => {
+        const all = folders[kind].all.filter((p) => { const a = from.get(p), y = a && a.y + drop + top; return a && !a.hide && y + a.h > 80 && y < innerHeight; });
+        if (was === kind) all.forEach((p, i) => go.set(p, i * 34)); else if (!was) all.filter((_, i) => i % Math.ceil(all.length / 4) === 0).forEach((p, i) => go.set(p, i * 120 + n * 24));
+      });
+      clearTimeout(wake); busy = 0;
+      if (from && shut && !calm.matches) { const long = Math.max(1000, ...[...go.values()].map((t) => t + 1060)); busy = performance.now() + long; wake = setTimeout(() => { const k = !ended && KINDS.find((n) => folders[n].box.matches(":hover")); if (k && order === "Kind" && !inside) reach(k); }, long + 20); }
       for (const [p, b] of tiles) {
         const z = to.get(p), a = from?.get(p);
         Object.assign(b.style, { left: `${z.x}px`, top: `${z.y}px`, width: `${z.w}px`, height: `${z.h}px`, zIndex: z.z });
@@ -129,11 +145,29 @@ const Wall = (() => {
         b.getAnimations().forEach((m) => { if (!(m instanceof CSSTransition)) m.cancel(); });
         if (from && !a && !calm.matches && !z.hide) b.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 350, delay: 450, easing: "ease", fill: "backwards" });
         if (a?.hide && z.hide) continue;
-        if (a?.hide && shut && !calm.matches) { b.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 450, delay: 600, fill: "backwards" }); continue; }
+        if (go.has(p)) {
+          const late = go.get(p), fly = 640, down = 420, all = fly + down;
+          b.animate([{ transform: `translate(${a.x + a.w / 2 - z.x - z.w / 2}px, ${a.y + drop + a.h / 2 - z.y - z.h / 2}px) rotate(${a.r - z.r}deg) scale(${a.w / z.w}, ${a.h / z.h})`, opacity: 1, easing: EASE }, { transform: over(z, z), opacity: 1, offset: fly / all, easing: DROP }, { transform: "none", opacity: 1 }], { duration: all, delay: late, fill: "backwards" });
+          b.animate([{ zIndex: 50 }, { zIndex: 50 }], late + fly); continue;
+        }
+        if (was === "shut" && inside && !calm.matches) {
+          if (p.k !== inside) { b.animate([{ transform: `translate(${a.x + a.w / 2 - z.x - z.w / 2}px, ${a.y - z.y + (a.h - z.h) / 2}px) rotate(${a.r - z.r}deg)`, opacity: 1 }, { transform: "none", opacity: 1 }], { duration: 300, easing: DROP }); continue; } // the others go down into theirs
+          const late = folders[inside].all.indexOf(p) * 22, up = 300, all = up + 700;
+          b.animate([{ transform: `translate(${a.x + a.w / 2 - z.x - z.w / 2}px, ${a.y + a.h / 2 - z.y - z.h / 2}px) rotate(${a.r}deg) scale(${a.w / z.w}, ${a.h / z.h})`, opacity: 1, easing: DROP }, { transform: over(a, z), opacity: 1, offset: up / all, easing: EASE }, { transform: "none", opacity: 1 }], { duration: all, delay: late, fill: "backwards" });
+          b.animate([{ zIndex: 50 }, { zIndex: 50 }], { duration: 1600, delay: late + up }); continue;
+        }
+        if (was !== undefined && !inside && (shut || was !== "") && !calm.matches) { // between the wall and the folders nothing crosses the page: one fades where it is, the other comes
+          if (!z.hide) b.animate(shut ? [{ transform: "translateY(44px)", opacity: 0 }, { opacity: 1, offset: .35 }, { transform: "none", opacity: 1 }] : [{ opacity: 0 }, { opacity: 1 }], { duration: shut ? 750 : 500, delay: shut ? 400 : 180, easing: shut ? EASE : "ease", fill: "backwards" });
+          if (a && !a.hide && near(a.y + drop, a.h)) {
+            const there = `translate(${a.x + a.w / 2 - z.x - z.w / 2}px, ${a.y + drop + a.h / 2 - z.y - z.h / 2}px) rotate(${a.r - z.r}deg) scale(${a.w / z.w}, ${a.h / z.h})`;
+            b.animate([{ transform: there, opacity: 1 }, { transform: `${there} scale(.96)`, opacity: 0 }], { duration: shut ? 420 : 300, easing: "ease" });
+          }
+          continue;
+        }
         if (a && inside && z.hide && !calm.matches) { b.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, easing: "ease" }); continue; }
         if (!a || calm.matches || !(near(a.y + drop, a.h) || near(z.y, z.h))) continue;
         const ay = within(a.y + drop + top, -300, innerHeight + 300) - top, zy = z.y; // what is far away comes from just outside
-        b.animate([{ transform: `translate(${a.x + a.w / 2 - z.x - z.w / 2}px, ${ay + a.h / 2 - zy - z.h / 2}px) rotate(${a.r - z.r}deg) scale(${a.w / z.w}, ${a.h / z.h})`, opacity: a.hide ? 0 : 1 }, { opacity: 1, offset: .3 }, { opacity: z.hide ? 1 : 1, offset: .8 }, { transform: "none", opacity: z.hide ? 0 : 1 }], { duration: 1105, delay: (k++ * 7 % 13) * 8, easing: EASE, fill: "backwards" });
+        b.animate([{ transform: `translate(${a.x + a.w / 2 - z.x - z.w / 2}px, ${ay + a.h / 2 - zy - z.h / 2}px) rotate(${a.r - z.r}deg) scale(${a.w / z.w}, ${a.h / z.h})`, opacity: a.hide ? 0 : 1 }, { opacity: 1, offset: .3 }, { opacity: 1, offset: .8 }, { transform: "none", opacity: z.hide ? 0 : 1 }], { duration: 1105, delay: (k++ * 7 % 13) * 8, easing: EASE, fill: "backwards" });
       }
       if (from && heaped && !calm.matches) for (const a of Object.values(piles)) a.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 400, delay: 650, fill: "backwards" });
       places = to;
@@ -159,11 +193,11 @@ const Wall = (() => {
     };
     /** Another order, or into a folder and out of it: the pieces go to their new places. */
     function change(what) {
-      what(); delete stage.dataset.fan; light(null, 0);
+      const was = order !== "Kind" ? "" : inside || "shut"; what(); delete stage.dataset.fan; light(null, 0);
       for (const b of head.children) b.setAttribute("aria-pressed", b.textContent === order);
       const before = stage.getBoundingClientRect().top;
       const line = head.parentNode.offsetTop - parseFloat(getComputedStyle(head.parentNode).top || 0); if (scrollY > line) scrollTo(0, Math.max(0, line));
-      put(places, before - stage.getBoundingClientRect().top);
+      put(places, before - stage.getBoundingClientRect().top, was);
     }
     // They come from where they lay on the panel, and gather.
     const W = stage.clientWidth, come = api.from, at = stage.getBoundingClientRect(), from = come && new Map(EVERY.map((p) => { const a = come.get(p.f); return [p, a && { x: a.left - at.left - a.w / 2, y: a.top - at.top - a.h / 2, w: a.w, h: a.h, r: a.r }]; }));
