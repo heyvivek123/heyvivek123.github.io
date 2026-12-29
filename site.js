@@ -417,7 +417,7 @@ function open(part, first = false, work = false, dark = false) {
     if (part) {
       const { name, kinds } = pageOf(part), next = NAMES[(NAMES.indexOf(part) + 1) % TOTAL];
       piece.innerHTML = `${opening(part)}
-        <footer class="end"><a class="next" href="#${next}"><small>${kinds ? "Next" : "First"} project</small><span><b class="logo">${logo(next)}</b>${ARROW}</span></a><p>Do you have a project or a job in mind? <a href="${MAIL}">Write to me</a></p></footer>`;
+        <footer class="end"><div class="hold"><div class="stay"><div class="low"><a class="next" href="#${next}"><small>${kinds ? "Next" : "First"} project</small><b class="logo">${logo(next)}</b>${ARROW}</a><nav aria-label="Elsewhere"><a href="https://www.linkedin.com/in/vivek-s-58764a26a/" target="_blank" rel="noopener">LinkedIn</a><a href="https://www.behance.net/viveksagar8" target="_blank" rel="noopener">Behance</a><a href="vivek-sagar-resume.pdf" target="_blank" rel="noopener">Resume</a><a href="${MAIL}">Email</a></nav></div></div></div></footer>`;
       const pages = piece.querySelector(".mag");
       for (const place of piece.querySelectorAll("[data-part]")) Parts[place.dataset.part](place);
       const app = piece.querySelector(".window");
@@ -431,7 +431,7 @@ function open(part, first = false, work = false, dark = false) {
       if (pages) magazine = new Magazine(pages, PAGES, name, ease);
     }
     if (part) { shown.clear(); deal(); signs.stop(); Motion(piece, !!WORK[part]); } else enter(at, true);
-    Pour(piece.querySelector(".end"));
+    Pour(piece.querySelector(".end")); Rise(piece.querySelector(".end"));
     scrollTo(0, 0);
     tell();
     if (WORK[part]) hint();

@@ -223,7 +223,7 @@ const Pour = (() => {
       };
       frame = requestAnimationFrame(step);
     };
-    const seen = new IntersectionObserver(([{ isIntersecting }]) => { if (isIntersecting) { near = true; seen.disconnect(); if (paint) run(); } }, { threshold: 1, rootMargin: "0px 0px -80px" });
+    const seen = new IntersectionObserver(([{ isIntersecting }]) => { if (isIntersecting) { near = true; seen.disconnect(); if (paint) run(); } }, { threshold: 1, rootMargin: "0px 0px -30px" });
     signal.addEventListener("abort", plain);
     host.classList.add("pours");
     (async () => {
@@ -248,3 +248,18 @@ const Pour = (() => {
     seen.observe(host);
   };
 })();
+
+/** The footer gets up from the lower edge of the window as far as one has scrolled through the space at the end of the page. */
+function Rise(foot) {
+  if (!foot || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const stay = foot.querySelector(".stay"), low = stay.firstElementChild, stop = new AbortController(), sized = new ResizeObserver(() => place());
+  const place = () => {
+    if (!foot.isConnected) { stop.abort(); sized.disconnect(); return; }
+    const { top, height } = foot.getBoundingClientRect(), edge = innerHeight - parseFloat(getComputedStyle(stay).bottom), left = 1 - Math.min(1, Math.max(0, (edge - top) / (height - 1)));
+    low.style.translate = `0 ${(left * left * 101).toFixed(2)}%`;
+  };
+  addEventListener("scroll", place, { passive: true, signal: stop.signal });
+  addEventListener("resize", place, { signal: stop.signal });
+  sized.observe(foot.parentNode);
+  place();
+}

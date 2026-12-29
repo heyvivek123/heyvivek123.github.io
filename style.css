@@ -132,12 +132,16 @@ ol, ul { list-style: none; } h1, h2, h3 { font-weight: 400; } img { display: blo
 .viewer .sheet { display: grid; place-content: safe center; height: 100%; overflow: auto; overscroll-behavior: contain; outline-offset: -2px; } .viewer img { max-width: none; margin: auto; cursor: zoom-out; }
 .viewer button { position: fixed; top: var(--frame); right: var(--frame); padding: 16px 20px; border: var(--hair); background: var(--ink); font-size: .8125rem; line-height: 1; letter-spacing: .016em; text-transform: uppercase; } .viewer button:is(:hover, :active) { background: var(--paper); color: var(--ink); }
 /* The end of a project: the next one, and a way to write */
-.end { margin-top: min(150px, 17vh); border-top: var(--thin); } .next { display: block; padding: 30px 0 45px; } .next small { font-size: var(--label); line-height: 1; letter-spacing: var(--wide); text-transform: uppercase; color: var(--grey); }
-.next > span { display: flex; align-items: center; justify-content: space-between; margin-top: 30px; font-size: min(72px, 13cqw); line-height: .86; letter-spacing: var(--tight); text-indent: -.05em; text-transform: uppercase; } .next b { font-weight: 400; } .next svg { flex: none; height: .6em; overflow: visible; } .next path { vector-effect: non-scaling-stroke; }
-@media (hover: hover) { .next:hover path { fill: currentColor; } .end p a:hover { background: var(--paper); color: var(--ink); } }
+/* The end of a page: a bar that gets up from the lower edge of the window, over the space left free for it, see Rise in motion.js. .stay keeps to that edge, and .hold lets it do so from the start */
+.end { --high: 88px; position: relative; overflow: clip; height: calc(min(150px, 17vh) + var(--high)); margin: 0 calc(-1 * var(--pad)) calc(-1 * var(--step)); } .hold { position: absolute; left: 0; right: 0; bottom: 0; height: 200%; display: flex; flex-direction: column; justify-content: flex-end; } .stay { position: sticky; bottom: var(--frame); height: var(--high); overflow: clip; }
+.low { --in: clamp(20px, 2.4vw, 34px); height: 100%; display: grid; grid-template-columns: 1fr auto; border-top: var(--hair); background: color-mix(in srgb, var(--paper) 5%, var(--ink)); }
+.low small { font-size: var(--label); line-height: 1; letter-spacing: var(--wide); text-transform: uppercase; color: var(--grey); white-space: nowrap; }
+.next { display: flex; align-items: center; gap: 24px; min-width: 0; padding: 0 var(--in); } .next svg { flex: none; height: 24px; margin-left: auto; overflow: visible; } .next path { vector-effect: non-scaling-stroke; }
+.low nav { display: flex; align-items: center; gap: 26px; padding: 0 var(--in); border-left: var(--thin); } .low nav a { font-size: 16px; line-height: 1.2; letter-spacing: -.02em; transition: color .3s; }
+@media (max-width: 940px) { .end { --high: 118px; } .low { grid-template: 1fr 52px / 1fr; } .low nav { border: 0; border-top: var(--thin); } } @media (max-width: 350px) { .low { --in: 14px; } }
+@media (hover: hover) { .next:hover path { fill: currentColor; } .low nav a:hover { color: var(--grey); } }
 /* The logo of the next project is an outline first, see Pour in motion.js */
 .pours { position: relative; } .pours > img { opacity: 0; } .pours > canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-.end p { padding: 22px 0 15px; border-top: var(--thin); font-size: min(18px, 1.125rem); line-height: 1.24; color: var(--grey); } .end p a { color: var(--paper); text-decoration: underline; text-underline-offset: 2px; white-space: nowrap; }
 .phone { aspect-ratio: 390 / 844; overflow: hidden; border-radius: 13% / 6%; border: 5px solid #000; box-shadow: 0 0 0 2px #4c4a48; } .phone img { width: 100%; }
 .phones { display: flex; justify-content: space-evenly; } .phones .phone { width: 25%; }
 .shots { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--step); } .shots:has(.long) { gap: 0; } .long img { display: block; width: 100%; height: auto; }
@@ -249,7 +253,7 @@ ol, ul { list-style: none; } h1, h2, h3 { font-weight: 400; } img { display: blo
   @container slide (max-height: 600px) { .goods { top: 32px; bottom: 45px; } .goods img { width: calc(var(--w2) * .8); } }
   @container slide (max-width: 340px) { .goods { bottom: 48px; } .goods img { width: calc(var(--w2) * .72); } }
   .slide h2 { font-size: 2.5rem; }
-  .piece { margin: calc(var(--frame) + var(--bar)) var(--frame) calc(var(--frame) + var(--foot)); } .piece > header { grid-template-columns: 1fr; gap: 24px; padding: 40px 0 40px; } .piece h1 { font-size: 42px; } .hint { display: block; margin-bottom: 10px; } .facts dl { margin-top: 30px; gap: 18px 30px; } .next > span { font-size: 16cqw; } .facts { border-left: 0; border-top: var(--thin); padding: 14px 0 0; }
+  .piece { margin: calc(var(--frame) + var(--bar)) var(--frame) calc(var(--frame) + var(--foot)); } .piece > header { grid-template-columns: 1fr; gap: 24px; padding: 40px 0 40px; } .piece h1 { font-size: 42px; } .hint { display: block; margin-bottom: 10px; } .facts dl { margin-top: 30px; gap: 18px 30px; } .end { margin-inline: calc(-1 * var(--step)); } .stay { bottom: calc(var(--frame) + var(--foot)); } .low nav { justify-content: space-between; gap: 10px; } .next { gap: 14px; } .facts { border-left: 0; border-top: var(--thin); padding: 14px 0 0; }
   .part { grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 90px 0 26px; } .part:first-child { padding-top: 0; } .part h2 { font-size: 30px; } .part p, .idea { padding: 0; } .kit { margin: 0; max-width: none; padding: 14px; gap: clamp(8px, 3.4cqw, 26px); } .kit li { position: static; } .kit span { inset: -42px 0 auto auto; translate: none; } /* the name stands at the end of the heading, as below it the bar could be over it */
   .phones { padding: 20px 0; } .phones .phone { width: 30%; border-width: 2px; box-shadow: 0 0 0 1px #4c4a48; }
   .mag { height: auto; aspect-ratio: 1; }
@@ -345,7 +349,7 @@ ol, ul { list-style: none; } h1, h2, h3 { font-weight: 400; } img { display: blo
 /* With the whole width the laptop has room to be seen whole. It keeps its size and only moves, which is lighter to draw */
 
 /* The logos that stand for titles. All are of one height, and begin level with the text beside them. */
-.logo { position: relative; text-indent: 0; } .logo > .word { display: inline-block; vertical-align: top; text-indent: 0; } .logo .word > span { display: block; } .logo img { display: block; height: 1.42em; width: auto; } .piece h1.logo { margin-top: .19em; } .next .logo { font-size: .85em; }
+.logo { position: relative; text-indent: 0; } .logo > .word { display: inline-block; vertical-align: top; text-indent: 0; } .logo .word > span { display: block; } .logo img { display: block; height: 1.42em; width: auto; } .piece h1.logo { margin-top: .19em; } .next .logo { font-weight: 400; font-size: 34px; line-height: .86; } @media (max-width: 665px) { .next .logo { font-size: 30px; } } @media (max-width: 350px) { .next .logo { font-size: 24px; } }
 
 /* Rybbon: the line to the panel lights up where the cursor comes near. It lies behind all that is in the panel. The light gets thinner
    and weaker little by little, so that one does not see where it ends. */
