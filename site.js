@@ -99,7 +99,7 @@ const slides = find(".slides"), piece = find(".piece"), menu = find(".menu"), li
 let at = 0, here = "", magazine = null, running = null; // which slide is in front (the home page from the start), and which project is open
 
 slides.innerHTML = '<section class="slide hero"><div><h1 class="greeting"><span>Hi, I’m Vivek,</span> <span>a visual designer</span> <span>based in Delhi.</span></h1></div></section>'
-  + NAMES.map((n) => `<section class="slide" aria-label="${WORK[n].name}"><div>${MAIN[n]}<div class="intro"><h2>${WORK[n].name}</h2><p>${WORK[n].short} <a href="#${n}">View project <svg viewBox="0 0 11 8" fill="none" stroke="currentColor" aria-hidden="true"><path d="M0 4h10M7 1l3 3-3 3"/></svg></a></p></div></div></section>`).join("");
+  + NAMES.map((n, i) => `<section class="slide panel" aria-label="${WORK[n].name}" style="z-index: ${i + 1}"><div><p class="corner"><span>(${i + 1})</span> ${WORK[n].kinds.join(", ")}</p>${MAIN[n]}<div class="intro"><h2>${WORK[n].name}</h2><p>${WORK[n].short} <a href="#${n}">View project <svg viewBox="0 0 11 8" fill="none" stroke="currentColor" aria-hidden="true"><path d="M0 4h10M7 1l3 3-3 3"/></svg></a></p></div></div></section>`).join("");
 const all = [...slides.children], pile = find(".pile"), piled = [...slides.children].indexOf(pile.closest(".slide"));
 find(".list ol").innerHTML = NAMES.map((n, i) => `<li><a href="#${n}"><span>0${i + 1}</span>${WORK[n].name}</a></li>`).join("");
 find(".kinds").innerHTML = ["Motion", "Visual", "Product"].map((k) => `<li>${k}</li>`).join("");
@@ -182,6 +182,7 @@ const reel = [...[...film.querySelectorAll("g > g > image")].map((node, i) => [n
 const signs = Dots(all[0]);
 function enter(index, on) {
   if (!index) { if (on) signs.start(); else signs.stop(); return; }
+  if (on) shown.add(index);
   if (index === piled) { heap(on); return; }
   if (index === filmed && !quiet.matches) for (const part of reel) { if (on) { part.currentTime = 0; part.play(); } else part.pause(); }
   if (on) for (const come of comes[index]) { come.currentTime = 0; if (quiet.matches) come.finish(); else come.play(); }
@@ -265,29 +266,34 @@ function tell() {
   cta.setAttribute("aria-label", WORK[here] ? "Next project" : n ? `View ${WORK[NAMES[n - 1]].name}` : "View the first project");
 }
 
-/** Bring a slide to the front. The old one goes back and the new one comes from in front, or the other way round. */
-function slide(to, way = to > at ? 1 : -1) {
-  bring((to + TOTAL + 1) % (TOTAL + 1), way); // the last is followed by the home page
+/** Where each panel is. Those up to the one in front lie on each other, the older ones further back, so that their upper edges show. The
+    others wait at the sides, turned a little: one at the right, the next at the left. */
+function stack(old = at) {
+  all.forEach((s, i) => {
+    s.classList.toggle("on", i === at);
+    if (!i) return;
+    s.classList.toggle("away", i > at);
+    s.style.setProperty("--deep", Math.max(0, at - i));
+    s.style.setProperty("--from", i % 2 ? 1 : -1);
+    s.style.setProperty("--wait", `${Math.max(0, at > old ? i - old - 1 : old - i) * 90}ms`); // more than one at a time: one after another
+    s.inert = i !== at;
+  });
+}
+const shown = new Set(); // the panels on which everything has come in already
+/** Bring a slide to the front. */
+function slide(to) {
+  bring((to + TOTAL + 1) % (TOTAL + 1)); // the last is followed by the home page
 }
 /** The home page, which is where one arrives. */
-const home = () => bring(0, -1);
-function bring(to, way) {
+const home = () => bring(0);
+function bring(to) {
   if (to === at) return;
-  const old = all[at], next = all[to];
-  if (!next.classList.contains("on") && getComputedStyle(next).opacity < .02) { // it waits on the right side
-    next.classList.add("now");
-    next.classList.toggle("after", way > 0);
-    next.classList.toggle("before", way < 0);
-    next.offsetWidth;
-    next.classList.remove("now");
-  }
-  old.classList.remove("on");
-  old.classList.add(way > 0 ? "before" : "after");
-  next.classList.remove("before", "after");
-  next.classList.add("on");
-  enter(at, false);
+  const old = at;
   at = to;
-  enter(at, true);
+  if (!old || !to) enter(0, !to);
+  for (const n of shown) if (n > to) shown.delete(n); // it comes in anew next time
+  stack(old);
+  if (to && !shown.has(to)) enter(to, true);
   tell();
 }
 /** Open a project. The address says which one, so that Back works and a project can be sent to somebody. */
@@ -295,9 +301,14 @@ const COLOUR = { rybbon: "#4fb9cf", amplify: "#e03a3a", inkmation: "#f08a2c", ro
 let moving = null; // the change from one page to another that is under way
 let crossing = 0; // to which side one goes, while it is asked for at an edge
 let going = ""; // the page that is asked for, which is not there yet while the old one fades
-function open(part, first = false, work = false) {
+function open(part, first = false, work = false, dark = false) {
   going = part;
   const held = part === "rove" && !here && NAMES[at - 1] === part && !quiet.matches && !body.classList.contains("open") ? phoneOf(all[at]) : null; // the phone one presses is the one that comes closer
+  if (held && !dark) { // its panel turns black first, as what is around the phone is black
+    slides.classList.add("dark");
+    setTimeout(() => { if (going === part && !here) open(part, first, work, true); slides.classList.remove("dark"); }, 200);
+    return;
+  }
   const change = () => {
     if (viewer.open) viewer.close();
     magazine?.remove();
@@ -305,7 +316,7 @@ function open(part, first = false, work = false) {
     running?.();
     running = null;
     magazine = null;
-    if (!part && here) { all[at].classList.remove("on"); at = first ? 0 : NAMES.indexOf(here) + 1 || at || +work; all.forEach((s, i) => { s.classList.remove("before", "after"); s.classList.toggle("on", i === at); }); }
+    if (!part && here) { all[at].classList.remove("on"); at = first ? 0 : NAMES.indexOf(here) + 1 || at || +work; stack(); }
     const from = NAMES.indexOf(here);
     here = part;
     body.classList.toggle("page", !!part);
@@ -331,7 +342,7 @@ function open(part, first = false, work = false) {
       if (part === "amplify") running = Prop(part, viewer);
       if (pages) magazine = new Magazine(pages, PAGES, name, ease);
     }
-    if (part) { deal(); signs.stop(); Motion(piece, !!WORK[part]); } else enter(at, true);
+    if (part) { shown.clear(); deal(); signs.stop(); Motion(piece, !!WORK[part]); } else enter(at, true);
     scrollTo(0, 0);
     tell();
     if (WORK[part]) hint();
@@ -480,7 +491,7 @@ const hint = Edges(beside, (way) => {
 menu.classList.add("up");
 body.className = "home";
 deal();
-all[at].classList.add("on");
+stack();
 tell();
 read();
 if (!here) enter(at, true);
