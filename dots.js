@@ -1,5 +1,5 @@
 "use strict";
-/* The home page: a film made of small signs on the right. Soft shapes and a picture from each project take turns. The mouse pushes the signs aside, and they come back. Where a browser cannot draw it, the sentence stands alone. */
+/* The home page: a film made of small signs on the right. Shapes and pictures from the projects take turns. The mouse pushes the signs aside, and they come back. Where a browser cannot draw it, the sentence stands alone. */
 function Dots(host, room) { // room is as large as the page, and stays when the film hangs in the menu
   const calm = matchMedia("(prefers-reduced-motion: reduce)"), SIGNS = " .:-=+*x#%@", LONG = 6.5, FADE = 1.4; // seconds for a scene, and to the next
   const node = el("canvas", { className: "dots", ariaHidden: "true" }), gl = node.getContext("webgl", { alpha: true, antialias: false, powerPreference: "low-power" });
@@ -40,7 +40,42 @@ function Dots(host, room) { // room is as large as the page, and stays when the 
       float edge = smoothstep(.74, .56, length(p)), l = dot(c, vec3(.3, .59, .11));
       return vec4(c / max(max(c.r, max(c.g, c.b)), .15), smoothstep(.13, .7, l) * edge);
     }
-    vec4 scene(float kind, sampler2D from, vec2 p, float t) { return kind < .5 ? leaves(p, t) : kind < 1.5 ? bands(p, t) : shown(from, p, t); }
+    vec2 fits(vec2 p) { return (p + vec2(.075, .005)) * 1.24; } /* a little smaller and to the left, so that nothing is cut off */
+    /* a closed ribbon that twists while it turns */
+    float ribbon(vec3 q, float t) {
+      vec2 c = vec2(length(q.xy) - .56, q.z); c = turn(atan(q.y, q.x) * 1.5 + t * .55) * c;
+      vec2 d = abs(c) - vec2(.215, .03); return (length(max(d, 0.)) + min(max(d.x, d.y), 0.) - .02) * .6;
+    }
+    vec4 twist(vec2 p, float t) {
+      mat2 one_ = turn(.75 + .35 * sin(t * .31)), two_ = turn(t * .3); vec3 o = vec3(p, 1.4), q; float d = 0., far = 0.;
+      for (int i = 0; i < 48; i++) { q = o - vec3(0., 0., far); q.yz = one_ * q.yz; q.xy = two_ * q.xy; d = ribbon(q, t); far += d; }
+      if (d > .02 || far > 2.8) return vec4(0.);
+      vec2 e = vec2(.004, 0.); vec3 n = normalize(vec3(ribbon(q + e.xyy, t) - ribbon(q - e.xyy, t), ribbon(q + e.yxy, t) - ribbon(q - e.yxy, t), ribbon(q + e.yyx, t) - ribbon(q - e.yyx, t)));
+      float side = atan(q.y, q.x); n.xy = n.xy * two_; n.yz = n.yz * one_;
+      float light = max(0., dot(n, normalize(vec3(-.5, .65, .6)))), away = clamp(far / 2.4, 0., 1.);
+      return vec4(mix(vec3(1., .47, .22), vec3(.25, .45, 1.), .5 + .5 * sin(side + t * .2)), (.16 + .95 * light) * (1.15 - .6 * away));
+    }
+    /* a ring of orbs, each lit from above */
+    vec4 orbs(vec2 p, float t) {
+      vec4 v = vec4(0.);
+      for (int i = 0; i < 8; i++) {
+        float k = float(i), a = k * .7854 + t * .28, r = .165 + .045 * sin(t * .9 + k * 2.36); vec2 q = (p - vec2(cos(a), sin(a)) * .53) / r; float l = dot(q, q);
+        if (l < 1.) { vec3 n = vec3(q, sqrt(1. - l)); float light = max(0., dot(n, normalize(vec3(-.45, .7, .55))));
+          v = vec4(mix(vec3(.22, .42, 1.), vec3(1., .47, .22), .5 + .5 * sin(k * .7854 + n.y * .8 - t * .15)), .14 + .95 * light); }
+      }
+      return v;
+    }
+    /* drops on water, seen from the side a little */
+    vec4 rings(vec2 p, float t) {
+      vec2 q = vec2(p.x, p.y * 1.75 + .05); float all = 0., high = 0.; vec3 c = vec3(0.);
+      for (int i = 0; i < 3; i++) {
+        float k = float(i), life = fract(t * .16 + k / 3.), turn_ = floor(t * .16 + k / 3.); vec2 at_ = vec2(sin(turn_ * 2.1 + k * 2.4) * .34, cos(turn_ * 3.3 + k * 1.7) * .3);
+        float r = length(q - at_), front = life * 1.35, w = smoothstep(front + .03, front - .04, r) * smoothstep(front - .75, front, r) * (1. - life) * 1.5, lit = w * pow(.5 + .5 * sin((r - front) * 34.), 1.6);
+        c += mix(vec3(.24, .44, 1.), vec3(1., .47, .22), k / 2.) * lit; all += lit; high += lit;
+      }
+      return vec4(c / max(all, .001), min(1., high) * smoothstep(1.02, .7, length(q)));
+    }
+    vec4 scene(float kind, sampler2D from, vec2 p, float t) { return kind < .5 ? leaves(p, t) : kind < 1.5 ? bands(p, t) : kind < 2.5 ? twist(fits(p), t) : kind < 3.5 ? orbs(fits(p), t) : kind < 4.5 ? rings(p, t) : shown(from, p, t); }
     void main() {
       vec2 no = floor(gl_FragCoord.xy), mid = (no + .5) * cell, rel = mid / size;
       vec4 hit = texture2D(push, rel); vec2 away = (hit.rg - .5) * 2.; float hot = hit.b;
@@ -63,7 +98,7 @@ function Dots(host, room) { // room is as large as the page, and stays when the 
       gl_FragColor = vec4(v.rgb, 1.) * texture2D(signs, vec2((floor(v.a * 10. + .5) + in_.x) / 11., in_.y)).a;
     }`;
   let program, at = {}, frame = 0, on = false, wide = 0, tall = 0, dpr = 1, cols = 0, rows = 0, heat = null, bytes = null, mouse = null, clock = 0, before = 0, began = 0, deck = [], now = 0, next = 1, since = 0, late = 0;
-  const pictures = {}, SHOTS = ["rybbon", "amplify", "inkmation", "rove"];
+  const pictures = {}, SHAPES = 5, SHOTS = ["rybbon", "amplify", "amplify-2", "inkmation"];
   const texture = (unit, what, soft) => {
     const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t);
     for (const [k, v] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, soft ? gl.LINEAR : gl.NEAREST], [gl.TEXTURE_MAG_FILTER, soft ? gl.LINEAR : gl.NEAREST]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
@@ -111,10 +146,11 @@ function Dots(host, room) { // room is as large as the page, and stays when the 
     gl.uniform2f(film.pic, ...(wide < tall ? [.6, .4] : [.7, .46]));
     draw();
   }
-  /** Soft shapes and pictures in turn: the flower first, the pictures in another order each time. */
+  /** Shapes and pictures in turn: the flower first, the rest in another order each time, with a picture after each shape. */
   function shuffle() {
     const shots = SHOTS.filter((n) => pictures[n]).sort(() => Math.random() - .5);
-    deck = []; for (let i = 0; i < Math.max(2, shots.length); i++) { deck.push(i % 2); if (shots[i]) deck.push(shots[i]); }
+    const shapes = [0, ...Array.from({ length: SHAPES - 1 }, (_, i) => i + 1).sort(() => Math.random() - .5)];
+    deck = []; shapes.forEach((shape, i) => { deck.push(shape); if (shots.length) deck.push(shots.pop()); });
     now = 0; next = 1;
   }
   function press(dt) { // the push of the mouse fades, and is spread along its way
@@ -137,7 +173,7 @@ function Dots(host, room) { // room is as large as the page, and stays when the 
   function draw() {
     if (!program || !cols) return;
     gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, at.pushed); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, cols, rows, 0, gl.RGBA, gl.UNSIGNED_BYTE, bytes);
-    const kind = (d) => typeof d === "number" ? d : 2;
+    const kind = (d) => typeof d === "number" ? d : 9;
     [deck[now], deck[next]].forEach((d, i) => { gl.activeTexture(gl.TEXTURE2 + i); gl.bindTexture(gl.TEXTURE_2D, pictures[d]?.on || at.empty); });
     const { film, sheet } = program, o = calm.matches ? 1 : Math.min(1, began / 1.5);
     gl.useProgram(film.program); gl.bindFramebuffer(gl.FRAMEBUFFER, at.buffer); gl.viewport(0, 0, cols, rows);
