@@ -62,8 +62,8 @@ ol, ul { list-style: none; } h1, h2, h3 { font-weight: 400; } img { display: blo
 .page .slides { display: none; }
 .slide { position: absolute; inset: 0; }
 .hero { opacity: 0; transition: opacity .5s ease; } .hero.on { opacity: 1; }
-.panel { --gap: 10px; inset: calc(var(--bar) + var(--step) + 2.4 * var(--gap)) var(--step) 0; translate: 0 calc(var(--deep) * var(--gap) * -1); scale: calc(1 - var(--deep) * .028); transform-origin: 50% 0; transition: translate .85s var(--smooth) var(--wait), rotate .85s var(--smooth) var(--wait), scale .85s var(--smooth) var(--wait), visibility 0s; }
-.panel.away { translate: calc(var(--from) * 112%) 5%; rotate: calc(var(--from) * 7deg); visibility: hidden; transition-delay: var(--wait), var(--wait), var(--wait), calc(.85s + var(--wait)); }
+.panel { --gap: 10px; inset: calc(var(--bar) + var(--step) + 2.4 * var(--gap)) var(--step) 0; translate: 0 calc(var(--deep) * var(--gap) * -1); scale: calc(1 - var(--deep) * .028); transform-origin: 50% 0; transition: translate 1.105s var(--smooth) var(--wait), rotate 1.105s var(--smooth) var(--wait), scale 1.105s var(--smooth) var(--wait), visibility 0s; }
+.panel.away { translate: calc(var(--from) * 112%) 5%; rotate: calc(var(--from) * 7deg); visibility: hidden; transition-delay: var(--wait), var(--wait), var(--wait), calc(1.105s + var(--wait)); }
 .panel::before { content: ""; position: absolute; inset: calc(100% - 1px) 0 -45%; border: var(--hair); border-block: 0; background: var(--ink); transition: border-color .2s; } /* its sides go on straight down, past the frame */
 .panel > div { position: absolute; inset: 0; border: var(--hair); border-bottom: 0; overflow: hidden; background: var(--ink); container: slide / size; perspective: max(100vw - 60px, 100vh); transition: border-color .2s; }
 .panel > div::after { content: ""; position: absolute; z-index: 2; inset: 0 0 auto; height: calc(1.5 * var(--gap)); background: var(--ink); opacity: 0; transition: opacity .3s .5s; } .panel:not(.on, .away) > div::after { opacity: 1; } /* the edge of an older one stays empty */
@@ -147,7 +147,7 @@ ol, ul { list-style: none; } h1, h2, h3 { font-weight: 400; } img { display: blo
 .shots { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--step); } .shots:has(.long) { gap: 0; } .long img { display: block; width: 100%; height: auto; }
 /* Amplify: its four trends side by side, and then each with its pages, the first large and the others in pairs */
 .trends, .spreads, .trend { margin-inline: calc(-1 * var(--out)); } .trend .spreads { margin-inline: 0; } .shots { --out: calc(var(--pad) - var(--in, clamp(20px, 2.4vw, 34px))); }
-.trends { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--step); margin-block: 90px 110px; } .trends button { display: grid; align-content: start; grid-template-columns: minmax(0, 1fr) auto; gap: 14px 10px; align-items: baseline; text-align: left; } .cover4 { display: block; position: relative; grid-column: 1 / -1; overflow: hidden; aspect-ratio: 1200 / 1697; } .cover4 img { position: absolute; inset: 0 auto 0 0; width: 200%; max-width: none; height: 100%; transition: transform .7s var(--smooth); transform-origin: 25% 50%; } .trends b { font-weight: 400; font-size: 18px; line-height: 1.15; letter-spacing: -.02em; } .trends small, .trend small { font-size: var(--label); letter-spacing: var(--wide); color: var(--grey); }
+.trends { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--step); margin-block: 90px 110px; } .trends button { display: grid; align-content: start; grid-template-columns: minmax(0, 1fr) auto; gap: 14px 10px; align-items: baseline; text-align: left; } .cover4 { display: block; position: relative; grid-column: 1 / -1; overflow: hidden; aspect-ratio: 1200 / 1697; } .cover4 img { position: absolute; inset: 0 auto 0 0; width: 200%; max-width: none; height: 100%; transition: transform .91s var(--smooth); transform-origin: 25% 50%; } .trends b { font-weight: 400; font-size: 18px; line-height: 1.15; letter-spacing: -.02em; } .trends small, .trend small { font-size: var(--label); letter-spacing: var(--wide); color: var(--grey); }
 @media (hover: hover) { .trends button:hover img { transform: scale(1.035); } }
 .spreads { display: grid; grid-template-columns: 1fr 1fr; gap: var(--step); } .spreads.led > :first-child, .spreads.led > :last-child:nth-child(even) { grid-column: 1 / -1; }
 .trend { margin-top: 110px; scroll-margin-top: var(--bar); } .trend h2 { position: sticky; top: calc(var(--frame) + var(--bar) - 1px); z-index: 2; display: flex; align-items: baseline; justify-content: space-between; padding: 18px 0 16px; background: var(--ink); font-weight: 400; font-size: 26px; line-height: 1; letter-spacing: -.02em; }
@@ -272,7 +272,7 @@ ol, ul { list-style: none; } h1, h2, h3 { font-weight: 400; } img { display: blo
 .top { view-transition-name: top; } .side { view-transition-name: side; } .frame { view-transition-name: frame; }
 ::view-transition-group(top), ::view-transition-group(side), ::view-transition-group(frame), ::view-transition-old(top), ::view-transition-old(side), ::view-transition-old(frame) { animation: none; }
 ::view-transition-old(top), ::view-transition-old(side), ::view-transition-old(frame) { display: none; } ::view-transition-new(top), ::view-transition-new(side), ::view-transition-new(frame) { animation: none; }
-::view-transition-old(root), ::view-transition-new(root) { mix-blend-mode: normal; transform-origin: calc(50% - var(--taken, 0px) / 2) 50%; animation: var(--slow) both ease; }
+::view-transition-old(root), ::view-transition-new(root) { mix-blend-mode: normal; transform-origin: calc(50% - var(--taken, 0px) / 2) 50%; animation: calc(var(--slow) * 1.3) both ease; }
 ::view-transition-old(root) { animation-name: shrink, vanish; } ::view-transition-new(root) { animation-name: land, appear; }
 
 ::view-transition-old(root), ::view-transition-new(root) { animation-timing-function: ease, linear; }
@@ -290,7 +290,7 @@ ol, ul { list-style: none; } h1, h2, h3 { font-weight: 400; } img { display: blo
 @property --wide { syntax: "<number>"; inherits: true; initial-value: 0; } /* how far the ring is open: all of it follows this one number */
 .opening { display: contents; } .opening > div { position: fixed; z-index: 3; inset: calc(var(--frame) + var(--bar)) calc(var(--frame) + var(--taken, 0px)) var(--frame) var(--frame); overflow: hidden; pointer-events: none; }
 .opening .veil { background: radial-gradient(circle, rgb(14 13 13 / 0) calc(var(--wide) * 440px), var(--ink) calc(var(--wide) * 550px)); }
-.opening .round { position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform: scale(0); will-change: transform; } .opening .round > img { position: absolute; left: -730px; top: -730px; width: 1460px; height: 1460px; }
+.opening .round { position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform: scale(var(--wide)) rotate(calc(-50deg + var(--wide) * var(--turn, 0deg))); will-change: transform; } .opening .round > img { position: absolute; left: -730px; top: -730px; width: 1460px; height: 1460px; }
 .opening .orb { position: absolute; width: 260px; left: -130px; top: -130px; }
 @media (max-width: 665px) { .opening > div { bottom: calc(var(--frame) + var(--foot)); } }
 /* Back to the start: the last page is gone first, with its edge, then the start is there. The two are never seen through one another */
@@ -302,7 +302,7 @@ ol, ul { list-style: none; } h1, h2, h3 { font-weight: 400; } img { display: blo
 .curtain { position: fixed; z-index: 3; inset: calc(var(--frame) + var(--bar)) calc(var(--frame) + var(--taken, 0px)) var(--frame) var(--frame); overflow: hidden; pointer-events: none; }
 .curtain > div { position: absolute; top: 0; bottom: 0; left: 0; width: 53%; transform-origin: 0 0; } .curtain > div + div { left: auto; right: 0; transform-origin: 100% 0; --way: -1; } .curtain svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; } .curtain > div + div svg { scale: -1 1; }
 .curtain > .swag { top: 0; bottom: auto; left: 0; width: 100%; height: min(24%, 200px); } .curtain > .swag svg { inset: -14px 0 auto; }
-.curtain.open > div { animation: part 1.1s .42s var(--smooth) both; } .curtain.open > .swag { animation-name: lift; } /* one move: the sides and the drapes start and end together */
+.curtain.open > div { animation: part 1.43s .42s var(--smooth) both; } .curtain.open > .swag { animation-name: lift; } /* one move: the sides and the drapes start and end together */
 @keyframes part { to { transform: translateX(calc(var(--way, 1) * -62%)) scaleX(.6); } }
 @keyframes lift { to { transform: translateY(-115%); } }
 @media (max-width: 665px) { .curtain { bottom: calc(var(--frame) + var(--foot)); } }
@@ -429,15 +429,15 @@ ol, ul { list-style: none; } h1, h2, h3 { font-weight: 400; } img { display: blo
 /* What comes into sight moves into its place, once. See motion.js. Words rise out of a line. The first picture of a project comes from
    above, and the first pages of the magazine open from their fold. */
 @media (prefers-reduced-motion: no-preference) {
-  .word { display: inline-block; text-indent: 0; clip-path: inset(-.12em -.1em); } .word > span { display: inline-block; } .waits .word > span { transform: translateY(125%); } .comes .word > span { transition: transform .8s var(--smooth) calc(var(--nth) * 60ms); }
-  .rises.waits { opacity: 0; translate: 0 22px; } .rises.comes { transition: opacity .5s ease calc(var(--nth) * 60ms), translate .8s var(--smooth) calc(var(--nth) * 60ms); }
+  .word { display: inline-block; text-indent: 0; clip-path: inset(-.12em -.1em); } .word > span { display: inline-block; } .waits .word > span { transform: translateY(125%); } .comes .word > span { transition: transform 1.04s var(--smooth) calc(var(--nth) * 78ms); }
+  .rises.waits { opacity: 0; translate: 0 22px; } .rises.comes { transition: opacity .65s ease calc(var(--nth) * 78ms), translate 1.04s var(--smooth) calc(var(--nth) * 78ms); }
   /* A wide soft edge goes over the picture. --shown is how far it has come; at 160% all of it is past. */
   .rolls { --edge: linear-gradient(#000 calc(var(--shown) - 60%), transparent var(--shown)); -webkit-mask-image: var(--edge); mask-image: var(--edge); }
   .opens { --stops: #000 calc(var(--shown) - 60%), transparent var(--shown); --edge: linear-gradient(to left, var(--stops)), linear-gradient(to right, var(--stops)); -webkit-mask: var(--edge); mask: var(--edge); -webkit-mask-size: 50.1% 100%; mask-size: 50.1% 100%; -webkit-mask-position: 0 0, 100% 0; mask-position: 0 0, 100% 0; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
-  :is(.rolls, .opens).waits { --shown: 0%; } :is(.rolls, .opens).comes { transition: --shown 1.1s var(--smooth); }
-  .fades.waits { opacity: 0; } .fades.comes { transition: opacity .6s ease .2s; }
+  :is(.rolls, .opens).waits { --shown: 0%; } :is(.rolls, .opens).comes { transition: --shown 1.43s var(--smooth); }
+  .fades.waits { opacity: 0; } .fades.comes { transition: opacity .78s ease .26s; }
   /* The menu: the names rise in their cards */
-  .name b { transition: color .3s, transform .65s var(--smooth) calc(.3s + var(--nth, 0) * 50ms); } .card:nth-child(2) { --nth: 1; } .card:nth-child(3) { --nth: 2; } .card:nth-child(4) { --nth: 3; } .card:nth-child(5) { --nth: 4; } .card:nth-child(6) { --nth: 5; } .card:nth-child(7) { --nth: 6; }
+  .name b { transition: color .3s, transform .845s var(--smooth) calc(.39s + var(--nth, 0) * 50ms); } .card:nth-child(2) { --nth: 1; } .card:nth-child(3) { --nth: 2; } .card:nth-child(4) { --nth: 3; } .card:nth-child(5) { --nth: 4; } .card:nth-child(6) { --nth: 5; } .card:nth-child(7) { --nth: 6; }
   .menu.shut .card:not(.live) .name b { transform: translateY(110%); transition: transform 0s .75s; }
   .next svg { transition: translate .5s var(--smooth); }
 }

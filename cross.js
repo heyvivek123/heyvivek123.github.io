@@ -46,7 +46,7 @@ function Prop(part, viewer) {
     the bend and its shadow on the page below. The browser holds a picture of the page that turns, which is cut along the bend, and the
     paper is drawn over it. back: the page comes back and lies down. Gives back how to take it away. */
 function Sheet(back) {
-  const dots = Math.min(devicePixelRatio || 1, 2), w = innerWidth, h = innerHeight, LONG = 1250, SOFT = 6;
+  const dots = Math.min(devicePixelRatio || 1, 2), w = innerWidth, h = innerHeight, LONG = 1625, SOFT = 6;
   const node = el("canvas", { className: "leaf-over", ariaHidden: "true", width: w * dots, height: h * dots }), g = node.getContext("2d"), dark = el("canvas", { width: Math.ceil(w / SOFT), height: Math.ceil(h / SOFT) }), d = dark.getContext("2d");
   document.body.append(node);
   const big = Math.max(w, h * .8), page = [[0, 0], [w, 0], [w, h], [0, h]];
@@ -126,6 +126,16 @@ function Sheet(back) {
 
 /** The stage curtain from the pictures of the Inkmation event. It is there closed with the page, and opens once the first picture
     is loaded. Gives back how to take it away. */
+/** Moves the animations by one clock, frame by frame. Left to itself, Safari starts them again when the change of the page ends. Gives back how to stop. */
+function Steer(all) {
+  const begun = performance.now(), end = Math.max(...all.map((one) => one.effect.getComputedTiming().endTime));
+  let frame = 0;
+  for (const one of all) one.pause();
+  const step = (now) => { const t = Math.max(0, now - begun); if (t >= end) { for (const one of all) one.finish(); return; } for (const one of all) one.currentTime = t; frame = requestAnimationFrame(step); };
+  frame = requestAnimationFrame(step);
+  return () => cancelAnimationFrame(frame);
+}
+
 function Curtain(picture) {
   // Folds as strokes of a brush: where each begins, how far down it goes, how thick it is and how it bends.
   const folds = [[58, 0, 610, 11, 26], [150, 300, 860, 10, -24], [214, 0, 430, 8, 18], [306, 0, 860, 12, 30], [404, 420, 860, 8, -18], [462, 0, 560, 11, 24], [566, 0, 330, 7, 14], [604, 360, 860, 10, 20]];
@@ -137,11 +147,12 @@ function Curtain(picture) {
   const node = el("div", { className: "curtain", ariaHidden: "true", innerHTML: `<div>${half}</div><div>${half}</div><div class="swag">${swag}</div>` });
   document.body.append(node);
   let late = 0;
-  const open = () => { clearTimeout(late); node.classList.add("open"); };
+  let stop = null;
+  const open = () => { clearTimeout(late); node.classList.add("open"); stop = Steer(node.getAnimations({ subtree: true })); };
   if (picture) picture.loading = "eager";
   if (!picture || picture.complete) open(); else { picture.addEventListener("load", open, { once: true }); late = setTimeout(open, 1500); } // nobody waits longer than that
   node.addEventListener("animationend", (e) => { if (e.target === node.children[1]) node.remove(); });
-  return () => { clearTimeout(late); node.remove(); };
+  return () => { clearTimeout(late); stop?.(); node.remove(); };
 }
 
 /** How small a page is in the phone, which is itself small times as large as it is drawn. */
@@ -194,16 +205,17 @@ function Handset(piece, picture, from) {
   Object.assign(phone.style, start);
   const k = inPhone(small, column), up = 894 * small - room.height / 2 * k, turn = parseFloat(lies) * Math.PI / 180, first = place(x + up * Math.sin(turn), y - up * Math.cos(turn), lies, lean, k); // its top is right under the notch
   Object.assign(piece.style, first, { transformOrigin: `50% ${room.height / 2}px` });
-  const begun = performance.now(), late = from ? 0 : 100, how = { duration: 1250, delay: late + (there ? 0 : 150), easing: "cubic-bezier(.3, 0, .1, 1)", fill: "both" }, rise = { duration: 850, delay: late, easing: "cubic-bezier(.5, 0, .3, 1)", fill: "both" };
-  let frame = 0, moves = [];
-  const clear = () => { cancelAnimationFrame(frame); moves.forEach((move) => { move.onfinish = null; move.cancel(); }); Object.assign(piece.style, { translate: "", rotate: "", scale: "", transform: "", transformOrigin: "" }); document.body.classList.remove("closer"); node.remove(); };
+  const begun = performance.now(), late = from ? 0 : 100, how = { duration: 1625, delay: late + (there ? 0 : 150), easing: "cubic-bezier(.3, 0, .1, 1)", fill: "both" }, rise = { duration: 1105, delay: late, easing: "cubic-bezier(.5, 0, .3, 1)", fill: "both" };
+  let frame = 0, moves = [], stop = null;
+  const clear = () => { cancelAnimationFrame(frame); stop?.(); moves.forEach((move) => { move.onfinish = null; move.cancel(); }); Object.assign(piece.style, { translate: "", rotate: "", scale: "", transform: "", transformOrigin: "" }); document.body.classList.remove("closer"); node.remove(); };
   if (picture) picture.loading = "eager";
   const wait = (now) => {
     if (((from ? document.documentElement.dataset.moving : now - begun < 180) || (picture && !picture.complete)) && now - begun < 1500) { frame = requestAnimationFrame(wait); return; } // nobody waits longer than that
-    const go = (what, { rotate, ...one }, { rotate: _, ...two }, id) => [what.animate([one, two], { ...how, id }), what.animate([{ rotate }, { rotate: "0deg" }], { ...how, duration: 950, easing: "cubic-bezier(.5, 0, .3, 1)" })]; // it is upright before it is large, so that the page is soon straight
+    const go = (what, { rotate, ...one }, { rotate: _, ...two }, id) => [what.animate([one, two], { ...how, id }), what.animate([{ rotate }, { rotate: "0deg" }], { ...how, duration: 1235, easing: "cubic-bezier(.5, 0, .3, 1)" })]; // it is upright before it is large, so that the page is soon straight
     moves = [...go(phone, start, place(0, 0, "0deg", 0, size), "closer"), ...go(piece, first, place(0, 0, "0deg", 0, 1), ""),
       ...(there ? [] : [phone.querySelector(".shown").animate([{ clipPath: sheet(2058) }, { clipPath: sheet(-60) }], rise), brim.animate([{ transform: "translateY(2008px)" }, { transform: "translateY(-110px)" }], rise)])];
     moves[0].onfinish = clear;
+    stop = Steer(moves);
   };
   frame = requestAnimationFrame(wait);
   return clear;
@@ -219,11 +231,11 @@ function Opening(then) {
   let frame = 0, done = false;
   const clear = () => { done = true; cancelAnimationFrame(frame); node.remove(); };
   const { width, height } = cover.getBoundingClientRect(), to = Math.hypot(width, height) / 2 / 440; // at the end the clear part of the cover reaches the corners, and the orbs are past them
-  const begun = performance.now(), how = { duration: 1400, easing: "cubic-bezier(.4, 0, .3, 1)", fill: "both" };
+  const begun = performance.now(), how = { duration: 1820, easing: "cubic-bezier(.4, 0, .3, 1)", fill: "both" };
   const wait = (now) => {
     if (now - begun < 60 || (!Opening.drawn && now - begun < 1200)) { frame = requestAnimationFrame(wait); return; } // it begins while the last page fades, so that it is never just black
     if (Opening.drawn) ring.append(Opening.drawn);
-    ring.animate([{ transform: "scale(0) rotate(-50deg)" }, { transform: `scale(${to}) rotate(130deg)` }], how);
+    ring.style.setProperty("--turn", `${180 / to}deg`); // the ring and the clear part follow one number
     node.animate([{ "--wide": "0" }, { "--wide": String(to) }], { ...how, id: "widen" }).onfinish = () => { if (!done) { clear(); then(); } };
   };
   frame = requestAnimationFrame(wait);

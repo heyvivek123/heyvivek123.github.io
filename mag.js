@@ -5,7 +5,7 @@
 const TALL = 1.414, ALONG = 24, UP = 6, THIN = .0028; // a page is 1 wide; points along and up a sheet; how thick a sheet is
 const NEAR = 6; // pages kept ready on each side of the open ones
 const RED = [.749, .2, .196];
-const SPIN = 2 * Math.PI, SPIN_TIME = 1300; // it comes in like the ring, but with one turn: slow, fast, slow
+const SPIN = 2 * Math.PI, SPIN_TIME = 1690; // it comes in like the ring, but with one turn: slow, fast, slow
 const quiet = matchMedia("(prefers-reduced-motion: reduce)");
 const clamp = (v, low, high) => Math.min(high, Math.max(low, v));
 
@@ -136,7 +136,7 @@ window.Magazine = class {
         kept.is = t;
         if (!i && !this.started) {
           this.started = performance.now();
-          this.hello = this.started + (quiet.matches ? 0 : this.plain ? 900 : SPIN_TIME) + 250; // then the cover lifts once, to show that it can
+          this.hello = this.started + (quiet.matches ? 0 : this.plain ? 1170 : SPIN_TIME) + 250; // then the cover lifts once, to show that it can
         }
         this.wake();
       }).catch(() => this.ready.delete(i));
@@ -271,7 +271,7 @@ window.Magazine = class {
       const flat = !held && !lifted && !greet && Math.abs(s.a - s.goal) < 1e-4 && Math.abs(s.v) + Math.abs(s.curlV) + Math.abs(s.curl) + Math.abs(s.twist) + Math.abs(s.twistV) < 1e-3;
       if (flat) { s.a = s.goal; s.v = 0; continue; }
       if (quiet.matches && !held) { Object.assign(s, { a: s.goal, v: 0, curl: 0, curlV: 0, twist: 0, twistV: 0 }); continue; }
-      let to = s.goal, pull = 26, drag = 6.2, twist = 0;
+      let to = s.goal, pull = 15.4, drag = 4.77, twist = 0;
       if (held) {
         to = Math.acos(clamp(this.held.x / this.held.grip, -1, 1));
         pull = 420;

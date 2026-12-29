@@ -108,6 +108,7 @@ const STICKERS = [["desk", 76, 32, 47, 9, 73, 28, 58], ["eye", 29, 25, 38, -11, 
 const GOODS = `<div class="main goods">${STICKERS.map(([name, x, y, wide, turn, x2, y2, wide2], i) => `<img src="k/${name}.webp" alt="" data-at="${.1 + i * .45}" style="--x:${x}%;--y:${y}%;--w:${wide}cqmin;--x2:${x2}%;--y2:${y2}%;--w2:${wide2}cqmin;--r:${turn}deg;--far:${.5 + i * .4}">`).join("")}</div>`;
 const MAIN = { wall: Wall.panel, rybbon: LAPTOP, amplify: '<div class="pile"></div>', inkmation: GOODS, rove: PHONE };
 /** What a page starts with: its title, its facts and its pictures. */
+let turned = 0; // counts the pages that were asked for
 function opening(part) {
   const { name, kinds, about, facts, link = "", after = "", shots } = pageOf(part);
   if (part === "wall") return `<header><h1>Wall</h1></header><div class="orders-bar"><div class="orders" role="group" aria-label="Order"></div><span>${Wall.many} pieces</span></div><div class="wall"></div>`;
@@ -143,7 +144,7 @@ function deal() {
       const at = soft(k / 40), rest = 1 - at;
       return { opacity: Math.min(1, at * 2.5), transform: `translateX(${side * rest}%) rotate(${turned * rest}deg) scale(${1 + rest / 3})` };
     });
-    const leaf = img.animate(frames, { duration: 900, delay: 150 + i * 130, endDelay: (4 - i) * 130, fill: "both" });
+    const leaf = img.animate(frames, { duration: 1170, delay: 195 + i * 170, endDelay: (4 - i) * 170, fill: "both" });
     leaf.pause();
     return leaf;
   });
@@ -151,7 +152,7 @@ function deal() {
 }
 /** The lid of the laptop swings up in one move, and its screen wakes on the way and lights the keys. Going away it shuts again. The parts answer as one animation. */
 function lift(s) {
-  const how = { duration: 1300, delay: 200, easing: SOFT, fill: "both" };
+  const how = { duration: 1690, delay: 260, easing: SOFT, fill: "both" };
   const parts = [s.querySelector(".lid").animate([{ transform: "rotateX(-90deg)" }, { transform: "rotateX(14deg)" }], how), s.querySelector(".dim").animate([{ opacity: 1 }, { opacity: 1, offset: .45 }, { opacity: 0 }], how), s.querySelector(".shine").animate([{ opacity: 0 }, { opacity: 0, offset: .45 }, { opacity: 1 }], how)];
   const each = (what) => (...given) => { for (const part of parts) part[what](...given); };
   each("pause")();
@@ -161,13 +162,13 @@ function lift(s) {
 const rises = all.map((s) => {
   if (s.querySelector(".lap")) return lift(s);
   if (s.querySelector(".cast")) return null;
-  const rise = s.querySelector(".main:not(.goods)")?.animate([{ transform: "translateY(30%)", opacity: 0 }, { opacity: 1, offset: .6 }, { transform: "none", opacity: 1 }], { duration: 1000, delay: 150, easing: SOFT, fill: "both" });
+  const rise = s.querySelector(".main:not(.goods)")?.animate([{ transform: "translateY(30%)", opacity: 0 }, { opacity: 1, offset: .6 }, { transform: "none", opacity: 1 }], { duration: 1300, delay: 195, easing: SOFT, fill: "both" });
   rise?.pause();
   return rise;
 });
 // Parts that come one after another, each in its place at once and quickly there.
 const comes = all.map((s) => [...s.querySelectorAll("[data-at]")].map((node) => {
-  const come = node.animate([{ opacity: 0, scale: .82 }, { opacity: 1, offset: .55 }, { opacity: 1, scale: 1 }], { duration: 700, delay: 250 + node.dataset.at * 170, easing: SOFT, fill: "both" });
+  const come = node.animate([{ opacity: 0, scale: .82 }, { opacity: 1, offset: .55 }, { opacity: 1, scale: 1 }], { duration: 910, delay: 325 + node.dataset.at * 220, easing: SOFT, fill: "both" });
   come.pause();
   return come;
 }));
@@ -176,7 +177,7 @@ const film = find(".hand"), filmed = all.indexOf(film.closest(".slide")), LONG =
 const reel = [...[...film.querySelectorAll("g > g > image")].map((node, i) => [node, [{ opacity: 0 }, { opacity: 0, offset: PIECES[i][1] / LONG }, { opacity: 1, offset: (PIECES[i][1] + .35) / LONG }, { opacity: 1 }]]),
   [peep, [{ transform: "translateY(101%)" }, { transform: "translateY(101%)", offset: 2.2 / LONG, easing: SOFT }, { transform: "none" }]]]
   .map(([node, frames]) => {
-    const part = node.animate(frames, { duration: LONG * 1000, fill: "both" });
+    const part = node.animate(frames, { duration: LONG * 1300, fill: "both" });
     part.pause();
     if (quiet.matches) part.cancel();
     return part;
@@ -231,7 +232,7 @@ const lives = CARDS.map(([n], i) => {
     const next = async () => {
       if (!left.length) { round++; left = [...kinds, ""]; }
       const kind = left.shift(), img = lay(kind ? page(kind) : PAGES[0], 25 + any() * 15), side = any() * 50, turned = any() * 10;
-      const land = img.animate(Array.from({ length: 41 }, (_, k) => { const at = soft(k / 40), rest = 1 - at; return { opacity: Math.min(1, at * 2.5), transform: `translateX(${side * rest}%) rotate(${turned * rest}deg) scale(${1 + rest / 3})` }; }), { duration: 900, fill: "both" });
+      const land = img.animate(Array.from({ length: 41 }, (_, k) => { const at = soft(k / 40), rest = 1 - at; return { opacity: Math.min(1, at * 2.5), transform: `translateX(${side * rest}%) rotate(${turned * rest}deg) scale(${1 + rest / 3})` }; }), { duration: 1170, fill: "both" });
       land.pause();
       await img.decode().catch(() => {});
       if (!img.isConnected) return;
@@ -249,7 +250,7 @@ const lives = CARDS.map(([n], i) => {
       ever(view.querySelector(".dim"), [{ opacity: 0, easing: eased }, { opacity: .85, offset: .3, easing: eased }, { opacity: 0, offset: .65 }, { opacity: 0 }], 5200)];
   } else if (n === "inkmation") { // one sticker is there, and the others come after it as they do on the slide
     const others = [...view.querySelectorAll(".goods img")].filter((img) => !img.src.includes("busy"));
-    parts = others.map((img, k) => { const a = img.animate([{ opacity: 0, scale: .82 }, { opacity: 1, offset: .55 }, { opacity: 1, scale: 1 }], { duration: 700, delay: 100 + k * 80, easing: SOFT, fill: "both" }); if (quiet.matches) a.finish(); else a.pause(); return a; });
+    parts = others.map((img, k) => { const a = img.animate([{ opacity: 0, scale: .82 }, { opacity: 1, offset: .55 }, { opacity: 1, scale: 1 }], { duration: 910, delay: 100 + k * 80, easing: SOFT, fill: "both" }); if (quiet.matches) a.finish(); else a.pause(); return a; });
     return { card, fresh() { for (const a of parts) { a.pause(); a.currentTime = 0; } }, start() { for (const a of parts) if (a.playState !== "finished") a.play(); }, stop() { for (const a of parts) if (a.playState === "running") a.pause(); } };
   } else { // the page goes down, the app is there, and the page comes up again
     const peep = view.querySelector(".peep > div");
@@ -396,7 +397,7 @@ function stack(old = at) {
     s.classList.toggle("away", i > at);
     s.style.setProperty("--deep", Math.max(0, at - i));
     s.style.setProperty("--from", i % 2 ? 1 : -1);
-    s.style.setProperty("--wait", `${Math.max(0, at > old ? i - old - 1 : old - i) * 90}ms`); // more than one at a time: one after another
+    s.style.setProperty("--wait", `${Math.max(0, at > old ? i - old - 1 : old - i) * 117}ms`); // more than one at a time: one after another
     s.inert = i !== at;
   });
 }
@@ -499,6 +500,11 @@ function open(part, first = false, work = false, dark = false) {
   root.dataset.to = part && (way || WORK[part]) ? part : "";
   root.dataset.from = here; // the edge of Amplify goes with its page
   root.classList.toggle("lifted", !!(cover || closes));
+  if (Parts.still && part !== here && here === "rybbon" && /Apple/.test(navigator.vendor) && !quiet.matches) { // see there
+    const mine = ++turned;
+    Parts.still().then(() => { if (mine === turned) go(); });
+  } else { turned++; go(); }
+  function go() {
   if (document.startViewTransition && !pieces && !quiet.matches && !body.classList.contains("open")) {
     let sheet = null;
     const move = document.startViewTransition(() => { change(); if (part === "amplify" && !cover) sheet = Sheet(way < 0); }); // a quicker press skips it
@@ -508,6 +514,7 @@ function open(part, first = false, work = false, dark = false) {
     move.ready.catch(() => {});
     move.finished.finally(() => { if (moving === move) delete root.dataset.moving; });
   } else change();
+  }
 }
 
 /** A picture at a size where its words can be read, to be moved about. It opens at the place that was pressed. */
@@ -527,7 +534,7 @@ function enlarge(button, e) {
   const img = sheet.firstChild, close = viewer.querySelector("button"), black = "rgb(14 13 13)", clear = "rgb(14 13 13 / 0)"; let all = [];
   const move = (direction) => {
     all.forEach((a) => a.cancel());
-    const a = from.getBoundingClientRect(), z = img.getBoundingClientRect(), go = (node, frames, more) => node.animate(frames, { duration: 550, easing: SOFT, fill: "both", direction, ...more });
+    const a = from.getBoundingClientRect(), z = img.getBoundingClientRect(), go = (node, frames, more) => node.animate(frames, { duration: 715, easing: SOFT, fill: "both", direction, ...more });
     all = [go(img, [{ transform: `translate(${a.left - z.left}px, ${a.top - z.top}px) scale(${a.width / z.width}, ${a.height / z.height})`, transformOrigin: "0 0" }, { transform: "none", transformOrigin: "0 0" }]), go(viewer, [{ backgroundColor: clear, borderColor: clear }, { backgroundColor: black, borderColor: black }], { easing: "ease" }), go(close, [{ opacity: 0 }, { opacity: 0, offset: .5 }, { opacity: 1 }])];
     return Promise.all(all.map((a) => a.finished));
   };
@@ -557,7 +564,7 @@ function unfold(button, e) {
     Object.assign(img.style, { width: `${to}px`, height: `${to * ratio}px` });
     sheet.scrollTo(x < .5 ? 0 : to, y * to * ratio - H / 2);
     const now = img.getBoundingClientRect();
-    img.animate([{ transform: `translate(${was.left - now.left}px, ${was.top - now.top}px) scale(${was.width / now.width})`, transformOrigin: "0 0" }, { transform: "none", transformOrigin: "0 0" }], { duration: 500, easing: SOFT });
+    img.animate([{ transform: `translate(${was.left - now.left}px, ${was.top - now.top}px) scale(${was.width / now.width})`, transformOrigin: "0 0" }, { transform: "none", transformOrigin: "0 0" }], { duration: 650, easing: SOFT });
     note.classList.toggle("gone", near);
   });
   const over = el("div", { className: "lift", innerHTML: '<div class="book"><i></i><i></i></div>' }), book = over.firstChild, [left, right] = book.children;
@@ -575,7 +582,7 @@ function unfold(button, e) {
     Object.assign(book.style, { left: `${to.left - room.left}px`, top: `${to.top - room.top}px`, width: `${to.width}px`, height: `${to.height}px`, visibility: "" });
     img.style.visibility = "hidden";
     const fold = (t) => 40 * Math.sin(Math.PI * t ** .7) ** 1.5 || 0;
-    const go = (node, look) => node.animate(Array.from({ length: 41 }, (_, i) => look(i / 40)), { duration: 650, easing: SOFT, fill: "both", direction });
+    const go = (node, look) => node.animate(Array.from({ length: 41 }, (_, i) => look(i / 40)), { duration: 845, easing: SOFT, fill: "both", direction });
     all = [go(over, (t) => ({ clipPath: `inset(${above * Math.max(0, 1 - t * 2.5)}px 0 ${under * Math.max(0, 1 - t * 2.5)}px)` })), go(book, (t) => ({ transform: `translate(${x * (1 - t)}px, ${y * (1 - t)}px) scale(${s + (1 - s) * t})` })),
       go(left, (t) => ({ transform: `rotateY(${fold(t)}deg)`, filter: `brightness(${1 - fold(t) / 260})` })), go(right, (t) => ({ transform: `rotateY(${-fold(t)}deg)`, filter: `brightness(${1 - fold(t) / 130})` })),
       go(viewer, (t) => ({ backgroundColor: `rgb(14 13 13 / ${Math.min(1, t * 1.5)})` })), ...[close, note].filter(Boolean).map((node) => go(node, (t) => ({ opacity: Math.max(0, t * 3 - 2) })))];

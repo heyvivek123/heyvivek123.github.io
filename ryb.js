@@ -98,6 +98,41 @@ Parts.desks = (place) => {
     body.onpointermove = (e) => { if (e.pointerType !== "mouse" || still.matches) return; const r = body.getBoundingClientRect(); device.goal = { yaw: YAW[id] + (within((e.clientX - r.x) / r.width, 0, 1) * 2 - 1) * .16, pitch: device.rest.pitch + (within((e.clientY - r.y) / r.height, 0, 1) * 2 - 1) * .08 }; device.move(); };
     body.onpointerleave = () => { device.goal = null; device.move(); };
   }
+  /** Safari loses the perspective of a display in the picture it takes of a page that is left. So each is drawn once more, flat, right before. */
+  Parts.still = () => {
+    const faces = Object.values(both).map((one) => one.face);
+    for (const { node, face } of Object.values(both)) {
+      const W = 640, H = 386, stand = face.parentNode, { clientWidth: w, clientHeight: h } = stand, sharp = Math.min(2, devicePixelRatio || 1), m = new DOMMatrix(getComputedStyle(face).transform), pc = face.className === "glass-pc";
+      const from = el("canvas", { width: W * 2, height: H * 2 }), g = from.getContext("2d"), to = el("canvas", { className: "flat", width: w * sharp, height: h * sharp }), t = to.getContext("2d");
+      const at = (x, y) => { const p = m.transformPoint({ x, y }); return [p.x / p.w * sharp, p.y / p.w * sharp]; };
+      g.scale(2, 2);
+      const angle = (pc ? 170 : 173.5) * Math.PI / 180, long = (W * Math.abs(Math.sin(angle)) + H * Math.abs(Math.cos(angle))) / 2, a = Math.sin(angle) * long, b = -Math.cos(angle) * long, sky = g.createLinearGradient(W / 2 - a, H / 2 - b, W / 2 + a, H / 2 + b);
+      for (const [stop, colour] of pc ? [[0, "#bdccde"], [.36, "#5794a6"], [.8, "#38707a"]] : [[0, "#b8ada6"], [.31, "#d6825e"], [.71, "#738fa3"], [.86, "#5c758a"]]) sky.addColorStop(stop, colour);
+      g.fillStyle = sky; g.fillRect(0, 0, W, H);
+      const light = face.querySelector("canvas"), dot = face.querySelector("i"), arrow = face.querySelector("svg"), seen = getComputedStyle(arrow), [x = 0, y = 0] = seen.translate.split(" ").map((v) => parseFloat(v) || 0);
+      if (light.width && light.height) g.drawImage(light, 0, 0, W, H);
+      g.globalAlpha = +getComputedStyle(dot).opacity;
+      const round = (r, dash) => { g.beginPath(); g.setLineDash(dash); g.arc(W / 2, H / 2, r, 0, 7); };
+      round(11, []); g.fillStyle = "#dcf72b"; g.fill();
+      g.strokeStyle = "rgb(255 255 255 / .75)"; g.lineWidth = 2.5; round(39.75, []); g.stroke();
+      g.globalAlpha *= .6; round(65.75, [7.5, 7.5]); g.stroke(); g.setLineDash([]);
+      g.globalAlpha = +seen.opacity; g.translate(x, y); g.scale(46 / 24, 46 / 24); g.fillStyle = "#1a1d21"; g.strokeStyle = "#fff"; g.lineWidth = 1.6;
+      const shape = new Path2D(arrow.firstChild.getAttribute("d")); g.fill(shape); g.stroke(shape);
+      // Its outline with the round corners, then many small pieces, each nearly without perspective
+      const R = 19; t.beginPath();
+      for (const [cx, cy, turn] of [[R, R, 2], [W - R, R, 3], [W - R, H - R, 0], [R, H - R, 1]]) for (let i = 0; i <= 8; i++) { const way = (turn + i / 8) * Math.PI / 2; t.lineTo(...at(cx + R * Math.cos(way), cy + R * Math.sin(way))); }
+      t.closePath(); t.clip();
+      for (let i = 0; i < 20; i++) for (let k = 0; k < 12; k++) {
+        const u = W / 20, v = H / 12, [x0, y0] = at(i * u, k * v), [x1, y1] = at((i + 1) * u, k * v), [x2, y2] = at(i * u, (k + 1) * v);
+        t.setTransform((x1 - x0) / u, (y1 - y0) / u, (x2 - x0) / v, (y2 - y0) / v, x0, y0);
+        t.drawImage(from, i * u * 2, k * v * 2, Math.min(u + 1.5, W - i * u) * 2, Math.min(v + 1.5, H - k * v) * 2, 0, 0, Math.min(u + 1.5, W - i * u), Math.min(v + 1.5, H - k * v));
+      }
+      stand.append(to);
+    }
+    const next = () => new Promise((done) => requestAnimationFrame(done)); // the drawing lies over the display first, and is surely there before that goes
+    return next().then(next).then(next).then(() => { for (const face of faces) face.style.opacity = 0; });
+  };
+  signal.addEventListener("abort", () => { Parts.still = null; });
   const hide = () => Object.values(both).forEach((one) => { one.arrow.style.opacity = 0; });
   const glide = (id, from, to, easing) => {
     const { arrow, face } = both[id], at = ([x, y]) => `${face.offsetWidth * x}px ${face.offsetHeight * y}px`;
@@ -354,8 +389,8 @@ Parts.arrive = (piece) => {
     const all = ways(), far = Math.max(...all.map((way) => Math.hypot(...way)));
     all.forEach(([across, down], i) => {
       balls[i].style.translate = "";
-      balls[i].animate({ translate: [`${across}px ${down}px`, "0 0"] }, { duration: 1100, delay: 100 + 200 * (1 - Math.hypot(across, down) / far), easing: "cubic-bezier(.3, 0, .1, 1)", fill: "backwards" });
-      balls[i].animate({ color: ["transparent", getComputedStyle(orbs).getPropertyValue("--soft")] }, { duration: 500, delay: 900, fill: "backwards" });
+      balls[i].animate({ translate: [`${across}px ${down}px`, "0 0"] }, { duration: 1430, delay: 100 + 200 * (1 - Math.hypot(across, down) / far), easing: "cubic-bezier(.3, 0, .1, 1)", fill: "backwards" });
+      balls[i].animate({ color: ["transparent", getComputedStyle(orbs).getPropertyValue("--soft")] }, { duration: 625, delay: 1125, fill: "backwards" });
     });
   });
 

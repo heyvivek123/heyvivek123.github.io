@@ -35,13 +35,13 @@ const Wall = (() => {
       for (const img of place.children) {
         if (!img.offsetWidth) continue;
         const a = come.get(img.dataset.f), z = img.getBoundingClientRect();
-        dealt.push(a ? img.animate([{ transform: `translate(${a.left - z.left - z.width / 2}px, ${within(a.top, -300, innerHeight + 300) - z.top - z.height / 2}px) rotate(${a.r}deg) scale(${a.w / z.width}, ${a.h / z.height})` }, { transform: "none" }], { duration: 850, easing: EASE, fill: "backwards" }) : img.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 500, delay: 250, easing: "ease", fill: "backwards" }));
+        dealt.push(a ? img.animate([{ transform: `translate(${a.left - z.left - z.width / 2}px, ${within(a.top, -300, innerHeight + 300) - z.top - z.height / 2}px) rotate(${a.r}deg) scale(${a.w / z.width}, ${a.h / z.height})` }, { transform: "none" }], { duration: 1105, easing: EASE, fill: "backwards" }) : img.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 500, delay: 250, easing: "ease", fill: "backwards" }));
       }
       return;
     }
     [...place.children].filter((img) => img.offsetWidth).forEach((img, i) => {
       const x = W * .55 - img.offsetLeft, y = H * .52 - img.offsetTop; // its own middle lies on its left and top, see translate in the styles
-      dealt.push(img.animate([{ transform: `translate(${x}px, ${y}px) rotate(${(i * 37) % 19 - 9}deg) scale(.9)` }, { transform: "none" }], { duration: 1100, delay: 350 + (i * 5 % 9) * 28, easing: EASE, fill: "backwards" }));
+      dealt.push(img.animate([{ transform: `translate(${x}px, ${y}px) rotate(${(i * 37) % 19 - 9}deg) scale(.9)` }, { transform: "none" }], { duration: 1430, delay: 350 + (i * 5 % 9) * 28, easing: EASE, fill: "backwards" }));
     });
   }
 
@@ -106,7 +106,7 @@ const Wall = (() => {
         if (from && !a && !calm.matches && !z.hide) b.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 350, delay: 450, easing: "ease", fill: "backwards" });
         if (!a || calm.matches || !(near(a.y + drop, a.h) || near(z.y, z.h))) continue;
         const ay = within(a.y + drop + top, -300, innerHeight + 300) - top, zy = z.y; // what is far away comes from just outside
-        b.animate([{ transform: `translate(${a.x + a.w / 2 - z.x - z.w / 2}px, ${ay + a.h / 2 - zy - z.h / 2}px) rotate(${a.r - z.r}deg) scale(${a.w / z.w}, ${a.h / z.h})`, opacity: a.hide ? 0 : 1 }, { opacity: 1, offset: .3 }, { opacity: z.hide ? 1 : 1, offset: .8 }, { transform: "none", opacity: z.hide ? 0 : 1 }], { duration: 850, delay: (k++ * 7 % 13) * 8, easing: EASE, fill: "backwards" });
+        b.animate([{ transform: `translate(${a.x + a.w / 2 - z.x - z.w / 2}px, ${ay + a.h / 2 - zy - z.h / 2}px) rotate(${a.r - z.r}deg) scale(${a.w / z.w}, ${a.h / z.h})`, opacity: a.hide ? 0 : 1 }, { opacity: 1, offset: .3 }, { opacity: z.hide ? 1 : 1, offset: .8 }, { transform: "none", opacity: z.hide ? 0 : 1 }], { duration: 1105, delay: (k++ * 7 % 13) * 8, easing: EASE, fill: "backwards" });
       }
       if (from && heaped && !calm.matches) for (const a of Object.values(piles)) a.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 400, delay: 650, fill: "backwards" });
       places = to;
@@ -147,10 +147,10 @@ const Wall = (() => {
       hold.replaceChildren(img); foot.firstChild.innerHTML = `${p.n} <a href="#${p.s}">${NAMES[p.s]}</a>`;
       return img;
     };
-    const fly = (img, back) => { const a = of(at).getBoundingClientRect(), z = img.getBoundingClientRect(), there = { transform: `translate(${a.left + a.width / 2 - z.left - z.width / 2}px, ${a.top + a.height / 2 - z.top - z.height / 2}px) scale(${a.width / z.width}, ${a.height / z.height})` }; return img.animate(back ? [{ transform: "none" }, there] : [there, { transform: "none" }], { duration: 500, easing: EASE, fill: back ? "forwards" : "none" }); };
+    const fly = (img, back) => { const a = of(at).getBoundingClientRect(), z = img.getBoundingClientRect(), there = { transform: `translate(${a.left + a.width / 2 - z.left - z.width / 2}px, ${a.top + a.height / 2 - z.top - z.height / 2}px) scale(${a.width / z.width}, ${a.height / z.height})` }; return img.animate(back ? [{ transform: "none" }, there] : [there, { transform: "none" }], { duration: 650, easing: EASE, fill: back ? "forwards" : "none" }); };
     view.showModal();
     const img = show(at);
-    if (!calm.matches) { fly(img); view.animate([{ backgroundColor: "rgb(14 13 13 / 0)" }, { backgroundColor: "rgb(14 13 13)" }], 380); foot.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: 280, fill: "backwards" }); }
+    if (!calm.matches) { fly(img); view.animate([{ backgroundColor: "rgb(14 13 13 / 0)" }, { backgroundColor: "rgb(14 13 13)" }], 495); foot.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: 280, fill: "backwards" }); }
     async function close() {
       if (closing) return; closing = true;
       const tile = tiles.get(seen[at]), r = tile.getBoundingClientRect();

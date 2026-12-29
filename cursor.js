@@ -51,3 +51,6 @@ const Ball = (() => {
     return () => { stop.abort(); light.end(); orb.remove(); place.remove(); root.classList.remove("faced"); };
   };
 })();
+
+/* Safari does not tell of the mouse while its window is not in front: then the cursor of a page would stay behind, so it goes. */
+addEventListener("blur", () => setTimeout(() => { if (!document.hasFocus()) document.documentElement.dispatchEvent(new PointerEvent("pointerleave", { pointerType: "mouse" })); }));
