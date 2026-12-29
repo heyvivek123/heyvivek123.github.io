@@ -7,7 +7,8 @@ const ARROW = '<svg viewBox="0 0 82.3 72" fill="none" stroke="currentColor" aria
 // A chapter of a project's page.
 const part = (name, about) => `<div class="part"><h2>${name}</h2><p>${about}</p></div>`;
 // Why a project was made, one choice in it, and what came of it.
-const idea = (why, choice, result) => `<div class="part"><h2>The idea</h2><dl class="idea">${Object.entries({ Why: why, Choice: choice, Result: result }).map(([what, value]) => `<div><dt>${what}</dt><dd>${value}</dd></div>`).join("")}</dl></div>`;
+const idea = (why, choice, result) => told("The idea", { Why: why, Choice: choice, Result: result });
+const told = (name, lines) => `<div class="part"><h2>${name}</h2><dl class="idea">${Object.entries(lines).map(([what, value]) => `<div><dt>${what}</dt><dd>${value}</dd></div>`).join("")}</dl></div>`;
 const HINT = '<p class="hint">Press a picture to see it larger</p>'; // on a phone, where they are small
 // One long page, cut into pieces that load as you come to them.
 const long = (from, wide, pieces) => `<div class="long">${pieces.map(([about, high], i) => large(`<img src="${from}/${i}.webp" width="${wide}" height="${high}" loading="lazy" decoding="async" alt="${about}">`)).join("")}</div>`;
@@ -39,7 +40,7 @@ const WORK = {
     part("Design system", "The app and the website are made from one set of colours, text, space and parts, kept in Figma. This is that set."), '<div class="system" data-part="system"></div>'] },
   amplify: { name: "Amplify", facts: { Role: "Everything: concept, trends, writing, layouts and cover", Year: "November 2025" }, kinds: ["Motion", "Visual"], short: "A trend forecast magazine for spring and summer 2027, about dressing loud.", about: "A trend forecast magazine for spring and summer 2027, about dressing loud. Drag or press a page to turn it, or scroll down to see them all.", shots: ['<div class="mag"></div>', idea("A trend forecasting project: what will people wear in spring and summer 2027? My answer is maximalism.", "The magazine is as loud as the clothes in it, with whole pages of red, blue and yellow and large script titles.", "Four trends, each followed from its prints to its silhouettes, textures and fabrics."), HINT, ...["Cover and contents", "Creative imagination", "Floral frenzy", "Botanical garden silhouettes", "Texture garden", "Fabric finds", "Hyper color pop", "Color riot", "Chromatic sculptures", "Tactile chromatics", "Fabrics for hyper color pop", "Dreamform exaggerations", "Abstract prints", "Abstracted contours", "Surreal fabric and unreal surfaces", "Jungle chaos", "Wild silhouettes", "Jungle fabric and untamed textures"]
     .map((about, i) => `<figure class="sheet">${large(`<img src="a/${i}.webp" width="2400" height="1697" loading="lazy" decoding="async" alt="${about}">`)}</figure>`)] },
-  inkmation: { name: "Inkmation", facts: { Role: "Visual designer", With: "Tetrix", Year: "2026" }, kinds: ["Visual"], short: "Branding for a creative event about illustration, animation and visual storytelling.", about: "Inkmation is a creative event centered around illustration, animation, and visual storytelling. The branding was built around the idea that every great story begins with a single stroke of ink and comes alive through imagination.", shots: [HINT, shot("../k/cover", "The Inkmation logo over a wall of drawings"), long("k", 2400, [["Logos and colours", 900], ["Colour palette", 1692], ["The Armfight typeface", 702], ["The logo in a burst of yellow and orange", 858], ["The characters Zizi and Chrome", 1314], ["Three large posters", 1176], ["Eight smaller posters", 1260], ["Stickers", 1440], ["The event banner", 1104], ["Pictures from the event", 1782]])] },
+  inkmation: { name: "Inkmation", facts: { Role: "Event branding", With: "Kunal Kachwaha", At: "Tetrix", Year: "2026" }, kinds: ["Visual"], short: "Branding for a creative event about illustration, animation and visual storytelling.", about: "Inkmation is a creative event centred on illustration, animation and visual storytelling. The branding grew from one idea, that every great story begins with a single stroke of ink. Playful visuals, expressive type and character-led storytelling run from the logo and mascot through to event graphics, merch and promo assets.", shots: [HINT, shot("../k/cover", "The Inkmation logo over a wall of drawings"), told("The idea", { Challenge: "Give an illustration and animation event one visual voice across every touchpoint.", Outcome: "A logo, mascot, event graphics, merch and promotions that all start from a single stroke of ink." }), long("k", 2400, [["Logos and colours", 900], ["Colour palette", 1692], ["The Armfight typeface", 702], ["The logo in a burst of yellow and orange", 858], ["The characters Zizi and Chrome", 1314], ["Three large posters", 1176], ["Eight smaller posters", 1260], ["Stickers", 1440], ["The event banner", 1104], ["Pictures from the event", 1782]])] },
   rove: { name: "Rove", facts: { Role: "From wireframes to finished screens", Kind: "Personal project" }, kinds: ["Product"], short: "A transit app for quick and easy planning, paying and riding across Delhi.", about: "Rove is a Delhi metro and bus app concept that brings planning, ticketing and live updates into one clear, accessible user experience.", shots: [HINT, long("t", 1920, [["The Rove logo behind the app’s home screen", 1507], ["A transit app for quick and easy planning, paying and riding across Delhi", 2020], ["Simplifying metro and bus travel across Delhi: plan and pay", 1236], ["The steps from understanding the task to the prototype, above the home screen", 3290], ["Problem understanding and hypothesis", 1052], ["The logo and the app’s navigation bar", 1309], ["Colours and typefaces: Poppins and DM Sans", 956], ["Four opportunity areas", 948], ["The home screen on a phone", 948], ["Solutions, with the route results and the ticket screen", 2430], ["Wire framing: the layout skeleton of the key screens", 368], ["A wall of wireframes", 1328], ["Eighteen icons", 1029], ["The dark splash screen", 1248], ["Splash, log in, home and search", 2704], ["The route results on a phone", 1079], ["Journey and booking in five steps, from planning the trip to the QR ticket", 3244], ["Commuting Delhi made easy, with the journey details", 1079], ["Wallet, travel alerts, station details, active trip and profile", 3244], ["The ticket with its QR code", 1440]])] },
 };
 // The page about the designer. It opens as a project does, and stands before the first one.
@@ -543,15 +544,14 @@ addEventListener("keydown", (e) => {
   if (way) { e.preventDefault(); if (!e.repeat) step(way); }
 });
 
-const beside = (way) => { // what lies past the left or the right edge
-  if (body.classList.contains("open") || viewer.open) return null;
-  const index = here ? NAMES.indexOf(here) : at || way > 0 ? at - 1 : 0, name = NAMES[here === "about" ? (way > 0 ? 0 : TOTAL - 1) : (index + way + TOTAL) % TOTAL];
+const beside = (way) => { // what lies past the left or the right edge of an open page; the home page and the panels have nothing there
+  if (!here || body.classList.contains("open") || viewer.open) return null;
+  const index = NAMES.indexOf(here), name = NAMES[here === "about" ? (way > 0 ? 0 : TOTAL - 1) : (index + way + TOTAL) % TOTAL];
   return { part: name, name: WORK[name].name, colour: COLOUR[name] };
 };
 const hint = Edges(beside, (way) => {
   const to = beside(way);
   if (!to) return;
-  if (!here) return step(way);
   crossing = way;
   location.hash = to.part;
 });

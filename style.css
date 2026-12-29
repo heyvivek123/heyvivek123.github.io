@@ -361,7 +361,7 @@ ol, ul { list-style: none; } h1, h2, h3 { font-weight: 400; } img { display: blo
 @media (max-width: 665px) { @keyframes pass { 0% { left: 0; opacity: 0; } 12% { opacity: .9; } 24% { opacity: .9; } 36%, 100% { left: 100%; opacity: 0; } } }
 
 /* The edges of the page, where one crosses to the project beside it. Something of that project looks in, further while the mouse is held there. */
-.light.edge { position: fixed; z-index: 10; inset: 0 auto; width: 420px; overflow: visible; contain: none; --ray: #fff; --out: calc(1 - var(--near) * .5); --side: 1; } .light.edge.left { left: -130px; --side: -1; } .light.edge.right { left: auto; right: -130px; } .crossed .edge { display: none; } .edge:is(.held, .hint) { --out: 0; }
+.light.edge { position: fixed; z-index: 10; inset: 0 auto; width: 420px; overflow: visible; contain: none; --ray: #fff; --out: calc(1 - var(--near) * .5); --side: 1; } .light.edge.left { left: -130px; --side: -1; } .light.edge.right { left: auto; right: -130px; } :is(.crossed, .home) .edge { display: none; } .edge:is(.held, .hint) { --out: 0; }
 .peek > * { position: absolute; top: clamp(90px, var(--at), 100vh - 90px); transition: translate .45s var(--smooth), rotate .45s var(--smooth); } .right .peek > * { right: 130px; } .left .peek > * { left: 130px; }
 .peek > .orb { width: 92px; translate: calc(var(--side) * (38% + 70% * var(--out))) -50%; }
 .peek img { width: 92px; translate: calc(var(--side) * (38% + 70% * var(--out))) -50%; rotate: calc(var(--side) * (-9deg + 14deg * var(--out))); }
