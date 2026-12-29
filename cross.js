@@ -144,19 +144,59 @@ function Curtain(picture) {
   return () => { clearTimeout(late); node.remove(); };
 }
 
-/** The first screen of the Rove app: dark, with the logo and the little bar. It is swiped up, as in the app, and the page comes up under it.
-    It waits for the first picture. Gives back how to take it away. */
-function Splash(piece, picture) {
-  const screen = el("div", {}, el("img", { src: "l/rove.svg", alt: "" }), el("p", {}, "Swipe up to continue", el("i"))), node = el("div", { className: "splash-up", ariaHidden: "true" }, screen);
+/** Where the phone on the slide of Rove is and what its screen shows, so that Handset can go on from there. */
+function phoneOf(slide) {
+  const hand = slide.querySelector(".hand"), svg = hand.querySelector("svg"), box = hand.getBoundingClientRect(), look = getComputedStyle(svg), glass = svg.querySelector("[clip-path]"), copy = glass.cloneNode(true), now = glass.querySelectorAll("*");
+  copy.querySelectorAll("*").forEach((node, i) => { const { opacity, transform } = getComputedStyle(now[i]); node.style.cssText = `opacity: ${opacity}; transform: ${transform}; animation: none; transition: none`; });
+  return { x: box.left + box.width / 2, y: box.top + box.height / 2, high: hand.offsetHeight, lies: look.getPropertyValue("--lies").trim() || "0deg", lean: (parseFloat(look.getPropertyValue("--mx")) || 0) * 4, screen: copy.innerHTML };
+}
+
+/** A phone with the Rove app. It comes closer until its screen is the whole page. The page is there behind the glass, small enough to fit in
+    it, and comes up over the app as a sheet with round corners while the phone starts to grow. All around the phone is black. from is what phoneOf gave, or nothing: then it stands in the middle. It waits for the first picture. Gives back how to
+    take it away. The page and the phone only grow and turn, so the graphics card does that by itself. */
+function Handset(piece, picture, from) {
+  const HIGH = 2108, node = el("div", { className: "handset", ariaHidden: "true" }), phone = document.createElement("div");
+  const part = (x, y, wide, high, draw, name = "") => { // a piece of the phone, drawn once, twice as large as on the slide: from then on it only grows
+    const canvas = el("canvas", { className: name, width: wide * 2, height: high * 2 }), g = canvas.getContext("2d");
+    canvas.style.cssText = `left: ${x * 2}px; top: ${y * 2}px`;
+    g.setTransform(2, 0, 0, 2, -x * 2, -y * 2);
+    draw(g);
+    return canvas;
+  };
+  const ink = getComputedStyle(document.documentElement).getPropertyValue("--ink").trim(), body = (g) => {
+    const box = (colour, x, y, w, h, round = 0) => { g.fillStyle = colour; g.beginPath(); g.roundRect(x, y, w, h, round); g.fill(); }, shine = g.createLinearGradient(0, 0, 512, 0);
+    [[0, "#7d9cc0"], [.012, "#4f7fb0"], [.988, "#4f7fb0"], [1, "#7d9cc0"]].forEach((stop) => shine.addColorStop(...stop));
+    box(ink, 0, 0, 512, 1054);
+    for (const [x, y, h] of [[-5, 213, 37], [-5, 289, 80], [-5, 388, 81], [511, 314, 127]]) box("#8fa6c4", x, y, 6, h, x < 0 ? [3, 0, 0, 3] : [0, 3, 3, 0]);
+    box(shine, 0, 0, 512, 1054, 78); box("#000", 6, 6, 500, 1042, 72);
+    g.globalCompositeOperation = "destination-out"; box("#000", 24, 25, 464, 1004, 52);
+    g.globalCompositeOperation = "source-over"; g.fill(new Path2D("M154 20h204v5q-6 0-6 6v10a24 24 0 0 1-24 24H184a24 24 0 0 1-24-24V31q0-6-6-6z")); box("#1b1b1d", 215, 11, 82, 5, 2.5); box("#101820", 179, 33, 14, 14, 7); box("#34566e", 183.5, 37.5, 5, 5, 2.5);
+  };
+  const rim = [[0, 0, 512, 80], [0, 974, 512, 80], [-6, 79, 31, 896], [487, 79, 31, 896]].map((place) => part(...place, body)); // only where there is something to see
+  const brim = part(-.5, 0, 465, 82, (g) => { g.strokeStyle = "#59614f"; g.stroke(new Path2D("M.5 82V52A52 52 0 0 1 52 .5h360A52 52 0 0 1 463.5 52v30")); }, "brim");
+  phone.innerHTML = `<i></i><i></i><i></i><i></i><svg class="shown" viewBox="0 0 512 1054"><defs><clipPath id="glass-2"><rect width="390" height="844" rx="44"/></clipPath></defs><g transform="translate(24 25) scale(1.19)"><g clip-path="url(#glass-2)"><rect width="390" height="844"/>${from?.screen || '<rect width="390" height="844" fill="#171d16"/><image href="t/logo.webp" x="93" y="361" width="204" height="68"/>'}</g></g></svg>`;
+  phone.append(el("div", { className: "glass" }, brim), ...rim);
+  node.append(phone);
   document.body.append(node);
-  const begun = performance.now(), how = { duration: 1050, delay: 420, easing: "cubic-bezier(.7, 0, .2, 1)", fill: "both" }; // long enough to read the name
+  document.body.classList.add("closer");
+  const room = node.getBoundingClientRect(), deep = Math.max(innerWidth - 60, innerHeight), column = piece.querySelector(".shots").offsetWidth;
+  const place = (x, y, lies, lean, size) => ({ translate: `${x}px ${y}px`, rotate: lies, scale: String(size), transform: `perspective(${deep / size}px) rotateY(${lean}deg)` });
+  const x = from ? from.x - room.left - room.width / 2 : 0, y = from ? from.y - room.top - room.height / 2 : 0, lies = from?.lies || "0deg", lean = from?.lean || 0;
+  const small = from ? from.high / HIGH : Math.min(room.height * .74 / HIGH, room.width * .6 / 1024), start = place(x, y, lies, lean, small);
+  const size = Math.max(room.width / 860, room.height / 1600); // at the end the edge of the phone and its notch are out of sight
+  const sheet = (top) => `path("M0 0H1024V${top + 104}H976A104 104 0 0 0 872 ${top}H152A104 104 0 0 0 48 ${top + 104}H0Z")`; // what is left of the app over it
+  Object.assign(phone.style, start);
+  const begun = performance.now(), first = from ? 0 : 250, how = { duration: 1400, delay: first + 150, easing: "cubic-bezier(.6, 0, .15, 1)", fill: "both" }, up = { duration: 850, delay: first, easing: "cubic-bezier(.5, 0, .3, 1)", fill: "both" };
   let frame = 0, moves = [];
-  const clear = () => { cancelAnimationFrame(frame); moves.forEach((move) => { move.onfinish = null; move.cancel(); }); node.remove(); };
+  const clear = () => { cancelAnimationFrame(frame); moves.forEach((move) => { move.onfinish = null; move.cancel(); }); piece.style.transformOrigin = ""; document.body.classList.remove("closer"); node.remove(); };
   if (picture) picture.loading = "eager";
   const wait = (now) => {
     if ((document.documentElement.dataset.moving || (picture && !picture.complete)) && now - begun < 1500) { frame = requestAnimationFrame(wait); return; } // nobody waits longer than that
-    moves = [piece.animate([{ transform: "translateY(72px)" }, { transform: "translateY(0)" }], how), screen.animate([{ transform: "translateY(0)" }, { transform: "translateY(-101%)" }], { ...how, id: "swipe" })];
-    moves[1].onfinish = clear;
+    piece.style.transformOrigin = `50% ${room.height / 2}px`;
+    const go = (what, { rotate, ...one }, { rotate: _, ...two }, id) => [what.animate([one, two], { ...how, id }), what.animate([{ rotate }, { rotate: "0deg" }], { ...how, duration: 950, easing: "cubic-bezier(.5, 0, .3, 1)" })]; // it is upright before it is large, so that the page is soon straight
+    moves = [...go(phone, start, place(0, 0, "0deg", 0, size), "closer"), ...go(piece, place(x, y, lies, lean, Math.min(.9, small * 860 / column)), place(0, 0, "0deg", 0, 1), ""),
+      phone.querySelector(".shown").animate([{ clipPath: sheet(2058) }, { clipPath: sheet(-60) }], up), phone.querySelector(".brim").animate([{ transform: "translateY(2008px)" }, { transform: "translateY(-110px)" }], up)];
+    moves[0].onfinish = clear;
   };
   frame = requestAnimationFrame(wait);
   return clear;

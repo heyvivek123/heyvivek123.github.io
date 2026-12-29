@@ -283,6 +283,7 @@ let crossing = 0; // to which side one goes, while it is asked for at an edge
 let going = ""; // the page that is asked for, which is not there yet while the old one fades
 function open(part, first = false, work = false) {
   going = part;
+  const held = part === "rove" && !here && NAMES[at - 1] === part && !quiet.matches && !body.classList.contains("open") ? phoneOf(all[at]) : null; // the phone one presses is the one that comes closer
   const change = () => {
     if (viewer.open) viewer.close();
     magazine?.remove();
@@ -312,7 +313,7 @@ function open(part, first = false, work = false) {
         running = () => { demo.end(); back(); clear?.(); };
       }
       if (part === "inkmation") { const rest = Eye(piece.querySelector(".shots"), viewer), dry = Ink(), clear = quiet.matches ? () => {} : Curtain(piece.querySelector("img[width], .shots img")); running = () => { rest(); dry(); clear(); }; }
-      if (part === "rove") { const rest = Line(from), back = Prop(part, viewer), clear = quiet.matches ? () => {} : Splash(piece, piece.querySelector(".long img")); running = () => { rest(); back(); clear(); }; }
+      if (part === "rove") { const rest = Line(from), back = Prop(part, viewer), clear = quiet.matches ? () => {} : Handset(piece, piece.querySelector(".long img"), held); running = () => { rest(); back(); clear(); }; }
       if (part === "amplify") running = Prop(part, viewer);
       if (pages) magazine = new Magazine(pages, PAGES, name, ease);
     }
