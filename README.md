@@ -13,3 +13,5 @@ The portfolio of Vivek. Plain HTML, CSS and JavaScript: open `index.html` throug
 `wall.js` and `wall.css` make the last panel and its page `#wall`, which is in the bar at the top: every piece from all projects, listed in `data.js`, with small pictures in `p/`. The folders `rybbon`, `amplify`, `inkmation`, `ardent`, `rove`, `everything` and `about` only lead older links to the right page.
 
 `ardent.js` and `ardent.css` hold what only Ardent Club has: its slide, its page and what moves on it. Its pictures are in `g/`.
+
+`tools.js` and `tools.css` make the tools on the page about the designer work: pressed, each opens a small one of its kind. They can take pictures from the Wall, listed in `data.js`.
