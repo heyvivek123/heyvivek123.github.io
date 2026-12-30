@@ -114,7 +114,8 @@ const Play = (() => {
 
   /* Stickers: those of Inkmation, to be picked up, thrown and piled. Each is a ball to the others. */
   const PACK = ["desk", "eye", "busy", "tetrix", "ears", "club", "drawer", "s04", "s11", "zizi"];
-  function stickers(stage, bar, { button, on, cell, hold, told }) {
+  function stickers(stage, bar, { button, on, cell, hold, told, piece }) {
+    const maker = piece.querySelector(".maker"), done = new AbortController(); Maker(maker, done.signal, calm.matches); // the same as on the page of Inkmation, see ink.js
     let W = stage.clientWidth, H = stage.clientHeight, falls = true, next = 0, top = 0; const all = [], size = () => clamp(Math.sqrt(W * H) * .2, 84, 190);
     const show = (s) => { s.node.style.transform = `translate(${s.x.toFixed(1)}px, ${s.y.toFixed(1)}px) translate(-50%, -50%) rotate(${s.a.toFixed(3)}rad)`; };
     function add(x = W * (.15 + Math.random() * .7), y = -size()) {
@@ -147,16 +148,16 @@ const Play = (() => {
     });
     let rest = 0; const wake = () => { rest = 0; life.wake(); }, wake0 = life.wake; life.wake = () => { rest = 0; wake0(); };
     const float = button("Float", () => { falls = !falls; on(float, !falls); if (!falls) for (const s of all) { s.vx += (Math.random() - .5) * 260; s.vy -= 60 + Math.random() * 260; s.va += (Math.random() - .5) * 1.6; } wake(); }); on(float, false);
-    bar.append(cell("tl-words", button("Add one", () => add()), button("Shake", () => { for (const s of all) { s.vx += (Math.random() - .5) * 1500; s.vy -= 500 + Math.random() * 900; s.va += (Math.random() - .5) * 9; } wake(); }), float), cell("tl-end", button("Clear", () => { for (const s of all) s.node.remove(); all.length = 0; })));
+    bar.append(cell("tl-words", button("Add one", () => add()), button("Shake", () => { for (const s of all) { s.vx += (Math.random() - .5) * 1500; s.vy -= 500 + Math.random() * 900; s.va += (Math.random() - .5) * 9; } wake(); }), float), cell("tl-end", button("Make your own", () => maker.previousElementSibling.scrollIntoView({ behavior: calm.matches ? "auto" : "smooth" })), button("Clear", () => { for (const s of all) s.node.remove(); all.length = 0; })));
     const seen = new ResizeObserver(() => { W = stage.clientWidth; H = stage.clientHeight; wake(); }); seen.observe(stage);
     const later = []; for (let i = 0; i < (W < 600 ? 8 : 12); i++) if (calm.matches) add(undefined, H * .5); else later.push(setTimeout(add, 150 + i * 170));
-    return () => { later.forEach(clearTimeout); seen.disconnect(); life.end(); };
+    return () => { done.abort(); later.forEach(clearTimeout); seen.disconnect(); life.end(); };
   }
 
   const TOYS = {
     putt: { name: "Putt", about: "Five holes with the ball of Ardent Club.", tip: "", make: putt, view: '<i class="tv-hole"></i><i class="tv-flag"></i><img class="tv-ball" src="g/ball-small.webp" alt="">' },
     letters: { name: "Letters", about: "Turn a picture into small signs. Yours stays in your browser.", tip: "", make: letters, view: "<canvas></canvas>" },
-    stickers: { name: "Stickers", about: "Pick up the stickers of Inkmation and throw them.", tip: "Pick one up and throw it.", make: stickers, view: [["desk", 24, 66, -8], ["eye", 44, 40, 7], ["club", 71, 72, 10], ["busy", 58, 68, -4], ["tetrix", 81, 42, 9], ["ears", 21, 32, -12]].map(([f, x, y, r]) => `<img src="k/${f}.webp" alt="" style="left:${x}%;top:${y}%;--r:${r}deg">`).join("") },
+    stickers: { name: "Stickers", about: "Throw the stickers of Inkmation, or make your own.", tip: "Pick one up and throw it.", make: stickers, more: () => '<div class="part"><h2>Make your own</h2><p>Put the stickers on a card, write your name, and save it as a picture.</p></div>' + Inkmation.maker(), view: [["desk", 24, 66, -8], ["eye", 44, 40, 7], ["club", 71, 72, 10], ["busy", 58, 68, -4], ["tetrix", 81, 42, 9], ["ears", 21, 32, -12]].map(([f, x, y, r]) => `<img src="k/${f}.webp" alt="" style="left:${x}%;top:${y}%;--r:${r}deg">`).join("") },
   };
   const PILE = [["w/scenes-dark", 18, 31, 26, -5], ["k/p0", 43, 31, 14, 4], ["t/home", 60, 31, 9, -5], ["m/0", 81, 31, 15, 5], ["w/orbs", 20, 77, 21, 4], ["g/signs", 50, 77, 21, -4], ["t/route", 80, 77, 21, 3]];
   const views = () => `<div class="toy-view tv-wall">${PILE.map(([f, x, y, w, r]) => { const p = PIECES.find((q) => q.f === f) || { w: 984, h: 640 }; return `<img data-f="${f}" src="p/${f.replace("/", "-")}.webp" width="${p.w}" height="${p.h}" alt="" style="left:${x}%;top:${y}%;width:${w}%;--r:${r}deg">`; }).join("")}</div>`;
@@ -164,7 +165,7 @@ const Play = (() => {
   /** What the pages start with. */
   const page = (n) => n === "play"
     ? `<header><h1>Play</h1></header><div class="toys">${tile("wall", "Wall", `${Wall.many} pieces from five projects.`, views())}${Object.entries(TOYS).map(([k, t]) => tile(k, t.name, t.about, `<div class="toy-view tv-${k}">${t.view}</div>`)).join("")}</div>`
-    : `<header>${BACK}<h1>${TOYS[n].name}</h1><p>${TOYS[n].about}</p></header><div class="tl-desk toy-desk toy-${n}"><div class="tl-in"></div></div>`;
+    : `<header>${BACK}<h1>${TOYS[n].name}</h1><p>${TOYS[n].about}</p></header><div class="tl-desk toy-desk toy-${n}"><div class="tl-in"></div></div>${TOYS[n].more?.() || ""}`;
   /** Makes the page live. Gives back what ends it. */
   function open(piece, n) {
     if (n === "play") {
@@ -172,7 +173,7 @@ const Play = (() => {
       link.addEventListener("pointermove", (e) => { if (e.pointerType === "mouse") film.over(e); }); link.addEventListener("pointerleave", film.away);
       return film.end;
     }
-    const { stage, bar, told } = Tools.kit.sheet(TOYS[n].tip); piece.querySelector(".tl-in").append(stage, bar); return TOYS[n].make(stage, bar, { ...Tools.kit, told });
+    const { stage, bar, told } = Tools.kit.sheet(TOYS[n].tip); piece.querySelector(".tl-in").append(stage, bar); return TOYS[n].make(stage, bar, { ...Tools.kit, told, piece });
   }
   return { names: ["play", ...Object.keys(TOYS)], has: (n) => n === "play" || n === "wall" || n in TOYS, about: (n) => (n === "play" ? { name: "Play", about: `Small things to play with, and a wall of ${Wall.many} pieces.` } : TOYS[n]), page, open, back: BACK };
 })();

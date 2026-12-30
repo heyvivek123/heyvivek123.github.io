@@ -40,7 +40,7 @@ const Inkmation = (() => {
     part("The event", "24 and 25 January 2026, at Collative in Saket."),
     `<div class="event">${EVENT.map((row) => `<div>${row.map(([n, about]) => large(pic(n, about)).replace("<button", `<button style="--as: ${(SIZE[n][0] / SIZE[n][1]).toFixed(3)}" data-n="${n}"`)).join("")}</div>`).join("")}</div>`,
   ];
-  return Object.assign(page, { KIT, WIDE, SIZE, LETTERS, INKS });
+  return Object.assign(page, { maker, KIT, WIDE, SIZE, LETTERS, INKS });
 })();
 
 /** Its parts move once as they come into sight, and the stickers can be moved about. */
