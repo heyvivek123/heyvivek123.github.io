@@ -65,7 +65,7 @@ Parts.me = (piece) => {
 
   // Until its turn each part is hidden, but has its place.
   const hide = (nodes) => nodes.forEach((node) => { node.style.visibility = "hidden"; });
-  const ask = one(".ask"), portrait = one(".portrait"), kit = one(".kit"), song = one(".music iframe"), names = all(".skills li button"), marks = all(".skills > :is(b, i, small)");
+  const ask = one(".ask"), portrait = one(".portrait"), kit = one(".kit"), song = one(".music iframe"), names = all(".skills li > span"), marks = all(".skills > :is(b, i, small)");
   for (const who of all(".when span")) who.replaceChildren(el("b", { textContent: who.firstChild.textContent }), who.lastChild);
   const ruled = all(".lists section, .skills, .likes, .tools, .music");
   ruled.forEach((part) => part.classList.add("me-unruled"));
