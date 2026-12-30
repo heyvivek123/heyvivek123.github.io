@@ -4,7 +4,7 @@
 function Deck(menu, live, current, home) {
   const row = menu.querySelector(".shelf"), cards = [...row.children], boxes = cards.map((c) => c.firstElementChild), calm = matchMedia("(prefers-reduced-motion: reduce)"), mouse = matchMedia("(hover: hover)");
   const part = (v) => Math.min(1, Math.max(0, v)), between = (a, b, k) => a + (b - a) * k;
-  let now = 0, frame = 0, set = null, aim = null, gliding = 0; // how far it is open, from 0 to 1
+  let now = 0, frame = 0, set = null, aim = null, gliding = 0, ending = null; // how far it is open, from 0 to 1
 
   /** Softly off, and then a long way to its rest: cubic-bezier(.3, 0, .1, 1), as everywhere on the site */
   const rush = (x) => {
@@ -59,9 +59,10 @@ function Deck(menu, live, current, home) {
       now = t === 1 ? to : between(from, to, rush(t));
       draw(now);
       if (t < 1) { frame = requestAnimationFrame(step); return; }
-      frame = 0;
+      frame = 0; ending = null;
       done?.();
     };
+    ending = done;
     if (calm.matches) step(began); else { draw(now); frame = requestAnimationFrame(step); }
   };
 
@@ -85,7 +86,7 @@ function Deck(menu, live, current, home) {
     e.preventDefault();
     row.scrollLeft += (e.deltaMode ? 16 : 1) * e.deltaY;
   }, { passive: false });
-  addEventListener("resize", () => { if (!set) return; const open = menu.classList.contains("shut") ? 0 : 1; cancelAnimationFrame(frame); now = open; measure(); if (open) draw(1); else clear(); });
+  addEventListener("resize", () => { if (!set) return; const open = menu.classList.contains("shut") ? 0 : 1; cancelAnimationFrame(frame); now = open; measure(); if (open) draw(1); else clear(); const done = ending; ending = null; done?.(); }); // a window that changes its size meanwhile ends the way at once
 
   return {
     open(done) { if (!now) measure(); go(1, 850, done); },
