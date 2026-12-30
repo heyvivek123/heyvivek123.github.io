@@ -21,33 +21,33 @@ const HINT = '<p class="hint">Press a picture to see it larger</p>'; // on a pho
 const long = (from, wide, pieces, first = 0) => `<div class="long">${pieces.map(([about, high], i) => large(`<img src="${from}/${first + i}.webp" width="${wide}" height="${high}" loading="lazy" decoding="async" alt="${about}">`)).join("")}</div>`;
 // The pages of Rybbon that one can go through, and what is said about each.
 const TOUR = {
-  desk: "Place each screen as it stands on your desk. Move the laptop to the other side, and the cursor crosses there.",
-  files: "Drop files or a whole folder on a computer. They arrive in its Downloads folder.",
-  sound: "Hear your PC through the MacBook’s earphones, or the other way round.",
-  camera: "Use the MacBook’s camera in a call on Windows. It is only on while a program uses it.",
-  scenes: "Set where sound and the microphone go for calls, work and films, in one press.",
+  desk: "Move the laptop to the other side, and the cursor crosses there.",
+  files: "Drop files or a folder in the ring. They arrive in Downloads.",
+  sound: "Hear your PC through the MacBook’s earphones, or the reverse.",
+  camera: "Use the MacBook’s camera in a call on Windows.",
+  scenes: "Set sound and microphone for a call in one press.",
 };
 // On its page each project has its own logo for a title, drawn after its artwork, in its own colours. All are of one height; this is how wide each is for it.
 const LOGOS = { rybbon: 257 / 98, amplify: 600 / 242, inkmation: 600 / 189, rove: 600 / 177, ardent: 1288 / 262 };
 const logo = (n) => `<span class="said">${WORK[n].name}</span><span class="word"><span><img src="l/${n}.svg" alt="" style="aspect-ratio:${LOGOS[n].toFixed(3)}"></span></span>`;
 const WORK = {
-  rybbon: { name: "Rybbon", facts: { Role: "Idea, design, motion and website", For: "Mac and Windows", Now: "Free and live", Year: "2026" }, kinds: ["Motion", "Visual", "Product"], short: "One mouse and keyboard for your Mac and PC. Sound, camera and files cross over too.", about: "One mouse and keyboard for your Mac and PC. Sound, camera, files and whole screens cross over too.", link: '<a href="https://rybbon.app" target="_blank" rel="noopener">rybbon.app</a>', shots: [
+  rybbon: { name: "Rybbon", facts: { Role: "Idea, design, motion and website", For: "Mac and Windows", Now: "Free and live", Year: "2026" }, kinds: ["Motion", "Visual", "Product"], short: "One mouse and keyboard for your Mac and PC. Sound, camera and files cross over too.", about: "One mouse and keyboard for your Mac and PC. Sound, camera and files cross over too.", link: '<a href="https://rybbon.app" target="_blank" rel="noopener">rybbon.app</a>', shots: [
     '<div data-part="desks"></div>',
     `<p class="hook">Two computers on one desk, acting like strangers.</p>`,
-    idea("My PC and MacBook shared nothing. Each fix was one more tool and one more hassle, and sound never worked for both. So I made one app.", "Each computer is an orb with its own colour, so you see at a glance where sound or camera goes.", "A free app for Mac and Windows. Sound follows the earphones to the computer you plug them into."),
+    idea("My PC and MacBook shared nothing, and every fix was one more hassle. So I made one app.", "Each computer is an orb, so you see at a glance where sound goes.", "A free app. Sound even follows your earphones when you plug them in elsewhere."),
     part("Try the app", TOUR.desk),
     `<div class="tour"><div class="hold"><div class="tabs">${Object.keys(TOUR).map((page) => `<button data-page="${page}" aria-pressed="${page === "desk"}">${page}</button>`).join("")}</div><div class="window"></div></div></div>`,
-    part("Then and now", "It began as Sidestep, with flat cards of colour. In Rybbon they are orbs. Drag the line to compare."), '<div data-part="versions"></div>',
-    `<ol class="reasons"><li><h3>Files as orbs</h3><dl><div><dt>At first</dt><dd>A wide card to drop files on, with graphs and a list below.</dd></div><div><dt>Now</dt><dd>A ring where each file is an orb.</dd></div><div><dt>Why</dt><dd>One place shows what is waiting, on its way and done.</dd></div></dl></li><li><h3>One name for one action</h3><dl><div><dt>At first</dt><dd>Moving the cursor had five names, from Go there to Bring cursor back.</dd></div><div><dt>Now</dt><dd>Two names, used everywhere: Move cursor there and Bring cursor back.</dd></div><div><dt>Why</dt><dd>People should learn an action once.</dd></div></dl></li></ol>`,
-    part("User journey", "From installing it to the first call across two computers."), '<div class="journey" data-part="journey"></div>',
-    part("Features", "Files, sound, the camera and more. Drag or press to try."), `<ul class="feats">${[cell("Send files", "Files and folders go straight across your own network, and nothing is uploaded. Drag an orb into the ring, or press it.", "send", "wide"),
-      cell("Share sound", "Hear one computer through the other’s earphones. The microphone can cross too. Press the button to swap them.", "sound", ""),
-      cell("Share camera", "Use the MacBook’s camera in a call on Windows. While it is on, the two orbs melt into one.", "camera", ""),
-      cell("Switch scenes", "One press sets where sound and microphone go, for a call, work or a film. Three are ready, and you can add your own.", "scenes", "wide")].join("")}</ul><ul class="more" data-part="more"></ul>`,
-    part("Privacy", "Your computers talk to each other directly, and only to the ones you paired."), '<div data-part="vault"></div>',
-    part("Website", "rybbon.app lets you use each feature as you read. On a phone it has its own form, with the same orbs to press."), `<div class="show">${shot("website-dark", "The first screen of rybbon.app")}` +
+    part("Then and now", "From flat cards to orbs. Drag the line to compare."), '<div data-part="versions"></div>',
+    `<ol class="reasons"><li><h3>Files as orbs</h3><dl><div><dt>At first</dt><dd>A card, graphs and a list.</dd></div><div><dt>Now</dt><dd>One ring, an orb for each file.</dd></div><div><dt>Why</dt><dd>You see everything in one place.</dd></div></dl></li><li><h3>One name for one action</h3><dl><div><dt>At first</dt><dd>Five names for moving the cursor.</dd></div><div><dt>Now</dt><dd>Two, used everywhere.</dd></div><div><dt>Why</dt><dd>An action is learned once.</dd></div></dl></li></ol>`,
+    part("User journey", "From installing to the first call."), '<div class="journey" data-part="journey"></div>',
+    part("Features", "Drag or press to try."), `<ul class="feats">${[cell("Send files", "Straight across your own network. Nothing is uploaded.", "send", "wide"),
+      cell("Share sound", "One pair of earphones and one microphone for both.", "sound", ""),
+      cell("Share camera", "The MacBook’s camera, in a call on Windows.", "camera", ""),
+      cell("Switch scenes", "Sound and microphone set for a call, work or a film.", "scenes", "wide")].join("")}</ul><ul class="more" data-part="more"></ul>`,
+    part("Privacy", "Only the computers you paired can connect."), '<div data-part="vault"></div>',
+    part("Website", "Try each feature as you read, on a computer or a phone."), `<div class="show">${shot("website-dark", "The first screen of rybbon.app")}` +
     `<div class="phones">${["The website on a phone", "Sending files, on a phone", "Sharing sound, on a phone"].map((about, i) => `<div class="phone"><img src="w/phone-${i}.webp" alt="${about}"></div>`).join("")}</div></div>`,
-    part("Design system", "The app and the website share one set of colours, text, space and parts, kept in Figma."), '<div class="system" data-part="system"></div>'] },
+    part("Design system", "One set of parts for the app and the website, kept in Figma."), '<div class="system" data-part="system"></div>'] },
   amplify: { name: "Amplify", facts: { Role: "Everything: concept, trends, writing, layouts and cover", Year: "November 2025" }, kinds: ["Motion", "Visual"], short: "A trend forecast magazine for spring and summer 2027, about dressing loud.", about: "A trend forecast magazine for spring and summer 2027, about dressing loud. Drag or press a page to turn it, or scroll down to see them all.", shots: ['<div class="mag"></div>', idea("A trend forecasting project: what will people wear in spring and summer 2027? My answer is maximalism.", "The magazine is as loud as the clothes in it, with whole pages of red, blue and yellow and large script titles.", "Four trends, each followed from its prints to its silhouettes, textures and fabrics."), HINT, ...Trends(["Cover and contents", "Creative imagination", "Floral frenzy", "Botanical garden silhouettes", "Texture garden", "Fabric finds", "Hyper color pop", "Color riot", "Chromatic sculptures", "Tactile chromatics", "Fabrics for hyper color pop", "Dreamform exaggerations", "Abstract prints", "Abstracted contours", "Surreal fabric and unreal surfaces", "Jungle chaos", "Wild silhouettes", "Jungle fabric and untamed textures"]
     .map((about, i) => `<figure class="sheet">${large(`<img src="a/${i}.webp" width="2400" height="1697" loading="lazy" decoding="async" alt="${about}">`)}</figure>`))] },
   inkmation: { name: "Inkmation", facts: { Role: "Event branding", With: "Kunal Kachwaha", At: "Tetrix", Year: "2026" }, kinds: ["Visual"], short: "Branding for a creative event about illustration, animation and visual storytelling.", about: "Branding for a creative event about illustration, animation and visual storytelling. It grew from one idea: every great story begins with a single stroke of ink.", shots: [HINT, shot("../k/cover", "The Inkmation logo over a wall of drawings"), told("The idea", { Challenge: "Give an illustration and animation event one visual voice across every touchpoint.", Outcome: "A logo, mascot, event graphics, merch and promotions that all start from a single stroke of ink." }), ...Inkmation(part, large)] },

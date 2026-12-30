@@ -335,17 +335,17 @@ function camera(place) {
 
 /** The smaller ones: a drawing, what it is and what it does. */
 const MORE = [
-  ["Second screen", "The MacBook becomes another screen of the PC, or the PC’s monitor one of the MacBook.",
+  ["Second screen", "Use the MacBook as a screen of the PC, or the reverse.",
     '<svg class="figure" viewBox="0 0 400 220" aria-hidden="true"><rect x="1" y="1" width="192" height="168" rx="24" pathLength="1"/><path d="M97 169v50M57 219h80" pathLength="1"/><rect x="207" y="1" width="192" height="168" rx="24" pathLength="1"/><path d="M303 169v50M263 219h80" pathLength="1"/><path d="M193 53h-54a14 14 0 0 0-14 14v36a14 14 0 0 0 14 14h54" pathLength="1"/><path d="M207 53h54a14 14 0 0 1 14 14v36a14 14 0 0 1-14 14h-54" pathLength="1"/><circle class="lit" cx="275" cy="85" r="8"/></svg>'],
-  ["See the other screen", "Watch the other computer in a small window that stays in front while you work.",
+  ["See the other screen", "Watch it in a small window while you work.",
     '<svg class="figure" viewBox="0 0 400 220" aria-hidden="true"><rect x="1" y="1" width="398" height="218" rx="24" pathLength="1"/><rect x="215" y="99" width="160" height="96" rx="16" pathLength="1"/><path d="M283 131l0 30 8-7 5 11 6-3-5-10 11 0z" pathLength="1"/><circle class="lit" cx="237" cy="121" r="6"/></svg>'],
-  ["Copy and paste", "Text and images copied on one computer paste on the other. The last ones stay in a list.",
+  ["Copy and paste", "Copy on one, paste on the other.",
     '<svg class="figure" viewBox="0 0 400 220" aria-hidden="true"><rect x="1" y="1" width="170" height="140" rx="24" pathLength="1"/><rect x="229" y="1" width="170" height="140" rx="24" pathLength="1"/><path d="M33 39h106M33 103h62" opacity=".6" pathLength="1"/><path d="M261 39h74" opacity=".6" pathLength="1"/><path d="M184 71h32M206 61l10 10-10 10" pathLength="1"/><g class="caret"><path d="M357 60v22" pathLength="1"/></g><g class="key"><rect x="62" y="171" width="48" height="48" rx="14" pathLength="1"/><path d="M93 189a9.5 9.5 0 1 0 0 12" pathLength="1"/></g><g class="key"><rect x="290" y="171" width="48" height="48" rx="14" pathLength="1"/><path d="M306 187l8 17 8-17" pathLength="1"/></g><rect class="lit" x="33" y="65" width="82" height="12" rx="6"/><rect class="lit pasted" x="261" y="65" width="82" height="12" rx="6"/></svg>'],
-  ["Quick panel", "One click in the menu bar of a Mac, or by the clock on Windows, opens your scenes and switches.",
+  ["Quick panel", "Scenes and switches, one click away.",
     '<svg class="figure" viewBox="0 0 400 220" aria-hidden="true"><rect x="1" y="1" width="398" height="218" rx="24" pathLength="1"/><rect x="25" y="25" width="169" height="72" rx="16" pathLength="1"/><rect x="206" y="25" width="169" height="72" rx="16" pathLength="1"/><path d="M27 137h130" pathLength="1"/><rect x="327" y="124" width="48" height="26" rx="13" pathLength="1"/><path d="M27 182h180" pathLength="1"/><rect x="327" y="169" width="48" height="26" rx="13" opacity=".55" pathLength="1"/><circle class="lit" cx="362" cy="137" r="8"/></svg>'],
-  ["Cursor lock", "Keeps the cursor on one computer, for example in a game. Ctrl+Alt+Esc always brings it back.",
+  ["Cursor lock", "Keeps the cursor on one computer in a game.",
     '<svg class="figure" viewBox="0 0 400 220" aria-hidden="true"><rect x="1" y="1" width="398" height="218" rx="24" pathLength="1"/><circle cx="200" cy="110" r="32" pathLength="1"/><circle cx="200" cy="110" r="58" opacity=".6" pathLength="1"/><circle class="dashed" cx="200" cy="110" r="84"/><circle class="lit" cx="200" cy="110" r="11"/></svg>'],
-  ["Low power", "Stops the animations and live graphs on a low battery or at set times. Mouse, sound and files go on.",
+  ["Low power", "Rests the animations on a low battery.",
     '<svg class="figure" viewBox="0 0 400 220" aria-hidden="true"><rect x="1" y="21" width="358" height="178" rx="40" pathLength="1"/><path d="M385 82v56" pathLength="1"/><rect x="31" y="51" width="298" height="118" rx="18" opacity=".6" pathLength="1"/><rect class="lit" x="47" y="67" width="52" height="86" rx="10"/></svg>']];
 
 /* The way of somebody who uses Rybbon for the first time. A chapter is [name, colours]; a step is [what, more, turn], where a turn is
@@ -353,22 +353,19 @@ const MORE = [
 const WAY = [
   ["Connect", "teal"],
   ["Install Rybbon", "on both computers"],
-  ["Which computer is this?", "the one with the mouse, or the other"],
-  ["Add computer", "it shows a code of six digits", ["After 5 minutes", "The code expires", "add it again for a new one", true]],
-  ["Pick the computer", "the other one finds it nearby", ["Not found", "Enter its address", "it stands under the code"]],
-  ["Enter the code", "once, and never again", ["Not right", "Check the code", "and try again", true]],
-  ["Arrange the desk", "drag the screens as they stand on yours"],
+  ["Add computer", "it shows a code"],
+  ["Pick the computer", "", ["Not found", "Enter its address", ""]],
+  ["Enter the code", "only once", ["Not right", "Try again", "", true]],
+  ["Arrange the desk", ""],
   ["Cross over", "lagoon"],
-  ["Push against the edge", "a light runs along that side", ["In a game", "Lock the cursor", "Ctrl Alt 0"]],
-  ["You are on the other one", "and the keyboard came along", ["Lost it?", "Bring it back", "Ctrl Alt Esc", true]],
+  ["Push against the edge", "", ["In a game", "Lock the cursor", ""]],
+  ["You are on the other one", "", ["Lost it?", "Bring it back", "Ctrl Alt Esc", true]],
   ["Share", "ember"],
-  ["Drop a file", "it arrives in Downloads", ["Bad moment", "Pause it", "and go on later", true]],
-  ["Copy here, paste there", "text or an image"],
-  ["Share the sound", "hear one computer on the other", ["Earphones in", "The sound follows", "to where you plug them in"]],
+  ["Drop a file", "", ["Bad moment", "Pause it", "", true]],
+  ["Share the sound", "", ["Earphones in", "The sound follows", ""]],
   ["Take a call", "pink"],
-  ["Turn on a scene", "sound and microphone in one press"],
-  ["Share the camera", "the MacBook’s, in a call on Windows", ["Not listed", "Reopen the program", "then choose Rybbon Camera", true]],
-  ["Turn the scene off", "all goes back to how it was"],
+  ["Turn on a scene", ""],
+  ["Share the camera", ""],
 ];
 const FLAT = matchMedia("(max-width: 665px)");
 let leave = null; // stops the journey of the page that is open
@@ -377,7 +374,7 @@ let leave = null; // stops the journey of the page that is open
     all of it is in sight. */
 function journey(place) {
   let up = false;
-  const text = (what, more) => `<b>${what}</b><span>${more}</span>`;
+  const text = (what, more) => `<b>${what}</b>${more ? `<span>${more}</span>` : ""}`;
   place.innerHTML = `<div class="path"><ol class="way">${WAY.map(([what, more, turn]) => {
     if (more in ORBS) return `<li class="chapter"><i class="place"></i><b>${what}</b></li>`;
     if (turn) up = !up;

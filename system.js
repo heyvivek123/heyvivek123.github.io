@@ -21,8 +21,8 @@ const choose = (kind, names, draw) => `<div class="${kind}" data-choose>${each(n
 
 return (place) => {
   place.innerHTML = `<div class="sign"><svg viewBox="0 0 257 98" role="img" aria-label="rybbon">${each(LOGO, (d) => `<path d="${d}" pathLength="1"/>`)}</svg></div>`
-    + chapter("Colour", "One set of names with two modes. Switch the mode, and all of this section follows.", `<div class="modes" data-modes><button type="button" aria-pressed="true">Dark</button><button type="button" aria-pressed="false">Light</button></div><div class="bands">${each([["Surface", 0, 6], ["Text", 6, 14], ["Action, accent and line", 14, 20]], ([title, from, to]) => `<div><h4>${title}</h4><ul>${each(COLOURS.slice(from, to), ([name], i) => `<li class="${i ? "" : "wide"}"><button type="button"><span><b>${name.split("/")[1]}</b><small></small></span></button></li>`)}</ul></div>`)}</div>`)
-    + chapter("Orbs", "Each gradient as a ball that drifts slowly. It ripples when it is pressed or when sound goes through it.", '<ul class="orbs"></ul>')
+    + chapter("Colour", "Two modes. Switch, and this section follows.", `<div class="modes" data-modes><button type="button" aria-pressed="true">Dark</button><button type="button" aria-pressed="false">Light</button></div><div class="bands">${each([["Surface", 0, 6], ["Text", 6, 14], ["Action, accent and line", 14, 20]], ([title, from, to]) => `<div><h4>${title}</h4><ul>${each(COLOURS.slice(from, to), ([name], i) => `<li class="${i ? "" : "wide"}"><button type="button"><span><b>${name.split("/")[1]}</b><small></small></span></button></li>`)}</ul></div>`)}</div>`)
+    + chapter("Orbs", "They drift slowly, and ripple when pressed.", '<ul class="orbs"></ul>')
     + '<button type="button" class="whole" aria-expanded="false">Show all of it</button><div class="rest" hidden>'
     + chapter("Components", "The parts the app is made of. Switches, rows and tabs can be tried.", `<ul class="parts">${
       one("Button", "40 px high. One main button per page.", '<div class="row"><button type="button" class="strong">Send</button><button type="button" class="white">Cancel</button><button type="button" class="danger">Remove</button></div>')
