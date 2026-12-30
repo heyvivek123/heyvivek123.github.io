@@ -16,7 +16,13 @@ const Inkmation = (() => {
     [["ec", "Stamps and ink pads on a table"], ["eg", "The doodle board in the shape of a cat, full of drawings and notes"], ["ee", "The figurine of Zizi"], ["ed", "Drawing at a table, with the passes around the neck"]], [["ea", "Four people together, three of them holding drawings"], ["eb", "The team on the stage, behind the logo"]]];
   const pic = (n, about, more = "") => `<img src="k/${n}.${/^logo/.test(n) ? "svg" : "webp"}" width="${SIZE[n][0]}" height="${SIZE[n][1]}" loading="lazy" decoding="async" alt="${about}"${more}>`;
   const who = (n, name, about) => `<li><div class="plinth">${pic(n, name)}</div><h3>${name}</h3><p>${about}</p></li>`;
-  return (part, large) => [
+  const KIT = STICKERS.flat(), shot = (n, about, more) => pic(n, about, ` draggable="false"${more || ""}`);
+  const maker = () => `<div class="maker"><div class="mk-card"><div class="mk-sheet"><img class="mk-logo" alt=""></div><div class="mk-tools" hidden><button class="mk-off" type="button" aria-label="Take it off"></button><button class="mk-turn" type="button" aria-label="Turn and resize"></button></div></div>
+    <div class="mk-side"><label class="mk-name"><span>Your name</span><input type="text" maxlength="14" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Write it here"></label>
+    <div class="mk-inks" role="group" aria-label="Colour of the card">${INKS.map(([name, hex]) => `<button type="button" aria-label="${name}" style="--ink: ${hex}"></button>`).join("")}</div>
+    <div class="mk-tray">${KIT.map(([n, , about]) => `<button type="button" aria-label="${about}">${shot(n, "")}</button>`).join("")}</div>
+    <div class="mk-do"><button type="button" class="mk-new">Start over</button><button type="button" class="mk-save">Save picture</button></div></div></div>`;
+  const page = (part, large) => [
     part("Identity", "The logo in a wide and a tall form, six colours, and the typeface Armfight."),
     `<div class="inkbrand"><ul class="marks"><li>${pic("logo-a", "The logo in one line")}</li><li>${pic("logo-b", "The logo in three lines")}</li><li>${pic("logo-c", "The logo in rusty brown")}</li></ul>
     <ul class="inks">${INKS.map(([name, hex, use]) => `<li style="--ink: ${hex}"${/^#[FE5]/.test(hex) ? "" : ' class="deep"'}><small>${use}</small><b>${name}</b><span>${hex}</span></li>`).join("")}</ul>
@@ -29,9 +35,12 @@ const Inkmation = (() => {
     `<ul class="passes">${PASSES.map(([n, role]) => `<li>${large(pic(n, `The pass for ${role === "VIP" ? "a VIP" : role === "Exhibitor" ? "an exhibitor" : `a ${role.toLowerCase()}`}`))}</li>`).join("")}</ul>`,
     part("Stickers", 'Eighteen, with Zizi, Chrome and the Tetrix logo.<span class="grab"> Pick one up and move it.</span>'),
     `<div class="stickers">${STICKERS.map((row) => `<div>${row.map(([n, lean, about]) => pic(n, about, ` draggable="false" style="--wide: ${WIDE[n]}; --lean: ${lean}deg"`)).join("")}</div>`).join("")}</div>`,
+    part("Make your own", "Put the stickers on a card, write your name, and save it as a picture."),
+    maker(),
     part("The event", "24 and 25 January 2026, at Collative in Saket."),
     `<div class="event">${EVENT.map((row) => `<div>${row.map(([n, about]) => large(pic(n, about)).replace("<button", `<button style="--as: ${(SIZE[n][0] / SIZE[n][1]).toFixed(3)}" data-n="${n}"`)).join("")}</div>`).join("")}</div>`,
   ];
+  return Object.assign(page, { KIT, WIDE, SIZE, LETTERS, INKS });
 })();
 
 /** Its parts move once as they come into sight, and the stickers can be moved about. */
@@ -82,6 +91,7 @@ Parts.stick = (piece) => {
     const soon = () => { frame ||= requestAnimationFrame(lie); };
     addEventListener("scroll", soon, { signal, passive: true }); addEventListener("resize", soon, { signal }); lie();
   }
+  Maker(piece.querySelector(".maker"), signal, still);
   // With a mouse a sticker follows the hand, leans the way it is moved, and glides on a little when let go. It stays inside.
   const box = piece.querySelector(".stickers"); let top = 1;
   box.addEventListener("pointerdown", (e) => {
@@ -109,3 +119,186 @@ Parts.stick = (piece) => {
     on("pointerup", drop); on("pointercancel", drop);
   }, { signal });
 };
+
+/** The card one makes with the stickers. Places are kept as shares of the card, so that the picture is the same as what one sees. */
+const Maker = (() => {
+  const { KIT, WIDE, SIZE, LETTERS, INKS } = Inkmation, TAG = "s08", RATIO = 1.25; // the sticker that takes the name, and how high the card is for its width
+  const fresh = () => ({ ink: 0, name: "", list: [{ n: TAG, x: .5, y: .46, wide: .62, turn: -5, z: 1 }] });
+  let kept = fresh(), glyphs = null; // what one made stays while the site is open
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), light = (i) => i === 2 || i === 5, logo = (i) => `k/logo-${light(i) ? "c" : "a"}.svg`;
+  const NS = "http://www.w3.org/2000/svg", BOX = { x: 96, y: 226, w: 542, h: 182 }; // where the name goes on its sticker
+
+  /** The bold letters of Armfight. In the drawing each lies beside its thin one, which is left out. */
+  function letters() {
+    if (glyphs) return glyphs;
+    const svg = document.createElementNS(NS, "svg"), path = document.createElementNS(NS, "path"); glyphs = {};
+    svg.style.cssText = "position: absolute; width: 0; height: 0; visibility: hidden"; svg.append(path); document.body.append(svg);
+    [..."ABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890?!#@."].forEach((sign, i) => {
+      const parts = LETTERS[i][4].split(/(?=M)/).map((d) => { path.setAttribute("d", d); const { x, width } = path.getBBox(); return { d, x, end: x + width }; }), [first] = parts, own = i > 25 ? parts : parts.filter((p) => p.x < first.end - 1);
+      const x = Math.min(...own.map((p) => p.x)); glyphs[sign] = { d: own.map((p) => p.d).join(""), x, wide: Math.max(...own.map((p) => p.end)) - x, foot: i < 14 ? 67 : i < 26 ? 192 : 318 };
+    });
+    svg.remove(); return glyphs;
+  }
+  /** The name as a list of what to draw, in the measures of the sticker. Signs that Armfight lacks make the whole name plain text. */
+  function written(name) {
+    const text = name.trim().replace(/\s+/g, " "); if (!text) return null;
+    const signs = [...text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase()], all = letters();
+    if (!signs.every((s) => s === " " || all[s])) return { text };
+    let at = 0; const set = signs.map((s) => { if (s === " ") { at += 24; return null; } const g = all[s], here = { d: g.d, x: at - g.x, y: -g.foot }; at += g.wide + 6; return here; }).filter(Boolean), wide = at - 6;
+    const size = Math.min(BOX.w / wide, BOX.h / 66, 2.3);
+    return { set, size, x: BOX.x + (BOX.w - wide * size) / 2, y: BOX.y + (BOX.h + 66 * size) / 2 };
+  }
+  function label(name) {
+    const svg = document.createElementNS(NS, "svg"), what = written(name); svg.setAttribute("viewBox", `0 0 ${SIZE[TAG].join(" ")}`); svg.setAttribute("aria-hidden", "true");
+    if (what?.set) svg.innerHTML = `<g transform="translate(${what.x} ${what.y}) scale(${what.size})">${what.set.map((g) => `<path transform="translate(${g.x} ${g.y})" d="${g.d}"/>`).join("")}</g>`;
+    else if (what) { const t = document.createElementNS(NS, "text"); t.textContent = what.text; t.setAttribute("x", BOX.x + BOX.w / 2); t.setAttribute("y", BOX.y + BOX.h / 2); t.setAttribute("font-size", plain(what.text)); svg.append(t); }
+    return svg;
+  }
+  const plain = (text) => Math.min(120, BOX.w / ([...text].length * .62));
+
+  return (root, signal, still) => {
+    const find = (what) => root.querySelector(what), card = find(".mk-card"), sheet = find(".mk-sheet"), tools = find(".mk-tools"), off = find(".mk-off"), turner = find(".mk-turn"), input = find("input"), inks = [...find(".mk-inks").children], tray = [...find(".mk-tray").children], save = find(".mk-save");
+    const on = (node, what, act, more) => node.addEventListener(what, act, { signal, ...more }), nodes = new Map(), flying = new Set();
+    let chosen = null, top = Math.max(1, ...kept.list.map((s) => s.z));
+
+    const put = (s) => { const node = nodes.get(s); Object.assign(node.style, { left: `${s.x * 100}%`, top: `${s.y * 100}%`, width: `${s.wide * 100}%`, zIndex: s.z, rotate: `${s.turn}deg` }); if (s === chosen) hold(); };
+    /** Its two handles, at the corners. They never leave the card, so that they can always be reached. */
+    function hold() {
+      tools.hidden = !chosen; if (!chosen) return;
+      const W = sheet.clientWidth, H = sheet.clientHeight, w = chosen.wide * W / 2, h = w * SIZE[chosen.n][1] / SIZE[chosen.n][0], a = chosen.turn * Math.PI / 180;
+      for (const [node, side] of [[off, -1], [turner, 1]]) node.style.translate = `${clamp(chosen.x * W + side * (w * Math.cos(a) - h * Math.sin(a)), 14, W - 14)}px ${clamp(chosen.y * H + side * (w * Math.sin(a) + h * Math.cos(a)), 14, H - 14)}px`;
+    }
+    function choose(s) { if (chosen !== s) { nodes.get(chosen)?.classList.remove("on"); chosen = s; nodes.get(s)?.classList.add("on"); } hold(); }
+    function make(s) {
+      const about = KIT.find(([n]) => n === s.n)[2], node = document.createElement("button"); node.type = "button"; node.className = "mk-one"; node.setAttribute("aria-label", `${about}. Move with the arrow keys, turn with R, resize with plus and minus, take off with Delete`);
+      node.innerHTML = `<img src="k/${s.n}.webp" width="${SIZE[s.n][0]}" height="${SIZE[s.n][1]}" alt="" draggable="false">`; if (s.n === TAG) node.append(label(kept.name));
+      nodes.set(s, node); sheet.append(node); put(s);
+      return node;
+    }
+    function drop(s) { const node = nodes.get(s); if (s === chosen) choose(null); nodes.delete(s); kept.list.splice(kept.list.indexOf(s), 1); if (still) return node.remove(); node.style.pointerEvents = "none"; node.animate([{ scale: 1, opacity: 1 }, { scale: .8, opacity: 0 }], { duration: 200, easing: "ease-out", fill: "forwards" }).finished.then(() => node.remove(), () => node.remove()); }
+    function paint() {
+      card.style.setProperty("--ink", INKS[kept.ink][1]); card.classList.toggle("deep", !light(kept.ink)); find(".mk-logo").src = logo(kept.ink);
+      inks.forEach((b, i) => b.setAttribute("aria-pressed", i === kept.ink));
+    }
+    const rename = () => { for (const [s, node] of nodes) if (s.n === TAG) node.lastChild.replaceWith(label(kept.name)); };
+    function open() { choose(null); nodes.forEach((n) => n.remove()); nodes.clear(); kept.list.forEach(make); input.value = kept.name; paint(); }
+
+    /** A copy above the page, for the way between the tray and the card. */
+    function copy(n, wide) {
+      const node = document.createElement("div"); node.className = "mk-fly"; node.innerHTML = `<img src="k/${n}.webp" alt="">`; if (n === TAG) node.append(label(kept.name));
+      node.style.width = `${wide}px`; node.style.height = `${wide * SIZE[n][1] / SIZE[n][0]}px`; document.body.append(node); flying.add(node); return node;
+    }
+    const seen = (img) => Math.min(img.clientWidth, img.clientHeight * img.getAttribute("width") / img.getAttribute("height")); // how wide a sticker is drawn in its cell
+    const spot = (x, y, turn, size) => `translate(${x}px, ${y}px) translate(-50%, -50%) rotate(${turn}deg) scale(${size})`;
+    const middle = (node) => { const r = node.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
+    const land = (fly) => { fly.remove(); flying.delete(fly); };
+    /** The freest place on the card. */
+    function room() {
+      let best = [.5, .4], far = -1;
+      for (const y of [.17, .4, .58, .73]) for (const x of [.24, .5, .76]) { const near = Math.min(9, ...kept.list.map((s) => Math.hypot(s.x - x, (s.y - y) * RATIO))); if (near > far + .001) { far = near; best = [x, y]; } }
+      return best;
+    }
+    async function add(i, from) {
+      const [n, lean] = KIT[i], [x, y] = room(), s = { n, x, y, wide: WIDE[n] / 1000, turn: lean * 1.6, z: ++top };
+      kept.list.push(s); const node = make(s), img = tray[i].firstElementChild;
+      if (!still && from !== "keys") {
+        const r = sheet.getBoundingClientRect(), wide = s.wide * r.width, fly = copy(n, wide), [a, b] = middle(img);
+        node.style.visibility = "hidden";
+        await fly.animate([{ transform: spot(a, b, 0, seen(img) / wide) }, { transform: spot(r.left + x * r.width, r.top + y * r.height, s.turn, 1) }], { duration: 620, easing: "cubic-bezier(.3, 0, .1, 1)", fill: "both" }).finished.catch(() => {});
+        node.style.visibility = ""; land(fly);
+      }
+      if (nodes.has(s) && !signal.aborted) choose(s);
+    }
+    let dragged = false;
+    tray.forEach((button, i) => {
+      const [n] = KIT[i], img = button.firstElementChild;
+      on(button, "click", (e) => { if (dragged) { dragged = false; return; } add(i, e.detail ? "" : "keys"); });
+      on(button, "pointerdown", (e) => {
+        dragged = false; if (e.pointerType === "touch" || e.button) return;
+        const done = new AbortController(), way = { signal: done.signal }, wide = WIDE[n] / 1000 * sheet.clientWidth, turn = KIT[i][1] * 1.6; let fly = null, x = e.clientX, y = e.clientY;
+        const small = seen(img) / wide, shift = middle(img).map((v, k) => v - [x, y][k]); let size = small, frame = 0, was = 0;
+        const step = (now) => { size = still ? 1 : Math.min(1, size + (now - (was || now)) / 220 * (1 - small)); was = now; const part = small < 1 ? (1 - size) / (1 - small) : 0; fly.style.transform = spot(x + shift[0] * part, y + shift[1] * part, turn * (1 - part), size); frame = size < 1 ? requestAnimationFrame(step) : 0; };
+        addEventListener("pointermove", (m) => { x = m.clientX; y = m.clientY; if (!fly && Math.hypot(x - e.clientX, y - e.clientY) > 5) { dragged = true; fly = copy(n, wide); choose(null); } if (fly && !frame) step(performance.now()); }, way);
+        const end = async (up) => {
+          done.abort(); cancelAnimationFrame(frame); if (!fly) return; setTimeout(() => { dragged = false; });
+          const r = sheet.getBoundingClientRect(), a = (x - r.left) / r.width, b = (y - r.top) / r.height;
+          if (up.type === "pointerup" && a > 0 && a < 1 && b > 0 && b < 1) { const s = { n, x: a, y: b, wide: WIDE[n] / 1000, turn, z: ++top }; kept.list.push(s); make(s); choose(s); return land(fly); }
+          const [c, d] = middle(img); if (!still) await fly.animate([{ transform: fly.style.transform }, { transform: spot(c, d, 0, small) }], { duration: 380, easing: "cubic-bezier(.3, 0, .1, 1)", fill: "both" }).finished.catch(() => {});
+          land(fly);
+        };
+        addEventListener("pointerup", end, way); addEventListener("pointercancel", end, way); signal.addEventListener("abort", () => done.abort(), way);
+      });
+    });
+
+    // One finger or the mouse moves a sticker, two fingers also turn and resize it.
+    const fingers = new Map(); let grip = null, held = null;
+    const start = () => { const p = [...fingers.values()]; grip = { p: p.map((q) => ({ ...q })), s: { ...held } }; };
+    const shape = (s, size, turn) => { const own = WIDE[s.n] / 1000; s.wide = clamp(size, own * .4, Math.max(own * 2.2, .7)); s.turn = turn; };
+    on(sheet, "pointerdown", (e) => {
+      const node = e.target.closest(".mk-one"); if (e.button) return;
+      if (!node && !(held && e.pointerType === "touch")) return choose(null);
+      if (fingers.size > 1) return;
+      if (!held) { held = [...nodes].find(([, one]) => one === node)[0]; if (held.z < top) held.z = ++top; choose(held); put(held); node.classList.add("inhand"); }
+      sheet.setPointerCapture(e.pointerId); fingers.set(e.pointerId, { x: e.clientX, y: e.clientY }); start();
+    });
+    on(sheet, "pointermove", (e) => {
+      if (!held || !fingers.has(e.pointerId)) return;
+      fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      const now = [...fingers.values()], { p, s } = grip, mid = (q, k) => q.reduce((sum, v) => sum + v[k], 0) / q.length;
+      held.x = clamp(s.x + (mid(now, "x") - mid(p, "x")) / sheet.clientWidth, .02, .98); held.y = clamp(s.y + (mid(now, "y") - mid(p, "y")) / sheet.clientHeight, .02, .98);
+      if (now.length > 1) { const span = (q) => [Math.hypot(q[1].x - q[0].x, q[1].y - q[0].y), Math.atan2(q[1].y - q[0].y, q[1].x - q[0].x)], [a, b] = span(p), [c, d] = span(now); shape(held, s.wide * c / Math.max(20, a), s.turn + (d - b) * 180 / Math.PI); }
+      put(held);
+    });
+    const up = (e) => { if (!fingers.delete(e.pointerId)) return; if (fingers.size) start(); else { nodes.get(held)?.classList.remove("inhand"); held = null; } };
+    on(sheet, "pointerup", up); on(sheet, "pointercancel", up);
+    on(sheet, "focusin", (e) => { const own = [...nodes].find(([, one]) => one === e.target); if (own && !held && e.target.matches(":focus-visible")) choose(own[0]); });
+    on(sheet, "keydown", (e) => {
+      const s = [...nodes].find(([, one]) => one === e.target)?.[0]; if (!s || e.metaKey || e.ctrlKey || e.altKey) return;
+      const move = { ArrowLeft: [-.02, 0], ArrowRight: [.02, 0], ArrowUp: [0, -.016], ArrowDown: [0, .016] }[e.key];
+      if (move) { s.x = clamp(s.x + move[0], .02, .98); s.y = clamp(s.y + move[1], .02, .98); } else if (e.key === "+" || e.key === "=") shape(s, s.wide * 1.08, s.turn); else if (e.key === "-") shape(s, s.wide / 1.08, s.turn); else if (/^r$/i.test(e.key)) s.turn += e.shiftKey ? -6 : 6;
+      else if (e.key === "Delete" || e.key === "Backspace") { e.preventDefault(); drop(s); return input.focus({ preventScroll: true }); } else return;
+      e.preventDefault(); e.stopPropagation(); choose(s); put(s);
+    });
+    on(off, "click", () => { if (chosen) drop(chosen); });
+    on(turner, "pointerdown", (e) => {
+      if (!chosen || e.button) return; e.preventDefault(); turner.setPointerCapture(e.pointerId);
+      const s = chosen, r = sheet.getBoundingClientRect(), from = (m) => [m.clientX - r.left - s.x * r.width, m.clientY - r.top - s.y * r.height], [a, b] = from(e), was = { ...s }, done = new AbortController(), way = { signal: done.signal };
+      turner.addEventListener("pointermove", (m) => { const [c, d] = from(m); shape(s, was.wide * Math.hypot(c, d) / Math.max(12, Math.hypot(a, b)), was.turn + (Math.atan2(d, c) - Math.atan2(b, a)) * 180 / Math.PI); put(s); }, way);
+      for (const end of ["pointerup", "pointercancel"]) turner.addEventListener(end, () => done.abort(), way);
+    });
+    on(document, "pointerdown", (e) => { if (chosen && !card.contains(e.target) && !root.querySelector(".mk-tray").contains(e.target)) choose(null); });
+
+    on(input, "input", () => { kept.name = input.value; if (kept.name.trim() && !kept.list.some((s) => s.n === TAG)) add(KIT.findIndex(([n]) => n === TAG)); rename(); });
+    on(input, "keydown", (e) => { e.stopPropagation(); if (e.key === "Enter") input.blur(); });
+    inks.forEach((b, i) => on(b, "click", () => { kept.ink = i; paint(); }));
+    on(find(".mk-new"), "click", () => { kept = fresh(); top = 1; open(); });
+
+    const load = async (src) => { const img = new Image(); img.src = src; await img.decode(); return img; };
+    async function picture() {
+      const W = 1600, H = W * RATIO, canvas = Object.assign(document.createElement("canvas"), { width: W, height: H }), c = canvas.getContext("2d"), list = [...kept.list].sort((a, b) => a.z - b.z);
+      const [mark, ...all] = await Promise.all([load(logo(kept.ink)), ...list.map((s) => load(`k/${s.n}.webp`))]);
+      c.fillStyle = INKS[kept.ink][1]; c.fillRect(0, 0, W, H); c.imageSmoothingQuality = "high";
+      c.drawImage(mark, W * .35, H * .945 - W * .3 * 377 / 1300, W * .3, W * .3 * 377 / 1300);
+      list.forEach((s, i) => {
+        const [w, h] = SIZE[s.n], size = s.wide * W / w; c.save(); c.translate(s.x * W, s.y * H); c.rotate(s.turn * Math.PI / 180); c.scale(size, size); c.translate(-w / 2, -h / 2); c.drawImage(all[i], 0, 0, w, h);
+        const what = s.n === TAG && written(kept.name); c.fillStyle = "#1b1210";
+        if (what?.set) { c.translate(what.x, what.y); c.scale(what.size, what.size); for (const g of what.set) { c.save(); c.translate(g.x, g.y); c.fill(new Path2D(g.d)); c.restore(); } }
+        else if (what) { c.font = `${plain(what.text)}px ${getComputedStyle(root).fontFamily}`; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(what.text, BOX.x + BOX.w / 2, BOX.y + BOX.h / 2); }
+        c.restore();
+      });
+      return new Promise((done, no) => canvas.toBlob((blob) => blob ? done(blob) : no(new Error("No picture")), "image/png"));
+    }
+    let says = 0; const say = (what) => { clearTimeout(says); save.textContent = what; says = setTimeout(() => { save.textContent = "Save picture"; }, 1800); };
+    on(save, "click", async () => {
+      choose(null); save.disabled = true;
+      try {
+        const file = new File([await picture()], "inkmation-card.png", { type: "image/png" });
+        if (matchMedia("(hover: none)").matches && navigator.canShare?.({ files: [file] })) { try { await navigator.share({ files: [file] }); return; } catch (e) { if (e.name === "AbortError") return; } } // on a phone it can go straight to the photos
+        const link = Object.assign(document.createElement("a"), { href: URL.createObjectURL(file), download: file.name }); link.click(); setTimeout(() => URL.revokeObjectURL(link.href), 20000); say("Saved");
+      } catch { say("Try again"); } finally { save.disabled = false; }
+    });
+    const sized = new ResizeObserver(hold); sized.observe(sheet);
+    signal.addEventListener("abort", () => { sized.disconnect(); clearTimeout(says); flying.forEach((f) => f.remove()); });
+    open();
+  };
+})();
