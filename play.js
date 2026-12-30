@@ -9,70 +9,6 @@ const Play = (() => {
   const loop = (step) => { let id = 0, last = 0, over = false; const run = (now) => { const dt = Math.min(.033, (now - (last || now - 16)) / 1000); last = now; id = !over && step(dt) ? requestAnimationFrame(run) : 0; if (!id) last = 0; }; return { wake() { if (!id && !over) id = requestAnimationFrame(run); }, end() { over = true; cancelAnimationFrame(id); } }; };
   const sharp = (canvas, W, H) => { const k = Math.min(devicePixelRatio || 1, 2); canvas.width = W * k; canvas.height = H * k; const g = canvas.getContext("2d"); g.setTransform(k, 0, 0, k, 0, 0); return g; };
 
-  /* Putt: five holes on a green, with the ball of Ardent Club. Places are parts of the stage. On a high stage the course is turned. */
-  const HOLES = [
-    { from: [.16, .5], to: [.82, .5], bars: [] },
-    { from: [.14, .24], to: [.84, .24], bars: [[.48, 0, .025, .64]] },
-    { from: [.12, .8], to: [.87, .2], bars: [[.34, .36, .025, .64], [.62, 0, .025, .64]] },
-    { from: [.12, .5], to: [.86, .5], bars: [[.66, .3, .025, .4]], sand: [[.42, .5, .17]] },
-    { from: [.12, .5], to: [.87, .5], bars: [[.5, .33, .025, .34, .33], [.72, 0, .025, .3], [.72, .7, .025, .3]] }]; // the last number: how far it goes up and down
-  function putt(stage, bar, { button, on, cell, hold }) {
-    const canvas = el("canvas", { className: "toy-board", tabIndex: 0 }), ball = new Image(), says = el("p", { className: "toy-says", ariaLive: "polite" }), score = el("span", { className: "toy-score" });
-    canvas.setAttribute("aria-label", "A golf green. Left and right turn the shot, up and down change its strength, Enter plays it."); stage.prepend(canvas); stage.append(says);
-    let W, H, g, u, high, n = 0, x, y, vx = 0, vy = 0, roll = 0, time = 0, sunk = 0, aim = null, wait = 0, counts = HOLES.map(() => 0), angle = 0, force = .5;
-    const at = ([a, b]) => high ? [b * W, (1 - a) * H] : [a * W, b * H];
-    const bars = () => HOLES[n].bars.map(([a, b, w, h, far = 0]) => { const t = b + far * Math.sin(time * 1.3); return high ? [t * W, (1 - a - w) * H, h * W, w * H] : [a * W, t * H, w * W, h * H]; });
-    const moves = () => HOLES[n].bars.some((b) => b[4]) && !calm.matches;
-    const tabs = HOLES.map((_, i) => { const b = button(String(i + 1), () => { counts[i] = 0; tee(i); }); b.setAttribute("aria-label", `Hole ${i + 1}`); return b; });
-    bar.append(cell("tl-words toy-holes", ...tabs), cell("toy-count", score), cell("tl-end", button("Start again", () => { counts = counts.map(() => 0); tee(0); })));
-    const tell = () => { score.textContent = `${counts[n]} ${counts[n] === 1 ? "stroke" : "strokes"}`; tabs.forEach((b, i) => on(b, i === n)); };
-    function tee(i, words) { clearTimeout(wait); n = i; [x, y] = at(HOLES[n].from); const [hx, hy] = at(HOLES[n].to); angle = Math.atan2(hy - y, hx - x); vx = vy = sunk = 0; aim = null; says.textContent = words || (n ? "" : "Pull back from the ball and let go."); tell(); life.wake(); }
-    function hit(a, k) { if (k < .04 || sunk) return; const v = k * u * 78; vx = Math.cos(a) * v; vy = Math.sin(a) * v; counts[n]++; says.textContent = ""; tell(); life.wake(); }
-    function into() {
-      vx = vy = 0; sunk = .001; const c = counts[n]; says.textContent = c === 1 ? "Hole in one!" : `In the hole with ${c} strokes.`;
-      wait = setTimeout(() => { if (n + 1 < HOLES.length) tee(n + 1); else { const all = counts.reduce((a, b) => a + b); says.textContent = `Round finished: ${all} strokes. Press 1 to play again.`; } }, 1500);
-    }
-    function step(dt) {
-      time += moves() ? dt : 0;
-      const r = u, [hx, hy] = at(HOLES[n].to), parts = 6, d = dt / parts;
-      if (sunk) sunk = Math.min(1, sunk + dt * 4);
-      else for (let k = 0; k < parts; k++) {
-        const v = Math.hypot(vx, vy);
-        x += vx * d; y += vy * d; roll += vx * d / r;
-        if (x < r) { x = r; vx = Math.abs(vx) * .8; } if (x > W - r) { x = W - r; vx = -Math.abs(vx) * .8; } if (y < r) { y = r; vy = Math.abs(vy) * .8; } if (y > H - r) { y = H - r; vy = -Math.abs(vy) * .8; }
-        for (const [a, b, w, h] of bars()) {
-          const px = clamp(x, a, a + w), py = clamp(y, b, b + h); let nx = x - px, ny = y - py, far = Math.hypot(nx, ny);
-          if (far >= r) continue;
-          if (!far) { const ways = [[x - a, -1, 0], [a + w - x, 1, 0], [y - b, 0, -1], [b + h - y, 0, 1]].sort((p, q) => p[0] - q[0])[0]; nx = ways[1]; ny = ways[2]; x += nx * (ways[0] + r); y += ny * (ways[0] + r); }
-          else { nx /= far; ny /= far; x = px + nx * r; y = py + ny * r; }
-          const into = vx * nx + vy * ny; if (into < 0) { vx -= 1.8 * into * nx; vy -= 1.8 * into * ny; }
-        }
-        const deep = (HOLES[n].sand || []).some((s) => { const [a, b] = at(s); return Math.hypot(x - a, y - b) < s[2] * Math.min(W, H); }), slow = (deep ? 62 : 17) * u * d;
-        if (v <= slow) vx = vy = 0; else { vx *= 1 - slow / v; vy *= 1 - slow / v; }
-        const gap = Math.hypot(hx - x, hy - y); if (gap < r * 1.35 && v < u * 42) { into(); break; }
-      }
-      draw(); return !!(vx || vy || aim || moves() || sunk && sunk < 1);
-    }
-    function draw() {
-      const [hx, hy] = at(HOLES[n].to), R = u * 1.6; g.fillStyle = "#38411e"; g.fillRect(0, 0, W, H); g.fillStyle = "#3e4722"; const wide = (high ? H : W) / 14; for (let i = 0; i < 14; i += 2) high ? g.fillRect(0, i * wide, W, wide) : g.fillRect(i * wide, 0, wide, H);
-      g.fillStyle = "#cbbf95"; for (const s of HOLES[n].sand || []) { const [a, b] = at(s); g.beginPath(); g.arc(a, b, s[2] * Math.min(W, H), 0, 7); g.fill(); }
-      g.fillStyle = "#14170a"; g.beginPath(); g.arc(hx, hy, R, 0, 7); g.fill();
-      g.fillStyle = "#ecebc8"; for (const b of bars()) g.fillRect(...b);
-      if (aim) { const [a, k] = aim; g.fillStyle = PAPER; for (let i = 1; i <= 9; i++) { g.globalAlpha = i / 9 <= k + .05 ? 1 - i * .07 : .18; g.beginPath(); g.arc(x + Math.cos(a) * u * (1.4 + i * 1.5), y + Math.sin(a) * u * (1.4 + i * 1.5), u * .16, 0, 7); g.fill(); } g.globalAlpha = 1; }
-      const small = sunk ? 1 - sunk * .45 : 1, bx = sunk ? x + (hx - x) * sunk : x, by = sunk ? y + (hy - y) * sunk : y; g.save(); g.translate(bx, by); g.rotate(roll); g.globalAlpha = 1 - sunk * .35; if (ball.naturalWidth) g.drawImage(ball, -u * small, -u * small, u * 2 * small, u * 2 * small); g.restore();
-      g.strokeStyle = PAPER; g.lineWidth = 1.5; g.beginPath(); g.moveTo(hx, hy); g.lineTo(hx, hy - u * 6); g.stroke(); g.fillStyle = "#cf3b30"; g.beginPath(); g.moveTo(hx, hy - u * 6); g.lineTo(hx + u * 2.7, hy - u * 5.1); g.lineTo(hx, hy - u * 4.2); g.fill();
-    }
-    const life = loop(step), still = () => !vx && !vy && !sunk;
-    hold(canvas, (e) => { canvas.focus({ preventScroll: true, focusVisible: false }); if (!still()) return; const sx = e.clientX, sy = e.clientY, most = Math.min(W, H) * .45; let now = null; return {
-      move: (m) => { const dx = sx - m.clientX, dy = sy - m.clientY; now = aim = [Math.atan2(dy, dx), Math.min(1, Math.hypot(dx, dy) / most)]; life.wake(); },
-      end: (m) => { aim = null; if (now && m.type !== "pointercancel") hit(...now); draw(); } }; });
-    canvas.addEventListener("keydown", (e) => { const k = { ArrowLeft: [-.05, 0], ArrowRight: [.05, 0], ArrowUp: [0, .05], ArrowDown: [0, -.05] }[e.key]; if (!k && e.key !== "Enter" || !still()) return; e.preventDefault(); e.stopPropagation(); if (k) { angle += k[0]; force = clamp(force + k[1], .05, 1); aim = [angle, force]; draw(); } else { aim = null; hit(angle, force); } });
-    canvas.addEventListener("blur", () => { aim = null; draw(); });
-    const fit = () => { const w = stage.clientWidth, h = stage.clientHeight; if (!w || w === W && h === H) return; const ax = x / W, ay = y / H, was = high; W = w; H = h; g = sharp(canvas, W, H); high = H > W; stage.classList.toggle("toy-high", high); u = clamp(Math.min(W, H) * .024, 8, 15); if (was === high && ax) { x = ax * W; y = ay * H; draw(); } else tee(n); };
-    ball.onload = () => W && draw(); ball.src = "g/ball-small.webp"; const seen = new ResizeObserver(fit); seen.observe(stage); fit();
-    return () => { clearTimeout(wait); seen.disconnect(); life.end(); };
-  }
-
   /* Letters: a picture made of small signs, as on the home page. The mouse pushes them aside, and they come back. */
   function signs(canvas) {
     const SIGNS = " .:-=+*x#%@", look = document.createElement("canvas"); let W = 0, H = 0, g, img = null, step = 9, coloured = true, cells = [], mouse = null;
@@ -155,7 +91,7 @@ const Play = (() => {
   }
 
   const TOYS = {
-    putt: { name: "Putt", about: "Five holes with the ball of Ardent Club.", tip: "", make: putt, view: '<i class="tv-hole"></i><i class="tv-flag"></i><img class="tv-ball" src="g/ball-small.webp" alt="">' },
+    putt: { name: "Putt", about: "Five holes at Ardent Club.", how: " Pull back from the ball and let go.", tip: "", make: Putt, view: '<div><img src="g/putt-tile.webp" alt=""><i class="tv-ball"></i></div>' },
     letters: { name: "Letters", about: "Turn a picture into small signs. Yours stays in your browser.", tip: "", make: letters, view: "<canvas></canvas>" },
     stickers: { name: "Stickers", about: "Throw the stickers of Inkmation, or make your own.", tip: "Pick one up and throw it.", make: stickers, more: () => '<div class="part"><h2>Make your own</h2><p>Put the stickers on a card, write your name, and save it as a picture.</p></div>' + Inkmation.maker(), view: [["desk", 24, 66, -8], ["eye", 44, 40, 7], ["club", 71, 72, 10], ["busy", 58, 68, -4], ["tetrix", 81, 42, 9], ["ears", 21, 32, -12]].map(([f, x, y, r]) => `<img src="k/${f}.webp" alt="" style="left:${x}%;top:${y}%;--r:${r}deg">`).join("") },
   };
@@ -165,7 +101,7 @@ const Play = (() => {
   /** What the pages start with. */
   const page = (n) => n === "play"
     ? `<header><h1>Play</h1></header><div class="toys">${tile("wall", "Wall", `${Wall.many} pieces from five projects.`, views())}${Object.entries(TOYS).map(([k, t]) => tile(k, t.name, t.about, `<div class="toy-view tv-${k}">${t.view}</div>`)).join("")}</div>`
-    : `<header>${BACK}<h1>${TOYS[n].name}</h1><p>${TOYS[n].about}</p></header><div class="tl-desk toy-desk toy-${n}"><div class="tl-in"></div></div>${TOYS[n].more?.() || ""}`;
+    : `<header>${BACK}<h1>${TOYS[n].name}</h1><p>${TOYS[n].about}${TOYS[n].how || ""}</p></header><div class="tl-desk toy-desk toy-${n}"><div class="tl-in"></div></div>${TOYS[n].more?.() || ""}`;
   /** Makes the page live. Gives back what ends it. */
   function open(piece, n) {
     if (n === "play") {

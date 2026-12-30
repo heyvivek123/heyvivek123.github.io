@@ -10,7 +10,7 @@ The portfolio of Vivek. Plain HTML, CSS and JavaScript: open `index.html` throug
 
 ## Play
 
-`play.js` and `play.css` make the page `#play`, which is in the bar at the top: tiles that lead to the wall and to small things to play with (`#putt`, `#letters`, `#stickers`). The page `#stickers` also has the maker of the page of Inkmation, from `ink.js`. To add one, add an entry to `TOYS` in `play.js`.
+`play.js` and `play.css` make the page `#play`, which is in the bar at the top: tiles that lead to the wall and to small things to play with (`#putt`, `#letters`, `#stickers`). `putt.js` and `putt.css` are the golf game: its holes are the list `HOLES`, and its models are in `g/putt.webp`. The page `#stickers` also has the maker of the page of Inkmation, from `ink.js`. To add one, add an entry to `TOYS` in `play.js`.
 
 ## The wall
 
