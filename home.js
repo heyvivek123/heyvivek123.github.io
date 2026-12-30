@@ -35,7 +35,7 @@
   });
   addEventListener("scroll", read, { passive: true }); addEventListener("resize", size); size();
   /* On arrival the five share the window. Then they step back for the sentence. */
-  if (!at && !calm.matches && !window.navigation?.activation?.from?.url?.startsWith(location.origin)) {
+  if (!at && !calm.matches && !document.referrer.startsWith(location.origin)) {
     intro = 1; draw(); let from = 0;
     const settle = (now) => { from ||= now + 650; intro = Math.max(0, Math.min(1, 1 - (now - from) / 1100)); draw(); if (intro) requestAnimationFrame(settle); };
     requestAnimationFrame(settle);
