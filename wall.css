@@ -1,0 +1,63 @@
+/* The wall: its panel, its page and one piece large, see wall.js */
+.panel .main.cast, .view .main.cast { position: absolute; inset: 0; width: auto; height: auto; max-width: none; margin: 0; translate: none; rotate: none; transform: none; border: 0; border-radius: 0; background: none; cursor: pointer; }
+.main.cast img { position: absolute; left: calc(var(--x) * 1%); top: calc(var(--y) * 1%); width: calc(var(--w) * 1%); height: auto; translate: -50% -50%; border-radius: 4px; }
+.main.cast .lined, .wall .lined img, .near .lined { box-shadow: 0 0 0 1px #33302f; }
+.main.cast .for-high { display: none; }
+@container slide (aspect-ratio < 1) { .main.cast .for-high { display: block; } .main.cast .for-wide { display: none; } }
+.view .cast { container: none; } .view .main.cast .for-wide { display: none; } .view .main.cast .for-high { display: block; }
+.walled .piece { --column: 200vw; }
+.walled .piece > header { padding: 40px 0 0; display: block; }
+.orders-bar { position: sticky; top: calc(var(--frame) + var(--bar)); z-index: 60; background: var(--ink); display: flex; justify-content: space-between; align-items: baseline; padding: 14px 0 16px; margin-bottom: 18px; }
+.orders { display: flex; gap: 22px; } .orders button { font: inherit; background: none; border: 0; color: var(--grey); padding: 8px 0; cursor: pointer; transition: color .2s; letter-spacing: inherit; }
+.orders button[aria-pressed=true] { color: var(--paper); } .orders-bar > span { color: var(--grey); }
+.wall { position: relative; margin-bottom: 60px; }
+.wall > button { position: absolute; padding: 0; border: 0; background: none; cursor: zoom-in; rotate: var(--r, 0deg); transition: rotate .78s cubic-bezier(.3, .75, .15, 1), translate .78s cubic-bezier(.3, .75, .15, 1); }
+.wall > button img { display: block; width: 100%; height: 100%; object-fit: contain; border-radius: 4px; transition: opacity .55s var(--smooth); }
+.wall:not(.heaped) > .dull img { opacity: .16; }
+.wall .lies { opacity: 0; } .heaped > button { pointer-events: none; }
+.wall h2 { position: absolute; left: 0; font-size: .9375rem; font-weight: 400; letter-spacing: inherit; } .wall h2 small { font-size: inherit; color: var(--grey); margin-left: .4em; }
+.heap { position: absolute; z-index: 40; display: flex; flex-direction: column; justify-content: flex-end; gap: 7px; } .wall:not(.heaped) .heap { display: none; }
+.heap b { font-weight: 400; font-size: clamp(20px, 2.1vw, 34px); line-height: 1; letter-spacing: var(--tight); text-transform: uppercase; } .heap small { font-size: .875rem; color: var(--grey); }
+.wall[data-fan=rybbon] > [data-of=rybbon], .wall[data-fan=amplify] > [data-of=amplify], .wall[data-fan=inkmation] > [data-of=inkmation], .wall[data-fan=rove] > [data-of=rove], .wall[data-fan=ardent] > [data-of=ardent] { rotate: calc(var(--r) + var(--fan) * 3.6deg); translate: calc(var(--fan) * 9%) -3%; }
+@media (hover: hover) { .orders button:hover { color: var(--paper); } }
+.near { border: 0; padding: 0; width: 100vw; height: 100dvh; max-width: none; max-height: none; background: var(--ink); color: var(--paper); overflow: hidden; } .near::backdrop { background: none; } .near.goes { background: none; } .near.goes footer { opacity: 0; }
+.near[open] { display: grid; grid-template-rows: minmax(0, 1fr) auto; } .near .spot { display: grid; place-items: center; min-height: 0; cursor: zoom-out; } .near img { border-radius: 4px; max-width: none; }
+.near footer { display: flex; gap: 22px; align-items: baseline; padding: 12px 24px 24px; } .near footer p { margin: 0 auto 0 0; } .near footer :is(a, button) { font: inherit; letter-spacing: inherit; background: none; border: 0; padding: 6px 0; color: var(--grey); text-decoration: none; cursor: pointer; transition: color .2s; } .near footer a { margin-left: .7em; }
+@media (hover: hover) { .near footer :is(a, button):hover { color: var(--paper); } }
+@media (max-width: 665px) { .walled .piece > header { padding-top: 26px; } .orders { gap: 18px; } .orders-bar > span { display: none; } .near footer { gap: 16px; padding: 10px 16px 22px; } }
+.view .main.cast { top: 11%; bottom: -3%; }
+/* The cover of the magazine goes from the pile to its page and back, turning straight on its way, while the rest fades: the movement of one picture, see open in site.js */
+.mag .front { position: absolute; inset: 0; margin: auto; pointer-events: none; }
+::view-transition-group(lead) { animation-duration: .98s; animation-timing-function: var(--smooth); z-index: 3; }
+::view-transition-old(lead), ::view-transition-new(lead) { width: 100%; height: 100%; animation: none; mix-blend-mode: normal; } ::view-transition-old(lead) { display: none; }
+.lifted[data-to]::view-transition-old(root) { animation: gone .3s ease both; z-index: 0; } .lifted[data-to]::view-transition-new(root) { animation: come .5s .15s ease both; }
+.lifted[data-to=amplify] .top { view-transition-name: top; } .lifted[data-to=amplify] .side { view-transition-name: side; }
+.lifted::view-transition-group(top), .lifted::view-transition-group(side) { z-index: 4; }
+.viewer.grown::backdrop { background: none; }
+@media (max-width: 665px) { .cells { font-size: 11px; } .cells > * { padding: 0 5px; } } @media (max-width: 375px) { .title .words { display: none; } }
+@media (max-width: 375px) { .list a { padding-inline: 7px; } }
+/* The red edge of Amplify fades with its page, and is not gone before it */
+[data-from=amplify]:not([data-to=amplify])::view-transition-old(frame) { display: block; z-index: 1; animation: gone .3s ease both; }
+[data-from=amplify]:not([data-to=amplify])::view-transition-image-pair(frame) { isolation: auto; }
+.round > img { max-width: none; user-select: none; }
+/* The page is often shorter than the screen: its foot stays at the bottom */
+.walled .piece { display: flex; flex-direction: column; } .walled .piece > * { flex: none; } .walled .piece > .end { margin-top: auto; }
+/* On a wide screen a piece opens on a sheet from the right, and the wall stays in sight beside it, its project still lit */
+@media (min-width: 900px) and (min-aspect-ratio: 1) {
+  .near::before { content: ""; position: absolute; inset: 0 0 0 30vw; border-left: var(--hair); background: var(--ink); transition: transform .65s cubic-bezier(.3, 0, .1, 1); } .near.goes::before { transform: translateX(100%); } .near > * { position: relative; }
+  .near { background: rgb(14 13 13 / .45); cursor: zoom-out; transition: background .65s; } .near.goes { background: rgb(14 13 13 / 0); } .near .spot, .near footer { margin-left: 30vw; } .near footer { cursor: auto; padding-inline: 44px; }
+}
+/* The kinds as folders: the pieces lie between nothing and the front of the folder, and come up behind it */
+.shut > button { pointer-events: none; } .shut > button:not(.lies) { translate: 0 0; } .shut > button.up { translate: calc(var(--fan) * 7%) var(--out); rotate: calc(var(--r) * 1.8); } .wall:not(.heaped) > .lies { pointer-events: none; }
+/* Their fronts are never see-through: they rise over the pieces like a pocket, and sink again */
+.folder { position: absolute; z-index: 40; clip-path: inset(-10px -10px -5px); } .wall:not(.shut) .folder { visibility: hidden; }
+.folder button { position: absolute; inset: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-align: left; cursor: pointer; }
+.folder button::before, .folder button::after { content: ""; position: absolute; left: 0; background: #262322; transition: background .55s var(--smooth); } .folder button::before { top: var(--room); right: 0; bottom: 0; border-radius: 0 6px 6px 6px; } .folder button::after { top: calc(var(--room) - 16px); width: 44%; height: 17px; border-radius: 6px 0 0 0; clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 100%, 0 100%); }
+.folder :is(b, small) { position: absolute; z-index: 1; left: 16px; transition: color .55s var(--smooth); } .folder b { top: calc(var(--room) + 15px); font-weight: 400; font-size: clamp(18px, 1.75vw, 28px); line-height: 1; letter-spacing: var(--tight); text-transform: uppercase; } .folder small { bottom: 14px; font-size: .875rem; color: var(--grey); }
+.peeks .folder:not(.up) button::before, .peeks .folder:not(.up) button::after { background: #191716; } .peeks .folder:not(.up) b { color: var(--grey); } .shut.peeks > button:not(.up) img { opacity: .3; }
+.allof { position: absolute; top: -8px; right: 0; } .allof button { font: inherit; letter-spacing: inherit; border: 0; background: none; padding: 8px 0; color: var(--grey); cursor: pointer; transition: color .2s; } @media (hover: hover) { .allof button:hover { color: var(--paper); } }
+@media (max-width: 665px) { .folder :is(b, small) { left: 12px; } .folder b { top: calc(var(--room) + 12px); } .folder small { bottom: 10px; } }
+/* Rove: a wireframe becomes the finished screen */
+.wires { container-type: inline-size; display: flex; justify-content: center; gap: clamp(16px, 9cqw, 110px); padding-bottom: min(150px, 17vh); }
+.wires div { width: min(280px, 44cqw); aspect-ratio: 296 / 653; border: 1.5px solid #6b6663; border-radius: clamp(26px, 6cqw, 40px); padding: clamp(5px, 1.2cqw, 8px); } .wires span { position: relative; display: block; height: 100%; border-radius: clamp(20px, 4.8cqw, 32px); overflow: hidden; background: #fff; }
+.wires img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 0 0; } .wires img + img { clip-path: inset(0 0 calc(100% - var(--p, 0) * 100%) 0); } .wires i { position: absolute; left: 0; right: 0; top: calc(var(--p, 0) * 100%); height: 2px; margin-top: -2px; background: #7fd84f; opacity: min(1, calc(var(--p, 0) * 25), calc((1 - var(--p, 0)) * 25)); }

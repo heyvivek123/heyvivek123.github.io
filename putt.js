@@ -166,7 +166,6 @@ const Putt = (() => {
     }
     const run = (now) => { frame = 0; if (over) return; const dt = Math.min(.033, (now - (was || now - 16)) / 1000); was = now; step(dt); if (over || !c) return; draw(); if (!calm.matches || vx || vy || sunk && sunk < 1 || drowned || aim || swing) wake(); else was = 0; };
     function wake() { if (!frame && !over) frame = requestAnimationFrame(run); }
-    stage.ball = () => [x, y];
     hold(canvas, (e) => { canvas.focus({ preventScroll: true, focusVisible: false }); if (!still()) return; const sx = e.clientX, sy = e.clientY, most = Math.min(c.W, c.H) * .45; let now = null; return {
       move: (m) => { const dx = sx - m.clientX, dy = sy - m.clientY; now = aim = [Math.atan2(dy, dx), Math.min(1, Math.hypot(dx, dy) / most)]; wake(); },
       end: (m) => { aim = null; if (now && m.type !== "pointercancel" && still()) hit(...now); wake(); } }; });
