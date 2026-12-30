@@ -64,7 +64,7 @@ const ABOUT = { name: "About", facts: { Studying: "Bachelor’s in design, NSUT"
   '<div class="music"><h2>Listening to</h2><iframe title="Spotify: a song" data-testid="embed-iframe" style="border-radius:12px" src="https://open.spotify.com/embed/track/35EfXlRKogBr1RvrkFBMHr?utm_source=generator&theme=0&si=8d0cefb6cf5645c9" width="100%" height="152" frameborder="0" allowfullscreen allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe></div>'] };
 // The page with every piece on it, see wall.js. Its panel lies on top of the projects.
 const WALL = { name: "Wall", about: `${Wall.many} pieces from five projects, in one place.` };
-const pageOf = (part) => (part === "about" ? ABOUT : part === "wall" ? WALL : WORK[part]);
+const pageOf = (part) => (part === "about" ? ABOUT : part === "wall" ? WALL : Play.has(part) ? Play.about(part) : WORK[part]); // Play and what is in it, see play.js
 // The magazine's pages, front and back of each sheet. Two are plain red.
 const PAGES = Array.from({ length: 38 }, (_, i) => (i === 1 || i === 37 ? null : `m/${i}.webp`));
 
@@ -108,12 +108,13 @@ const LAPTOP = `<div class="main lap"><div class="body">
 /* Stickers that land one by one: place of the middle and turn, first on a wide slide, then on a high one, and the size of each. They are small files, so none is shown larger than it is. */
 const STICKERS = [["desk", 76, 32, 47, 9, 73, 28, 58], ["eye", 29, 25, 38, -11, 34, 22, 48], ["busy", 50, 47, 51, -5, 45, 47, 74], ["tetrix", 80, 70, 35, 8, 78, 66, 44], ["ears", 21, 56, 31, -9, 18, 65, 37], ["club", 62, 79, 31, 12, 80, 85, 34], ["drawer", 42, 80, 30, -8, 48, 71, 35]];
 const GOODS = `<div class="main goods">${STICKERS.map(([name, x, y, wide, turn, x2, y2, wide2], i) => `<img src="k/${name}.webp" alt="" data-at="${.1 + i * .45}" style="--x:${x}%;--y:${y}%;--w:${wide}cqmin;--x2:${x2}%;--y2:${y2}%;--w2:${wide2}cqmin;--r:${turn}deg;--far:${.5 + i * .4}">`).join("")}</div>`;
-const MAIN = { wall: Wall.panel, rybbon: LAPTOP, amplify: '<div class="pile"></div>', inkmation: GOODS, rove: PHONE, ardent: Ardent.main };
+const MAIN = { play: Wall.panel, rybbon: LAPTOP, amplify: '<div class="pile"></div>', inkmation: GOODS, rove: PHONE, ardent: Ardent.main };
 /** What a page starts with: its title, its facts and its pictures. */
 let turned = 0, gone = []; // counts the pages that were asked for; what fades the one that is left
 function opening(part) {
   const { name, kinds, about, facts, link = "", after = "", shots } = pageOf(part);
-  if (part === "wall") return `<header><h1>Wall</h1></header><div class="orders-bar"><div class="orders" role="group" aria-label="Order"></div><span>${Wall.many} pieces</span></div><div class="wall"></div>`;
+  if (part !== "wall" && Play.has(part)) return Play.page(part);
+  if (part === "wall") return `<header>${Play.back}<h1>Wall</h1></header><div class="orders-bar"><div class="orders" role="group" aria-label="Order"></div><span>${Wall.many} pieces</span></div><div class="wall"></div>`;
   if (part === "about") return `<header class="me"><div class="facts"><h1>${ABOUT.title}</h1><p>${ABOUT.lead}</p><p>${about}</p>${after}</div>${ABOUT.portrait}</header><div class="shots">${shots.join("")}</div>`;
   return `<header>${LOGOS[part] ? `<h1 class="logo">${logo(part)}</h1>` : `<h1>${name}</h1>`}<div class="facts"><p>${about}</p>${link}<dl>${Object.entries({ ...(kinds && { Work: kinds.join(", ") }), ...facts }).map(([what, value]) => `<div><dt>${what}</dt><dd>${value}</dd></div>`).join("")}</dl>${after}</div></header><div class="shots">${shots.join("")}</div>`;
 }
@@ -124,13 +125,13 @@ let at = 0, here = "", magazine = null, running = null; // which slide is in fro
 
 slides.innerHTML = '<section class="slide hero"><div><h1 class="greeting"><span>Hi, I’m Vivek,</span> <span>a visual designer</span> <span>based in Delhi.</span></h1></div></section>'
   + NAMES.map((n, i) => `<section class="slide panel" aria-label="${WORK[n].name}" style="z-index: ${i + 1}"><div><p class="corner"><span>(${i + 1})</span> ${WORK[n].kinds.join(", ")}</p>${MAIN[n]}<div class="intro"><h2>${WORK[n].name}</h2><p>${WORK[n].short} <a href="#${n}">View project <svg viewBox="0 0 11 8" fill="none" stroke="currentColor" aria-hidden="true"><path d="M0 4h10M7 1l3 3-3 3"/></svg></a></p></div></div></section>`).join("")
-  + `<section class="slide panel" aria-label="Wall" style="z-index: ${TOTAL + 1}"><div><p class="corner">All projects</p>${MAIN.wall}<div class="intro"><h2>Wall</h2><p>${WALL.about} <a href="#wall">See the wall <svg viewBox="0 0 11 8" fill="none" stroke="currentColor" aria-hidden="true"><path d="M0 4h10M7 1l3 3-3 3"/></svg></a></p></div></div></section>`;
+  + `<section class="slide panel" aria-label="Play" style="z-index: ${TOTAL + 1}"><div><p class="corner">For you to try</p>${MAIN.play}<div class="intro"><h2>Play</h2><p>${Play.about("play").about} <a href="#play">Play <svg viewBox="0 0 11 8" fill="none" stroke="currentColor" aria-hidden="true"><path d="M0 4h10M7 1l3 3-3 3"/></svg></a></p></div></div></section>`;
 const all = [...slides.children], pile = find(".pile"), piled = [...slides.children].indexOf(pile.closest(".slide"));
 find(".list ol").innerHTML = NAMES.map((n, i) => `<li><a href="#${n}"><span>0${i + 1}</span>${WORK[n].name}<img src="bar-${n}.webp" alt="" loading="lazy" draggable="false"></a></li>`).join("");
 /** The menu: a card for each page, see deck.js */
-const CARDS = [["home", "Home"], ...NAMES.map((n) => [n, WORK[n].name]), ["wall", "Wall"], ["about", "About"]];
+const CARDS = [["home", "Home"], ...NAMES.map((n) => [n, WORK[n].name]), ["play", "Play"], ["about", "About"]];
 menu.innerHTML = `<nav class="shelf" aria-label="Pages">${CARDS.map(([n, name], i) => `<a class="card" href="#${n === "home" ? "" : n}"${n === "home" ? " data-home" : ""}><span class="held"><span class="look">${n === "about" ? `<span class="who"><span>${ABOUT.about}</span>${Object.entries(ABOUT.facts).map(([what, value]) => `<small>${what}</small><span>${value}</span>`).join("")}</span>` : i ? '<span class="view"></span>' : '<span class="reeled"></span><span class="says"></span>'}</span><span class="name"><b>${name}</b></span>${WORK[n] ? `<i>0${i}</i>` : ""}</span></a>`).join("")}</nav>`;
-const deck = Deck(menu, () => here ? [piece, find(".side")] : [slides, find(".side")], () => here ? CARDS.findIndex(([n]) => n === here) : at, (...given) => hang(...given));
+const deck = Deck(menu, () => here ? [piece, find(".side")] : [slides, find(".side")], () => here ? CARDS.findIndex(([n]) => n === (Play.has(here) ? "play" : here)) : at, (...given) => hang(...given));
 
 let leaves = [], fresh = false; // how each page of the pile lands, and whether they still wait
 /** Another pile: a page of each colour by chance and the cover on top, each lying its own way. */
@@ -225,7 +226,7 @@ const lives = CARDS.map(([n], i) => {
   if (!view && i) return null;
   if (!i) return { card, start: () => signs.start(true), stop: signs.stop }; // the film and the sentence of the page itself, see hang
   view.innerHTML = MAIN[n].replace(/(id="|url\(#|href="#)([\w-]+)/g, "$1$2-card"); // names of its own for its colours
-  if (n === "wall") return { card, start() { Wall.cast(view.querySelector(".cast"), true); }, stop() {} };
+  if (n === "play") return { card, start() { Wall.cast(view.querySelector(".cast"), true); }, stop() {} };
   if (n === "amplify") { // its first page lies there already, and the others land on it, the cover last. A while later comes another round
     const own = view.querySelector(".pile"), any = () => Math.random() * 2 - 1, kinds = ["white", "blue", "yellow", "red"];
     let timer = 0, left = [], round = 0;
@@ -408,10 +409,10 @@ function tell() {
   [...list.querySelectorAll("li")].forEach((li, i) => li.setAttribute("aria-current", i + 1 === n));
   listed();
   NAMES.forEach((name, i) => { const card = menu.querySelector(`.card[href="#${name}"]`); if (i + 1 === n) card.setAttribute("aria-current", "true"); else card.removeAttribute("aria-current"); }); // the menu marks the same one
-  const word = WORK[here] ? "Next" : "View", what = !here && at > TOTAL ? "Wall" : here || at ? WORK[NAMES[aim()]].name : "Work"; // the button says what it opens
+  const word = WORK[here] ? "Next" : "View", what = !here && at > TOTAL ? "Play" : here || at ? WORK[NAMES[aim()]].name : "Work"; // the button says what it opens
   cta.innerHTML = `<span><small>${word}</small> <b>${what}</b></span>${ARROW}`;
   cta.classList.toggle("start", !here && !at);
-  document.querySelectorAll(".cells a[href='#about'], .cells a[href='#wall'], .card[href='#about'], .card[href='#wall']").forEach((a) => { if (here ? a.hash === `#${here}` : at > TOTAL && a.hash === "#wall") a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+  document.querySelectorAll(".cells a[href='#about'], .cells a[href='#play'], .card[href='#about'], .card[href='#play']").forEach((a) => { if (here ? a.hash === `#${Play.has(here) ? "play" : here}` : at > TOTAL && a.hash === "#play") a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
   for (const [where, on] of [["home", !here && !at], ["work", !!WORK[here] || !here && !!at && at <= TOTAL]]) document.querySelectorAll(`[data-${where}]`).forEach((a) => { if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
   underline();
 }
@@ -479,7 +480,7 @@ function open(part, first = false, work = false, dark = false) {
   const shownWell = (node) => { const r = node?.getBoundingClientRect(); return r && r.width && r.bottom > 0 && r.top < innerHeight ? node : null; }, still = quiet.matches || body.classList.contains("open");
   const cover = still ? null : part === "amplify" ? shownWell(here === "wall" ? piece.querySelector(".wall.heaped [data-cover] img") : !here && at === piled ? pile.querySelector(".leaf:last-child img") : null) : null;
   const closes = !still && !part && !first && here === "amplify" && magazine?.closed && shownWell(magazine.home) ? magazine : null;
-  const pieces = still ? null : !part && !first && !own && here === "wall" ? Wall.rects(piece) : part === "wall" && !here && at > TOTAL ? Wall.rects(all[at]) : null;
+  const pieces = still ? null : !part && !first && !own && here === "wall" ? Wall.rects(piece) : part === "wall" && here === "play" ? Wall.rects(piece) : null;
   if (cover) cover.style.viewTransitionName = "lead";
   const front = closes?.cover(); if (front) front.style.viewTransitionName = "lead";
   let lead = null, changing = false, waiting = null; // the panel that comes in only once the page has changed
@@ -493,12 +494,12 @@ function open(part, first = false, work = false, dark = false) {
     running?.();
     running = null;
     magazine = null;
-    if (!part && here) { all[at].classList.remove("on"); at = first ? 0 : own ? (at && at <= TOTAL ? at : 1) : here === "wall" ? TOTAL + 1 : NAMES.indexOf(here) + 1 || at || +work; stack(); }
+    if (!part && here) { all[at].classList.remove("on"); at = first ? 0 : own ? (at && at <= TOTAL ? at : 1) : Play.has(here) ? TOTAL + 1 : NAMES.indexOf(here) + 1 || at || +work; stack(); }
     const from = NAMES.indexOf(here);
     here = part;
     body.classList.toggle("page", !!part);
     body.classList.toggle("home", !part);
-    body.classList.toggle("walled", part === "wall");
+    body.classList.toggle("walled", part === "wall"); body.classList.toggle("played", !!part && part !== "wall" && Play.has(part));
     body.classList.toggle("cover", part === "amplify"); // the site gets the red edge of the magazine
     piece.hidden = !part;
     piece.replaceChildren();
@@ -530,21 +531,21 @@ function open(part, first = false, work = false, dark = false) {
     if (part) { shown.clear(); deal(); signs.stop(); Motion(piece, !!WORK[part]); } else if (changing && at && !pieces && !closes) { waiting = all[at]; waiting.classList.add("holds"); } else enter(at, true);
     Pour(piece.querySelector(".end")); Rise(piece.querySelector(".end"));
     scrollTo(0, 0);
-    if (walls) running = Wall.open(piece);
+    if (walls) running = Wall.open(piece); else if (part && Play.has(part)) running = Play.open(piece, part);
     if (closes) { lead = pile.querySelector(".leaf:last-child img"); lead.style.viewTransitionName = "lead"; }
     lying = false; Wall.from = null;
     tell();
     if (WORK[part]) { hint(); setTimeout(ahead, 2500, [...piece.querySelectorAll('img[loading="lazy"]')]); }
   };
   // From one page to another each project comes in its own way, see cross.js. From and to the start it comes closer or goes away.
-  const way = here && part && here !== "wall" && part !== "wall" ? crossing || (NAMES[(NAMES.indexOf(here) + 1) % TOTAL] === part || NAMES.indexOf(part) > NAMES.indexOf(here) ? 1 : -1) : 0, root = document.documentElement;
+  const way = here && part && !Play.has(here) && !Play.has(part) ? crossing || (NAMES[(NAMES.indexOf(here) + 1) % TOTAL] === part || NAMES.indexOf(part) > NAMES.indexOf(here) ? 1 : -1) : 0, root = document.documentElement;
   crossing = 0;
   const names = () => { // only when it begins: until then the one before may still be under way
     root.classList.toggle("back", !part);
     root.classList.toggle("cross", !!way);
     root.classList.toggle("leftward", way < 0);
-    root.dataset.to = part && (way || WORK[part] || part === "about" || part === "wall") ? part : "";
-    root.dataset.from = here; // the edge of Amplify goes with its page
+    root.dataset.to = part && (way || WORK[part] || part === "about") ? part : part && Play.has(part) ? "wall" : "";
+    root.dataset.from = here && Play.has(here) ? "wall" : here; // the edge of Amplify goes with its page
     root.classList.toggle("lifted", !!(cover || closes));
   };
   const flat = here === "rybbon" ? Parts.still : here === "amplify" && !closes && magazine?.still ? () => magazine.still() : part && !here && at === 0 && !body.classList.contains("open") ? signs.still : null;
@@ -721,13 +722,13 @@ document.addEventListener("click", (e) => {
   if (!to || to === "work") {
     e.preventDefault();
     const first = !to; // home is a page of its own, work is the project where one was, or the first
-    if (here) { projects = !first && here === "wall"; leave(!first); } else { if (first) home(); else if (!at || at > TOTAL) slide(1); }
+    if (here) { projects = !first && Play.has(here); leave(!first); } else { if (first) home(); else if (!at || at > TOTAL) slide(1); }
     show(false);
   } else if (to === here) { scrollTo(0, 0); show(false); }
   else if (body.classList.contains("open")) { location.hash = to; read(); } // at once, so that the card grows into the page
 });
 cta.onclick = () => {
-  if (!here && at > TOTAL) location.hash = "wall";
+  if (!here && at > TOTAL) location.hash = "play";
   else if (here || at) location.hash = NAMES[aim()];
   else slide(1);
 };
@@ -772,7 +773,7 @@ addEventListener("pointerup", (e) => {
 addEventListener("pointercancel", () => { held = null; });
 addEventListener("keydown", (e) => {
   if (document.querySelector("dialog[open]")) return;
-  if (e.key === "Escape") { if (body.classList.contains("open")) { show(false); title.focus(); } else if (here) leave(here !== "about" || !!at); }
+  if (e.key === "Escape") { if (body.classList.contains("open")) { show(false); title.focus(); } else if (here !== "play" && here && Play.has(here)) location.hash = "play"; else if (here) leave(here !== "about" || !!at); }
   if (here || body.classList.contains("open") || e.metaKey || e.ctrlKey || e.altKey) return;
   const way = { ArrowDown: 1, ArrowRight: 1, PageDown: 1, ArrowUp: -1, ArrowLeft: -1, PageUp: -1 }[e.key];
   if (way) { e.preventDefault(); if (!e.repeat) step(way); }

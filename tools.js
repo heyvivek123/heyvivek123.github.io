@@ -274,5 +274,5 @@ const Tools = (() => {
   }
   function glide(by) { const from = scrollY, begin = performance.now(); if (quiet()) { scrollTo(0, from + by); return; } let halt = false; const stop = () => { halt = true; }; for (const k of ["wheel", "touchmove", "keydown"]) addEventListener(k, stop, { once: true, passive: true }); const step = (t) => { if (halt || !desk.isConnected) return; const k = clamp((t - begin) / 860, 0, 1), e = k < .5 ? 4 * k ** 3 : 1 - (-2 * k + 2) ** 3 / 2; scrollTo(0, from + by * e); if (k < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); }
   document.querySelector(".piece").addEventListener("click", (e) => { const b = e.target.closest(".tools .kit button"); if (b) press(b.textContent, b.closest(".tools")); });
-  return { names: Object.keys(MADE) };
+  return { names: Object.keys(MADE), kit: { button, on, cell, slider, hold, save, pictures, sheet } }; // the parts are also for play.js
 })();

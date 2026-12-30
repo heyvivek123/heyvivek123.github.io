@@ -8,9 +8,13 @@ The portfolio of Vivek. Plain HTML, CSS and JavaScript: open `index.html` throug
 
 `system.js` and `system.css` show the design system of Rybbon, with the names and values of its Figma file.
 
+## Play
+
+`play.js` and `play.css` make the page `#play`, which is in the bar at the top: tiles that lead to the wall and to small things to play with (`#putt`, `#letters`, `#stickers`). To add one, add an entry to `TOYS` in `play.js`.
+
 ## The wall
 
-`wall.js` and `wall.css` make the last panel and its page `#wall`, which is in the bar at the top: every piece from all projects, listed in `data.js`, with small pictures in `p/`. The folders `rybbon`, `amplify`, `inkmation`, `ardent`, `rove`, `everything` and `about` only lead older links to the right page.
+`wall.js` and `wall.css` make the last panel and the page `#wall`, which is part of Play: every piece from all projects, listed in `data.js`, with small pictures in `p/`. The folders `rybbon`, `amplify`, `inkmation`, `ardent`, `rove`, `everything`, `play` and `about` only lead older links to the right page.
 
 `ardent.js` and `ardent.css` hold what only Ardent Club has: its slide, its page and what moves on it. Its pictures are in `g/`.
 
