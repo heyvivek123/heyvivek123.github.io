@@ -717,7 +717,7 @@ document.addEventListener("click", (e) => {
   const link = e.target.closest("a[href^='#']");
   if (!link) return;
   const to = link.hash.slice(1), index = NAMES.indexOf(to) + 1;
-  if (link.closest(".list") && !here && (index !== at || e.detail > 1)) { e.preventDefault(); slide(index); return; } // the first press shows its slide, the next one opens it
+  if (link.closest(".list") && !here && at && (index !== at || e.detail > 1)) { e.preventDefault(); slide(index); return; } // from the home page it opens at once; in the work the first press shows its slide, the next one opens it
   if (!to || to === "work") {
     e.preventDefault();
     const first = !to; // home is a page of its own, work is the project where one was, or the first
