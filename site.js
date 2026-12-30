@@ -466,6 +466,14 @@ async function ahead(pictures) {
 
 let moving = null; // the change from one page to another that is under way
 let crossing = 0; // to which side one goes, while it is asked for at an edge
+/* Back and Forward lead to where one was on the page, and not to its top. Each step of the history has a number, and each number a place. */
+const spots = new Map(); let place = 0, spot = 0, steps = Date.now();
+function came() {
+  if (history.state?.id) { place = history.state.id; spot = spots.get(place) || 0; return; }
+  place = ++steps; spot = 0; history.replaceState({ ...history.state, id: place }, "");
+}
+addEventListener("pagehide", () => { history.scrollRestoration = "auto"; }); addEventListener("pageshow", () => { setTimeout(() => { history.scrollRestoration = "manual"; }, 1500); }); // a reload does so by itself
+addEventListener("scroll", () => { if (here && here === going && !body.classList.contains("open")) spots.set(place, scrollY); }, { passive: true });
 let going = ""; // the page that is asked for, which is not there yet while the old one fades
 let projects = false; // Work was pressed on the wall: then a project comes, and not the panel of the wall
 function open(part, first = false, work = false, dark = false) {
@@ -477,9 +485,9 @@ function open(part, first = false, work = false, dark = false) {
     setTimeout(() => { if (going === part && !here) open(part, first, work, true); slides.classList.remove("dark"); }, 200);
     return;
   }
-  const calm = quiet.matches || body.classList.contains("open"); // a card of the menu that grows is arrival enough
+  const calm = quiet.matches || body.classList.contains("open") || spot > 0; // a card of the menu that grows is arrival enough
   // What goes along from one page to the next: the cover of the magazine, or the pieces of the wall. All else fades around it.
-  const shownWell = (node) => { const r = node?.getBoundingClientRect(); return r && r.width && r.bottom > 0 && r.top < innerHeight ? node : null; }, still = quiet.matches || body.classList.contains("open");
+  const shownWell = (node) => { const r = node?.getBoundingClientRect(); return r && r.width && r.bottom > 0 && r.top < innerHeight ? node : null; }, still = quiet.matches || body.classList.contains("open") || spot > 0;
   const cover = still ? null : part === "amplify" ? shownWell(here === "wall" ? piece.querySelector(".wall.heaped [data-cover] img") : !here && at === piled ? pile.querySelector(".leaf:last-child img") : null) : null;
   const closes = !still && !part && !first && here === "amplify" && magazine?.closed && shownWell(magazine.home) ? magazine : null;
   const pieces = still ? null : !part && !first && !own && here === "wall" ? Wall.rects(piece) : part === "wall" && here === "play" ? Wall.rects(piece) : null;
@@ -534,6 +542,7 @@ function open(part, first = false, work = false, dark = false) {
     const low = piece.querySelector(".end"); if (low) { Pour(low); Rise(low); }
     scrollTo(0, 0);
     if (walls) running = Wall.open(piece); else if (part && Play.has(part)) running = Play.open(piece, part);
+    if (spot && part && !walls) scrollTo(0, spot);
     if (closes) { lead = pile.querySelector(".leaf:last-child img"); lead.style.viewTransitionName = "lead"; }
     lying = false; Wall.from = null;
     tell();
@@ -735,7 +744,7 @@ cta.onclick = () => {
   else slide(1);
 };
 title.onclick = () => show(!body.classList.contains("open"));
-const read = () => { const to = location.hash.slice(1), part = pageOf(to) ? to : "", work = to === "work";
+const read = () => { came(); const to = location.hash.slice(1), part = pageOf(to) ? to : "", work = to === "work";
   if (part !== going) { open(part, !work, work); show(false); }
   else if (!part && !here) { if (!work) home(); else if (!at) slide(1); }
 };
