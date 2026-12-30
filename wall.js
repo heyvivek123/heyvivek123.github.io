@@ -215,7 +215,7 @@ const Wall = (() => {
     }
     // They come from where they lay on the panel, and gather.
     const W = stage.clientWidth, come = api.from, at = stage.getBoundingClientRect(), from = come && new Map(EVERY.map((p) => { const a = come.get(p.f); return [p, a && { x: a.left - at.left - a.w / 2, y: a.top - at.top - a.h / 2, w: a.w, h: a.h, r: a.r }]; }));
-    if (come) soft([piece.querySelector("header"), head.parentNode, piece.querySelector(".end")]);
+    if (come) soft([piece.querySelector("header"), head.parentNode]);
     put(from);
     let old = W;
     const sized = new ResizeObserver(() => { if (!ended && stage.clientWidth !== old) { old = stage.clientWidth; put(); } });

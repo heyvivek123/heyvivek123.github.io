@@ -510,7 +510,7 @@ function open(part, first = false, work = false, dark = false) {
     if (part) {
       const { name, kinds } = pageOf(part), next = NAMES[(NAMES.indexOf(part) + 1) % TOTAL];
       piece.innerHTML = `${opening(part)}
-        <footer class="end"><div class="hold"><div class="stay"><div class="low"><a class="next" href="#${next}"><small>${kinds ? "Next" : "First"} project</small><b class="logo">${logo(next)}</b>${ARROW}</a><nav aria-label="Elsewhere"><a href="https://www.linkedin.com/in/vivek-s-58764a26a/" target="_blank" rel="noopener">LinkedIn</a><a href="https://www.behance.net/viveksagar8" target="_blank" rel="noopener">Behance</a><a href="vivek-sagar-resume.pdf" target="_blank" rel="noopener">Resume</a><a href="${MAIL}">Email</a></nav></div></div></div></footer>`;
+        ${Play.has(part) ? "" : `<footer class="end"><div class="hold"><div class="stay"><div class="low"><a class="next" href="#${next}"><small>${kinds ? "Next" : "First"} project</small><b class="logo">${logo(next)}</b>${ARROW}</a><nav aria-label="Elsewhere"><a href="https://www.linkedin.com/in/vivek-s-58764a26a/" target="_blank" rel="noopener">LinkedIn</a><a href="https://www.behance.net/viveksagar8" target="_blank" rel="noopener">Behance</a><a href="vivek-sagar-resume.pdf" target="_blank" rel="noopener">Resume</a><a href="${MAIL}">Email</a></nav></div></div></div></footer>`}`; // Play and what is in it end without one
       const pages = piece.querySelector(".mag");
       for (const place of piece.querySelectorAll("[data-part]")) Parts[place.dataset.part](place);
       if (WORK[part]) Parts.words(piece);
@@ -531,7 +531,7 @@ function open(part, first = false, work = false, dark = false) {
       if (pages) { magazine = new Magazine(pages, PAGES, name, ease, !!cover || !!way); if (cover) { lead = magazine.cover(cover.currentSrc); lead.style.viewTransitionName = "lead"; } }
     }
     if (part) { shown.clear(); deal(); signs.stop(); Motion(piece, !!WORK[part]); } else if (changing && at && !pieces && !closes) { waiting = all[at]; waiting.classList.add("holds"); } else enter(at, true);
-    Pour(piece.querySelector(".end")); Rise(piece.querySelector(".end"));
+    const low = piece.querySelector(".end"); if (low) { Pour(low); Rise(low); }
     scrollTo(0, 0);
     if (walls) running = Wall.open(piece); else if (part && Play.has(part)) running = Play.open(piece, part);
     if (closes) { lead = pile.querySelector(".leaf:last-child img"); lead.style.viewTransitionName = "lead"; }
