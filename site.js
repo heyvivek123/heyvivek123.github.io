@@ -723,11 +723,12 @@ const step = (way) => slide(at + way, way);
 /** From a page to the work, or to the home page. */
 function leave(work) {
   history.pushState(null, "", location.pathname + location.search + (work ? "#work" : ""));
+  came();
   open("", !work, work);
 }
 document.addEventListener("click", (e) => {
   const link = e.target.closest("a[href^='#']");
-  if (!link) return;
+  if (!link || e.metaKey || e.ctrlKey || e.shiftKey) return; // a new tab or window is up to the browser
   const to = link.hash.slice(1), index = NAMES.indexOf(to) + 1;
   if (link.closest(".list") && !here && at && (index !== at || e.detail > 1)) { e.preventDefault(); slide(index); return; } // from the home page it opens at once; in the work the first press shows its slide, the next one opens it
   if (!to || to === "work") {
