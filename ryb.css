@@ -96,10 +96,8 @@
 
 /* The line that opens the story. */
 .hook { max-width: 15em; padding-top: min(150px, 17vh); font-size: clamp(38px, 6.4cqw, 84px); line-height: .94; letter-spacing: -.035em; text-wrap: balance; } .hook + .part { padding-top: min(80px, 9vh); }
-/* What was decided on the way: first, now and why, and for the files also how it looked. */
-.reasons { border: var(--thin); min-width: 0; } .reasons li { display: grid; gap: 26px 30px; padding: 30px; } .reasons li + li { border-top: var(--thin); }
+/* What was decided on the way: first, now and why. */
+.reasons { margin-top: clamp(30px, 4vw, 60px); border: var(--thin); min-width: 0; } .reasons li { display: grid; gap: 26px 30px; padding: 30px; } .reasons li + li { border-top: var(--thin); }
 .reasons h3 { font-size: min(26px, 1.625rem); font-weight: 400; line-height: 1; letter-spacing: -.02em; text-transform: uppercase; text-wrap: balance; }
 .reasons dl { display: grid; gap: 20px 30px; line-height: 1.24; } .reasons dt { margin-bottom: 6px; font-size: var(--label); letter-spacing: var(--wide); text-transform: uppercase; color: var(--grey); } .reasons dd { font-size: min(18px, 1.125rem); text-wrap: pretty; } .reasons dl > div:first-child dd { color: var(--grey); }
-.duo { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(10px, 1.1vw, 18px); margin-top: 8px; } .duo figure { margin: 0; min-width: 0; } .duo img { display: block; width: 100%; height: auto; }
-@media (min-width: 1000px) { .reasons li { grid-template-columns: minmax(0, 1fr) minmax(0, 2.4fr); } .reasons dl { grid-template-columns: repeat(3, minmax(0, 1fr)); } .duo { grid-column: 1 / -1; } }
-@media (max-width: 699px) { .reasons li { padding: 22px 16px; } .duo { grid-template-columns: 1fr; } }
+@media (min-width: 1000px) { .reasons li { grid-template-columns: minmax(0, 1fr) minmax(0, 2.4fr); } .reasons dl { grid-template-columns: repeat(3, minmax(0, 1fr)); } @media (max-width: 699px) { .reasons li { padding: 22px 16px; } 

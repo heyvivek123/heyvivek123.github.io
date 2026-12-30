@@ -182,8 +182,8 @@ Parts.desks = (place) => {
 
 /** The first version lies over the one of today, up to a line that is dragged. It goes to the middle by itself once. */
 Parts.versions = (place) => {
-  const { signal } = closed, PAGES = ["sound", "scenes", "camera", "desk"];
-  const both = (page) => `<img src="w/${page}-dark.webp" alt="The ${page} page of Rybbon today" width="1920" height="1200"><img class="first" src="w/first-${page}.webp" alt="The ${page} page of the first version, Sidestep" width="1920" height="1200">`;
+  const { signal } = closed, PAGES = ["sound", "files", "scenes", "camera", "desk"];
+  const both = (page) => `<img src="w/${page}-dark.webp" alt="The ${page} page of Rybbon today" width="1920" height="1200"><img class="first" src="w/first-${page}.webp" alt="The ${page} page of ${page === "files" ? "an earlier version" : "the first version, Sidestep"}" width="1920" height="1200">`;
   place.innerHTML = `<div class="picks">${PAGES.map((page, i) => `<button type="button" data-page="${page}" aria-pressed="${!i}">${page}</button>`).join("")}</div>
     <div class="over-under"><div>${both("sound")}</div><i aria-hidden="true"></i><input type="range" min="0" max="100" step=".1" value="100" aria-label="How much of the first version is seen"></div>
     <p><span>First version, Sidestep</span><span>Today, Rybbon</span></p>`;
@@ -200,6 +200,7 @@ Parts.versions = (place) => {
   place.querySelector(".picks").onclick = ({ target }) => {
     const page = target.dataset.page; if (!page || target.ariaPressed === "true") return;
     for (const other of target.parentNode.children) other.setAttribute("aria-pressed", other === target);
+    place.querySelector("p span").textContent = page === "files" ? "Earlier version" : "First version, Sidestep";
     const old = box.firstElementChild, fresh = el("div", { innerHTML: both(page) });
     Promise.all([...fresh.children].map((img) => img.decode().catch(() => {}))).then(() => {
       if (signal.aborted) return;
