@@ -4,7 +4,7 @@
   if (!window.Intro) return; clearTimeout(introLate); // the page only frees itself when this file never came
   const root = document.documentElement, RATIO = .8276, N = 11, MID = 5, LEAVE = 1250, FLY = 1250, SPREAD = 420, LAST = LEAVE + SPREAD + FLY, ENDS = ["pointerdown", "hashchange", "wheel", "keydown"];
   const clamp = (x) => Math.max(0, Math.min(1, x)), part = (t, a, d) => clamp((t - a) / d), smooth = (x) => { x = clamp(x); return x * x * (3 - 2 * x); }, out = (x) => x >= 1 ? 1 : 1 - 2 ** (-10 * x);
-  const canvas = Object.assign(document.createElement("canvas"), { className: "op-canvas" }), images = [], maps = [];
+  const canvas = Object.assign(document.createElement("canvas"), { className: "op-canvas" }), maps = [];
   let gl, W, H, d, card, pgm, vao, U, film, atlas, frame = 0, begun = 0, stopped = false, count = 0, taken = false, came = false, tile = [1, 1], cell = [7, 11], room;
   /* a picture that unfolds and bends */
   const VERT = `#version 300 es
@@ -37,7 +37,7 @@ void main() { vec4 f = texture(film, sign_ / room), p = texture(atlas, pic); flo
   const upload = () => { introFilm.draw(); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, film); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, introFilm.node); gl.activeTexture(gl.TEXTURE0); };
   const clean = (gl, f) => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); for (const [k, v] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, f], [gl.TEXTURE_MAG_FILTER, f]]) gl.texParameteri(gl.TEXTURE_2D, k, v); return t; };
   function ready() { pgm = program(gl, PIECE, SIGN); vao = gl.createVertexArray(); U = Object.fromEntries(["size", "tile", "cell", "grid", "off", "t", "late", "room", "atlas", "film"].map((n) => [n, gl.getUniformLocation(pgm, n)])); film = clean(gl, gl.NEAREST);
-    const c = document.createElement("canvas"); c.width = 11 * 180; c.height = 218; const x = c.getContext("2d"); for (let i = 0; i < 11; i++) x.drawImage(images[i], i * 180, 0, 180, 218); atlas = clean(gl, gl.LINEAR); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); introFilm.start(); }
+    const c = document.createElement("canvas"); c.width = 11 * 180; c.height = 218; const x = c.getContext("2d"); x.drawImage(introPic, 0, 0, c.width, c.height); atlas = clean(gl, gl.LINEAR); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); introFilm.start(); }
   function take() {
     const node = introFilm.node, small = node.clientWidth < 600; cell = [Math.round((small ? 5 : 7) * d) / d, Math.round((small ? 8 : 11) * d) / d]; room = node.getBoundingClientRect(); const cols = Math.ceil(node.width / (cell[0] * d)), rows = Math.ceil(node.height / (cell[1] * d));
     introFilm.draw(); const c = document.createElement("canvas"); c.width = node.width; c.height = node.height; const x = c.getContext("2d", { willReadFrequently: true }); x.drawImage(node, 0, 0); const px = x.getImageData(0, 0, c.width, c.height).data, cw = cell[0] * d, ch = cell[1] * d, lit = [], rest = [];
@@ -58,9 +58,10 @@ void main() { vec4 f = texture(film, sign_ / room), p = texture(atlas, pic); flo
   function run(now) { if (stopped) return; begun ||= now; const t = now - begun; if (t >= LAST + 20) return end(); try { gl.viewport(0, 0, canvas.width, canvas.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); draw(t); } catch { return end(); } frame = requestAnimationFrame(run); }
 
   document.body.append(canvas); gl = canvas.getContext("webgl2", { alpha: true, antialias: true, premultipliedAlpha: true }); if (!gl) return end();
-  fit(); addEventListener("resize", fit); for (const e of ENDS) addEventListener(e, end); const late = setTimeout(end, 2500); // when the pictures are slow, the page does not wait for them
-  Promise.all([...Array(N).keys()].map(async (i) => { const m = new Image(); m.src = `opening/${i}.webp`; await m.decode(); images[i] = m; })).then(() => { clearTimeout(late); if (stopped) return;
+  fit(); addEventListener("resize", fit); for (const e of ENDS) addEventListener(e, end); const late = setTimeout(end, 3000); // when the pictures are slow, the page does not wait for them
+  const strip = introPic, cut = document.createElement("canvas"); // the head of the page asked for it already
+  strip.decode().then(() => { clearTimeout(late); if (stopped) return; const w = cut.width = strip.naturalWidth / N, h = cut.height = strip.naturalHeight, pen = cut.getContext("2d");
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); card = cards();
-    images.forEach((m, i) => { maps[i] = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, maps[i]); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, m); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); for (const e of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, e, gl.CLAMP_TO_EDGE); });
-    ready(); frame = requestAnimationFrame(run); }).catch(end);
+    for (let i = 0; i < N; i++) { pen.drawImage(strip, i * w, 0, w, h, 0, 0, w, h); maps[i] = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, maps[i]); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, cut); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); for (const e of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, e, gl.CLAMP_TO_EDGE); }
+      ready(); try { sessionStorage.played = 1; } catch {} frame = requestAnimationFrame(run); }).catch(end);
 })();
