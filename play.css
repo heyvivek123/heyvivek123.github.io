@@ -8,6 +8,7 @@
 .toy-view { position: relative; height: clamp(220px, 34vh, 400px); overflow: hidden; container-type: size; } .toy-view > :is(img, i, canvas) { position: absolute; }
 .toy-name { display: flex; align-items: baseline; justify-content: space-between; gap: 20px; padding: 14px 15px 15px; border-top: var(--thin); } .toy-name b { font-weight: 400; font-size: 24px; letter-spacing: var(--tight); text-transform: uppercase; line-height: 1; } .toy-name small { font-size: 13px; line-height: 1.25; color: var(--grey); text-align: right; transition: color .25s; }
 .toy:focus-visible { outline: 1px solid var(--paper); outline-offset: -5px; } .toy:is(:hover, :focus-visible) small { color: var(--paper); }
+.tv-letters canvas { inset: 0; width: 100%; height: 100%; }
 .tv-wall img { height: auto; translate: -50% -50%; border-radius: 3px; transition: rotate .8s var(--smooth); }
 .tv-stickers img { width: 32cqmin; translate: -50% -50%; rotate: var(--r); transition: rotate .8s var(--smooth), translate .8s var(--smooth); }
 .toy-view.tv-putt { background: #2c3813; } .tv-putt > div { position: absolute; left: 50%; top: 50%; height: max(100cqh, 50cqw); aspect-ratio: 2; translate: -50% -50%; } .tv-putt img { display: block; width: 100%; height: 100%; }
