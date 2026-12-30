@@ -14,7 +14,7 @@
   const clear = () => { cover?.remove(); cover = null; busy = false; };
 
   async function lay(band) {
-    const doc = await page(band.href), host = document.createElement("div"), root = host.attachShadow({ mode: "open" }), sheets = ["/site.css", "/home.css", "/project.css"];
+    const doc = await page(band.href), host = document.createElement("div"), root = host.attachShadow({ mode: "open" }), sheets = [...doc.querySelectorAll("link[rel=stylesheet]")].map((l) => l.getAttribute("href"));
     host.style.cssText = "position:fixed;inset:0;z-index:90;visibility:hidden"; host.setAttribute("aria-hidden", "true");
     const links = sheets.map((href) => { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = href; return l; });
     const body = document.createElement("div"); body.className = doc.body.className; body.style.cssText = "position:absolute;inset:0;overflow:hidden";

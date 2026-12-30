@@ -15,7 +15,7 @@ const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.crea
     for (const [k, f] of [["pointermove", move], ["pointerup", end], ["pointercancel", end]]) node.addEventListener(k, f);
   });
   let stop = null, game = null;
-  const load = () => game ||= new Promise((done) => { const s = el("script", { src: "/putt.js" }); s.onload = () => done(Putt); document.head.append(s); });
+  const load = () => game ||= new Promise((done) => { const s = el("script", { src: "/putt.js?v=132" }); s.onload = () => done(Putt); document.head.append(s); });
   // one course at a time, and none while it is out of sight
   new IntersectionObserver(async (seen) => { if (!seen.at(-1).isIntersecting || stop) return; stop = true; (await load())(stage, bar, { button, on, cell, hold }); }, { rootMargin: "400px" }).observe(stage);
 })();
