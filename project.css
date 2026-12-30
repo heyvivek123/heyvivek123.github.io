@@ -82,3 +82,15 @@
 }
 @media(max-width:760px){.wide img,.wide .before{height:46svh!important;inset:auto!important;object-fit:cover;object-position:44% 0}.wide .before{top:27svh!important;left:0!important}
 .frame>img{display:none}.pin.book{height:800vh}.book>div{align-content:start;padding-top:13svh;background:#c3282b}.hint{color:#ffd21a;opacity:1;text-align:left;left:var(--pad);right:var(--pad);bottom:7svh;font-size:15vw;line-height:.92;letter-spacing:-.05em}}
+
+/* Ardent: five holes to play */
+@font-face{font-family:"Instrument Serif";src:url(/instrument-serif.woff2) format("woff2");font-display:swap}
+.golf{background:#2c3813;color:#eeedc9}.golf header{display:flex;justify-content:space-between;align-items:end;gap:2em;padding:clamp(60px,8vw,140px) var(--pad) clamp(24px,3vw,52px)}.golf h2{font-size:clamp(38px,6vw,112px);letter-spacing:-.045em;line-height:.95}.golf header p{max-width:14em;text-wrap:balance}
+.green{position:relative;height:min(84svh,62vw);overflow:hidden;container-type:inline-size;--smooth:var(--ease)}.toy-board{display:block;position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;outline:0;cursor:grab}.toy-board:active{cursor:grabbing}.toy-board:focus-visible{outline:3px solid #eeedc9;outline-offset:-6px}
+.score{display:flex;gap:2em;align-items:center;padding:1em var(--pad)}.score .toy-holes{display:flex;gap:1.3em}.score button{opacity:.55;padding:8px 0;transition:opacity .3s}.score button:hover,.score button[aria-pressed=true]{opacity:1}.score .tl-end{margin-left:auto}
+.pt-word{position:absolute;inset:0;display:grid;place-items:center;font:400 clamp(64px,15cqw,190px)/.9 "Instrument Serif",serif;letter-spacing:-.02em;text-align:center;pointer-events:none;opacity:0;scale:.97;transition:opacity .5s,scale .9s var(--ease)}.pt-word.on{opacity:1;scale:1}
+.pt-card{position:absolute;left:0;right:0;top:50%;margin:auto;width:min(470px,100% - 28px);transform:translateY(-50%);padding:32px 30px 26px;background:#eeedc9;color:#1d240e;text-align:center}.pt-card[hidden]{display:none}
+.pt-logo{display:block;width:210px;aspect-ratio:1288/262;margin:0 auto 26px;background:#3b4620;-webkit-mask:url(/l/ardent.svg) center/contain no-repeat;mask:url(/l/ardent.svg) center/contain no-repeat}
+.pt-card table{width:100%;border-collapse:collapse;table-layout:fixed}.pt-card :is(th,td){padding:8px 0 9px;border-bottom:1px solid #3b462044;font:400 24px/1 "Instrument Serif",serif}.pt-card thead th,.pt-card tr>:first-child{font:500 14px/1 Familjen,sans-serif}.pt-card tr>:first-child{width:19%;text-align:left}.pt-card tr>:last-child{width:17%;text-align:right}
+.pt-card p{margin:22px 0 18px;font:400 34px/1 "Instrument Serif",serif}.pt-card button{height:46px;padding:0 26px;background:#3b4620;color:#eeedc9}
+@media(max-width:760px){.golf header{display:block}.golf header p{margin-top:1em}.green{height:78svh}.score{flex-wrap:wrap;gap:.2em 1.4em}.score .toy-holes{width:100%;justify-content:space-between}.pt-card{padding:26px 18px 20px}}
