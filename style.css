@@ -511,3 +511,8 @@ html { -webkit-tap-highlight-color: transparent; } /* no blue or grey box over w
 @media (hover: none) { html:has(.menu:not([hidden])) { overflow: hidden; } html:has(.menu:not([hidden])) main { overflow-x: clip; } } /* a page that comes from the right would make the whole layout wider on a phone, until the menu is shut */
 @media (min-width: 666px) and (max-width: 860px) { .lists { grid-template-columns: minmax(0, 1fr); gap: 42px; } }
 @media (min-width: 666px) and (max-height: 480px) { .slide .lap { --w: min(40cqw, 84cqh); left: 75%; } }
+
+/* the opening of the first page (opening.js): the page waits, comes in while the pieces fly, and the portrait takes over from them */
+.op-canvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 3; pointer-events: none; }
+.op-wait :is(.top, .side, .frame, .greeting) { opacity: 0; } .op-wait.op-come :is(.top, .side, .frame, .greeting) { opacity: 1; transition: opacity 1.05s cubic-bezier(.35, 0, .3, 1); }
+.op-film .dots { visibility: hidden; } .op-film .panel { visibility: hidden; transition: none; }

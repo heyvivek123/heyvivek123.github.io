@@ -810,5 +810,5 @@ deal();
 stack();
 tell();
 read();
-if (!here) enter(at, true);
+if (!here) { if (window.Intro) { window.introFilm = signs; Intro.then(() => enter(at, true)); } else enter(at, true); }
 }
