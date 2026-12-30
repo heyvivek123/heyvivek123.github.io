@@ -245,8 +245,8 @@ ol, ul { list-style: none; } h1, h2, h3 { font-weight: 400; } img { display: blo
   .cells { width: auto; padding: 0 3px; border-left: var(--hair); border-bottom: var(--hair); font-size: 12px; } .cells > * { padding: 0 7px; border: 0; color: var(--grey); transition: color .2s; } .cells > :is(:hover, :active, :focus-visible, [aria-current]) { background: none; color: var(--paper); }
   /* The panel is one row at the bottom: the names and the button */
   .side { top: auto; left: var(--frame); width: auto; height: var(--foot); flex-direction: row; border-left: 0; border-top: var(--hair); }
-  .list { display: block; overflow: hidden; } .list h2 { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
-  .list ol { height: 100%; flex-direction: row; justify-content: space-between; margin: 0; } .list li { flex: none; max-height: none; min-height: 0; }
+  .list { display: block; overflow: auto hidden; overscroll-behavior-x: contain; } .list h2 { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
+  .list ol { height: 100%; width: max-content; min-width: 100%; flex-direction: row; justify-content: space-between; margin: 0; } .list { --left: 0px; --right: 0px; transition: --left .5s var(--smooth), --right .5s var(--smooth); } .list.before { --left: 44px; } .list.after { --right: 44px; } .list:is(.before, .after) { -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--left), #000 calc(100% - var(--right)), transparent); mask-image: linear-gradient(to right, transparent, #000 var(--left), #000 calc(100% - var(--right)), transparent); } /* with more than fit, the row goes on: it fades out there */ .list li { flex: none; max-height: none; min-height: 0; }
   .list a { align-items: center; padding: 0 10px; font-size: 12px; letter-spacing: 0; transition: color .4s; } .list a::before, .list li:last-child a::after { content: none; } .list span { display: none; }
   .list [aria-current="true"] a { color: var(--paper); background: none; } .list [aria-current=true] a:focus-visible { outline: 1.5px solid var(--paper); outline-offset: -4px; }
   .cta svg, .cta:not(.start) b, .cta.start small { display: none; } .cta small { font-size: inherit; }
@@ -267,7 +267,7 @@ ol, ul { list-style: none; } h1, h2, h3 { font-weight: 400; } img { display: blo
   .facts .ask { display: grid; grid-template-columns: 1fr 1fr; } .facts .ask a { margin: 0; text-align: center; } .ask a:nth-child(odd):not(:first-child) { border-left: 1px solid var(--paper); } .ask a:nth-child(n + 3) { border-top: 0; }
   .shelf { scroll-snap-type: x mandatory; } .card { --tall: min(.82 * (100svh - 2 * var(--frame) - var(--bar)), 131vw); scroll-snap-align: center; } /* one swipes here, and a piece of the next card shows that there is more */
 }
-@media (max-width: 350px) { .list ol { padding: 0 4px; } .list a { padding: 0 6px; font-size: 11px; } .lined .list span { left: 6px !important; } .lined .list li:nth-last-child(1 of :not(.soon))::before { right: calc(100% - 11px) !important; } .cta { width: 68px; font-size: 1rem; } .title .words { display: none; } }
+@media (max-width: 350px) { .list ol { padding: 0 4px; } .list a { padding: 0 6px; font-size: 11px; } .lined .list span { left: 6px !important; } .lined .list li:last-child::before { right: calc(100% - 11px) !important; } .cta { width: 68px; font-size: 1rem; } .title .words { display: none; } }
 /* A project opens and closes the way the slides change. What stands around it stays still. */
 .top { view-transition-name: top; } .side { view-transition-name: side; } .frame { view-transition-name: frame; }
 ::view-transition-group(top), ::view-transition-group(side), ::view-transition-group(frame), ::view-transition-old(top), ::view-transition-old(side), ::view-transition-old(frame) { animation: none; }
@@ -329,7 +329,7 @@ ol, ul { list-style: none; } h1, h2, h3 { font-weight: 400; } img { display: blo
 
 /* The panel at the side, calm: names in a column, one light button, one line of facts. On a phone it is a bar and stays as it is.
    --open goes from 1 to 0 while the panel goes away. What stands beside it is laid out with --taken, and so moves along. */
-@property --up { syntax: "<length>"; inherits: false; initial-value: 0px; } @property --down { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --up { syntax: "<length>"; inherits: false; initial-value: 0px; } @property --down { syntax: "<length>"; inherits: false; initial-value: 0px; } @property --left { syntax: "<length>"; inherits: false; initial-value: 0px; } @property --right { syntax: "<length>"; inherits: false; initial-value: 0px; }
 @property --open { syntax: "<number>"; inherits: true; initial-value: 1; }
 .tuck { display: none; } .hero { pointer-events: none; } .hero.on { pointer-events: auto; }
 @media (min-width: 666px) {
@@ -407,7 +407,7 @@ ol, ul { list-style: none; } h1, h2, h3 { font-weight: 400; } img { display: blo
 .lined .list span::after { display: none; } .lined .list [aria-current=true] span::before { width: 17px; height: 17px; margin: -8.5px; border-width: 1.5px; } .lined .list [aria-current=true] span::after { display: block; width: 9px; height: 9px; margin: -4.5px; border: 0; background: var(--metro); animation: ride var(--time) .35s ease-in-out both; }
 @media (min-width: 666px) and (min-height: 621px) { .lined .list li + li::before { top: calc(-100% + 24px); } }
 @media (max-width: 665px) { /* here the line runs along the row, over the names */
-  .lined .list ol { clip-path: inset(0 0 0 10px); } .lined .list li + li::before { content: none; } .lined .list li:nth-last-child(1 of :not(.soon))::before { content: ""; left: auto; right: calc(100% - 15px); top: 13px; width: 100vw; height: 2.5px; }
+  .lined .list ol { clip-path: inset(0 0 0 10px); } .lined .list li + li::before { content: none; } .lined .list li:last-child::before { content: ""; left: auto; right: calc(100% - 15px); top: 13px; width: 100vw; height: 2.5px; }
   .lined .list a { padding-top: 17px; } .lined .list span { position: absolute; left: 10px; top: 9px; width: 11px; height: 11px; } .lined .list [aria-current=true] span::before { width: 13px; height: 13px; margin: -6.5px; } .lined .list [aria-current=true] span::after { width: 7px; height: 7px; margin: -3.5px; }
 }
 @keyframes ride { from { transform: translate(var(--trip)); } }
@@ -493,9 +493,6 @@ ol, ul { list-style: none; } h1, h2, h3 { font-weight: 400; } img { display: blo
   .proof > div { min-height: 0; overflow: hidden; gap: 14px; } .proof > div::after { content: ""; grid-column: 1 / -1; height: 4px; } .proof p { font-size: 16px; } 
 }
 /* The place of the next project: an empty frame, not to be pressed. On a phone the bar has no room for it */
-.soon a { pointer-events: none; } .soon i { display: none; } .lined .list .soon::before { opacity: .35; }
-@media (max-width: 665px) { .list .soon { display: none; } }
-@media (min-width: 666px) and (min-height: 621px) { .soon i { display: block; grid-area: 2 / 2; height: 100%; aspect-ratio: 4 / 3; max-width: 100%; border: 1px dashed #4a4643; border-radius: 6px; } }
 .music { border-top: var(--thin); padding: 18px 0 60px; } .music h2 { font-size: var(--label); line-height: 1; letter-spacing: var(--wide); text-transform: uppercase; color: var(--grey); } .music iframe { display: block; max-width: 620px; margin-top: 24px; border: 0; color-scheme: normal; }
 
 /* How the page about the designer comes, see me.js */

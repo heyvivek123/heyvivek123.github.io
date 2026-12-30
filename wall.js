@@ -1,18 +1,18 @@
 "use strict";
-/* The wall: every piece of the four projects in one place. On its panel the pieces lie spread out; on its page they gather into four piles, and the piles are dealt out over the whole width. */
+/* The wall: every piece of the projects in one place. On its panel the pieces lie spread out; on its page they gather into piles, one for each project, and the piles are dealt out over the whole width. */
 const Wall = (() => {
   const calm = matchMedia("(prefers-reduced-motion: reduce)"), EASE = "cubic-bezier(.3, 0, .1, 1)", within = (v, low, high) => Math.min(high, Math.max(low, v));
-  const NAMES = { rybbon: "Rybbon", amplify: "Amplify", inkmation: "Inkmation", rove: "Rove" }, KINDS = ["Posters", "Magazine", "Screens", "Stickers", "Passes", "Identity", "Details", "Photos"], ORDERS = ["Piles", "Mixed", "Colour", "Kind"];
+  const NAMES = { rybbon: "Rybbon", amplify: "Amplify", inkmation: "Inkmation", ardent: "Ardent Club", rove: "Rove" }, KINDS = ["Posters", "Magazine", "Screens", "Stickers", "Passes", "Identity", "Details", "Photos"], ORDERS = ["Piles", "Mixed", "Colour", "Kind"];
   const small = (f) => `p/${f.replace("/", "-")}.webp`, dark = (p) => (p.s === "rybbon" && p.f !== "w/ring") || p.f === "t/19";
   const clear = (p) => p.k === "Stickers" || p.f === "w/ring" || (p.k === "Details" && p.s === "rove");
   const ORBS = { f: "w/orbs", s: "rybbon", k: "Screens", n: "The camera, shared", w: 984, h: 640, c: 14.5 }; // the two orbs of the camera page, near
   const EVERY = [ORBS, ...PIECES];
   // What is seen of each pile, from the bottom to the top. The rest lies under it.
-  const TOPS = { rybbon: ["w/phone-1", "w/ring", "w/desk-laptop", "w/phone-0", "w/scenes-dark", "w/orbs"], amplify: ["a/9", "a/16", "a/2", "a/7", "a/6", "m/0"], inkmation: ["k/s11", "k/p9", "k/s04", "k/p0", "k/zizi", "k/p6"], rove: ["t/12", "t/ticket", "t/13", "t/step-2", "t/route", "t/home"] };
+  const TOPS = { rybbon: ["w/phone-1", "w/ring", "w/desk-laptop", "w/phone-0", "w/scenes-dark", "w/orbs"], amplify: ["a/9", "a/16", "a/2", "a/7", "a/6", "m/0"], inkmation: ["k/s11", "k/p9", "k/s04", "k/p0", "k/zizi", "k/p6"], rove: ["t/12", "t/ticket", "t/13", "t/step-2", "t/route", "t/home"], ardent: ["g/clubhouse", "g/cart", "g/polo", "g/magazine", "g/cap", "g/poster"] };
   const LEAN = [-7, 6, -4, 5, -3, 0];
   // Where they lie spread out: middle in % of the panel and width in % of it, first on a wide panel, then on a high one. The lower left is for the words.
-  const SPREAD = [["w/scenes-dark", 11, 21, 14], ["k/p0", 27, 25, 8.5], ["a/2", 43, 17, 14], ["t/route", 59, 25, 12], ["k/s11", 72, 15, 8], ["m/0", 86, 24, 10.5], ["k/s04", 13, 50, 6.5], ["a/7", 28.5, 56, 13], ["t/step-2", 41.5, 48, 5.5], ["w/orbs", 56, 54, 15], ["k/p6", 71.5, 52, 10], ["t/13", 88, 60, 12], ["w/phone-0", 37, 84, 5.5], ["a/6", 50, 88, 12], ["k/zizi", 63.5, 86, 8], ["t/home", 74, 87, 5.8], ["k/p9", 85, 90, 8]];
-  const SPREAD_HIGH = [["w/scenes-dark", 23, 14, 34], ["k/p6", 55, 15, 22], ["t/route", 82, 11, 28], ["k/s04", 14, 29, 16], ["m/0", 40, 34, 22], ["w/orbs", 74, 29, 40], ["t/home", 13, 46, 13], ["k/p0", 64, 47, 21], ["a/6", 33, 56, 34], ["t/step-2", 88, 47, 13], ["k/zizi", 80, 63, 18], ["w/ring", 55, 66, 18]];
+  const SPREAD = [["w/scenes-dark", 11, 21, 14], ["k/p0", 27, 25, 8.5], ["a/2", 43, 17, 14], ["t/route", 59, 25, 12], ["k/s11", 72, 15, 8], ["m/0", 86, 24, 10.5], ["k/s04", 13, 50, 6.5], ["a/7", 28.5, 56, 13], ["t/step-2", 41.5, 48, 5.5], ["w/orbs", 56, 54, 15], ["k/p6", 71.5, 52, 10], ["t/13", 88, 60, 12], ["w/phone-0", 37, 84, 5.5], ["g/signs", 50, 87, 11], ["k/zizi", 63.5, 86, 8], ["t/home", 74, 87, 5.8], ["g/cap", 86, 89, 9.5]];
+  const SPREAD_HIGH = [["w/scenes-dark", 23, 14, 34], ["k/p6", 55, 15, 22], ["t/route", 82, 11, 28], ["k/s04", 14, 29, 16], ["m/0", 40, 34, 22], ["w/orbs", 74, 29, 40], ["t/home", 13, 46, 13], ["k/p0", 64, 47, 21], ["g/signs", 33, 56, 34], ["t/step-2", 88, 47, 13], ["k/zizi", 80, 63, 18], ["w/ring", 55, 66, 18]];
   const find = (f) => EVERY.find((p) => p.f === f);
 
   /** The panel and the card of the menu. */
@@ -48,7 +48,7 @@ const Wall = (() => {
   /** The page. Gives back what ends it. */
   function open(piece, given) {
     let order = "Piles", ended = false;
-    const stage = piece.querySelector(".wall"), head = piece.querySelector(".orders"), mixed = EVERY.map((p, i) => [(i * 61 * 37) % 104 * 105 + (i * 17) % 104, p]).sort((a, b) => a[0] - b[0]).map(([, p]) => p);
+    const stage = piece.querySelector(".wall"), head = piece.querySelector(".orders"), mixed = EVERY.map((p, i) => [(i * 47) % EVERY.length, p]).sort((a, b) => a[0] - b[0]).map(([, p]) => p);
     const tiles = new Map(EVERY.map((p) => { const b = el("button", { type: "button", innerHTML: `<img src="${small(p.f)}" alt="${NAMES[p.s]}: ${p.n}" decoding="async" draggable="false">` }); if (dark(p)) b.className = "lined"; b.dataset.of = p.s; b.dataset.f = p.f; if (p.f === "m/0") b.dataset.cover = ""; return [p, b]; }));
     const piles = Object.fromEntries(Object.entries(NAMES).map(([n, name]) => { const a = el("a", { href: `#${n}`, className: "heap", innerHTML: `<b>${name}</b><small>${EVERY.filter((p) => p.s === n).length} pieces</small>` }); return [n, a]; }));
     // The kinds are folders. A few pieces look out of each, and more of them when one points at it; a press takes all of them out.
@@ -71,7 +71,7 @@ const Wall = (() => {
       const W = stage.clientWidth, to = new Map(), low = W < 600, gap = low ? 8 : 12;
       seen = []; const names = [];
       if (order === "Piles") {
-        const many = low ? 2 : 4, across = (W - (many - 1) * (low ? 14 : 34)) / many, tall = across * 1.04, foot = low ? 78 : 92;
+        const count = Object.keys(NAMES).length, many = low ? 2 : count % 4 && count < 7 ? 3 : 4, across = (W - (many - 1) * (low ? 14 : 34)) / many, tall = across * 1.04, foot = low ? 78 : 92;
         Object.keys(NAMES).forEach((n, k) => {
           const x = (k % many) * (across + (low ? 14 : 34)), y = Math.floor(k / many) * (tall + foot), top = TOPS[n].map(find);
           Object.assign(piles[n].style, { left: `${x}px`, top: `${y}px`, width: `${across}px`, height: `${tall + foot - 22}px` });
@@ -81,7 +81,7 @@ const Wall = (() => {
             to.set(p, { x: x + (across - w) / 2, y: y + (tall - h) / 2, w, h, r: j < 0 ? 0 : LEAN[j], z: i + 1, hide: j < 0, fan: j < 0 || j === 5 ? 0 : (j % 2 ? 1 : -1) * Math.ceil((5 - j) / 2) });
           });
         });
-        return { to, names, high: Math.ceil(4 / many) * (tall + foot) };
+        return { to, names, high: Math.ceil(count / many) * (tall + foot) };
       }
       const row = within(W * .115, 88, 176);
       if (order === "Kind") {

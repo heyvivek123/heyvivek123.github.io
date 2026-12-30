@@ -28,7 +28,7 @@ const TOUR = {
   scenes: "Set where sound and the microphone go for calls, work and films, in one press.",
 };
 // On its page each project has its own logo for a title, drawn after its artwork, in its own colours. All are of one height; this is how wide each is for it.
-const LOGOS = { rybbon: 257 / 98, amplify: 600 / 242, inkmation: 600 / 189, rove: 600 / 177 };
+const LOGOS = { rybbon: 257 / 98, amplify: 600 / 242, inkmation: 600 / 189, rove: 600 / 177, ardent: 1288 / 262 };
 const logo = (n) => `<span class="said">${WORK[n].name}</span><span class="word"><span><img src="l/${n}.svg" alt="" style="aspect-ratio:${LOGOS[n].toFixed(3)}"></span></span>`;
 const WORK = {
   rybbon: { name: "Rybbon", facts: { Role: "Idea, design, motion and website", Year: "2026" }, kinds: ["Motion", "Visual", "Product"], short: "One mouse and keyboard for your Mac and PC. Sound, camera and files cross over too.", about: "One mouse and keyboard for your Mac and PC. Sound, camera, files and whole screens cross over too.", link: '<a href="https://rybbon.app" target="_blank" rel="noopener">rybbon.app</a>', shots: [
@@ -49,6 +49,7 @@ const WORK = {
   amplify: { name: "Amplify", facts: { Role: "Everything: concept, trends, writing, layouts and cover", Year: "November 2025" }, kinds: ["Motion", "Visual"], short: "A trend forecast magazine for spring and summer 2027, about dressing loud.", about: "A trend forecast magazine for spring and summer 2027, about dressing loud. Drag or press a page to turn it, or scroll down to see them all.", shots: ['<div class="mag"></div>', idea("A trend forecasting project: what will people wear in spring and summer 2027? My answer is maximalism.", "The magazine is as loud as the clothes in it, with whole pages of red, blue and yellow and large script titles.", "Four trends, each followed from its prints to its silhouettes, textures and fabrics."), HINT, ...Trends(["Cover and contents", "Creative imagination", "Floral frenzy", "Botanical garden silhouettes", "Texture garden", "Fabric finds", "Hyper color pop", "Color riot", "Chromatic sculptures", "Tactile chromatics", "Fabrics for hyper color pop", "Dreamform exaggerations", "Abstract prints", "Abstracted contours", "Surreal fabric and unreal surfaces", "Jungle chaos", "Wild silhouettes", "Jungle fabric and untamed textures"]
     .map((about, i) => `<figure class="sheet">${large(`<img src="a/${i}.webp" width="2400" height="1697" loading="lazy" decoding="async" alt="${about}">`)}</figure>`))] },
   inkmation: { name: "Inkmation", facts: { Role: "Event branding", With: "Kunal Kachwaha", At: "Tetrix", Year: "2026" }, kinds: ["Visual"], short: "Branding for a creative event about illustration, animation and visual storytelling.", about: "Branding for a creative event about illustration, animation and visual storytelling. It grew from one idea: every great story begins with a single stroke of ink.", shots: [HINT, shot("../k/cover", "The Inkmation logo over a wall of drawings"), told("The idea", { Challenge: "Give an illustration and animation event one visual voice across every touchpoint.", Outcome: "A logo, mascot, event graphics, merch and promotions that all start from a single stroke of ink." }), ...Inkmation(part, large)] },
+  ardent: { name: "Ardent Club", facts: { Role: "Brand identity", Year: "2026" }, kinds: ["Visual"], short: "A brand identity for a golf lifestyle and athleisure brand.", about: "A brand identity for a golf lifestyle and athleisure brand, inspired by private clubs and quiet luxury.", shots: [HINT, ...Ardent.page(part, large, told)] },
   rove: { name: "Rove", facts: { Role: "From wireframes to finished screens", Kind: "Personal project" }, kinds: ["Product"], short: "A transit app for quick and easy planning, paying and riding across Delhi.", about: "Rove is a Delhi metro and bus app concept that brings planning, ticketing and live updates into one clear, accessible user experience.", shots: [HINT, long("t", 1920, [["The Rove logo behind the app’s home screen", 1507], ["A transit app for quick and easy planning, paying and riding across Delhi", 2020], ["Simplifying metro and bus travel across Delhi: plan and pay", 1236]]),
     told("The idea", { Problem: "A daily commute can mean checking one place for metro routes, another for bus numbers, and queuing to top up a card. We assume the friction comes from switching between tools, comparing fares by hand and hearing about delays too late. These are design assumptions, still to be tested with commuters.", Hypothesis: "If routes, fares, tickets, recharge and delay alerts live in one app, with large quick actions, a clear route comparison and step-by-step journey details, commuters will plan and pay with less effort and less uncertainty." }),
     part("Journey &amp; booking", "From choosing where to go to scanning the ticket at the gate, in five steps."), '<div class="trip" data-part="steps"></div>', part("From wireframe to screen", "The home screen and the ticket, first as a wireframe and then finished."), '<div class="wires" data-part="wires"></div>',
@@ -61,8 +62,8 @@ const ABOUT = { name: "About", facts: { Studying: "Bachelor’s in design, NSUT"
   `<section class="likes"><h2>Interests</h2><ul>${["Music", "Movies", "New tech"].map((one) => `<li>${one}</li>`).join("")}</ul></section>`,
   `<div class="tools"><h2>Tools</h2><ul class="kit">${["Figma", "After Effects", "Illustrator", "Photoshop", "Canva", "Claude"].map((tool) => `<li><button><img src="i/${tool.toLowerCase().replace(" ", "-")}.svg" alt=""><span>${tool}</span></button></li>`).join("")}</ul></div>`,
   '<div class="music"><h2>Listening to</h2><iframe title="Spotify: a song" data-testid="embed-iframe" style="border-radius:12px" src="https://open.spotify.com/embed/track/35EfXlRKogBr1RvrkFBMHr?utm_source=generator&theme=0&si=8d0cefb6cf5645c9" width="100%" height="152" frameborder="0" allowfullscreen allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe></div>'] };
-// The page with every piece on it, see wall.js. Its panel lies on top of the four projects.
-const WALL = { name: "Wall", about: `${Wall.many} pieces from four projects, in one place.` };
+// The page with every piece on it, see wall.js. Its panel lies on top of the projects.
+const WALL = { name: "Wall", about: `${Wall.many} pieces from five projects, in one place.` };
 const pageOf = (part) => (part === "about" ? ABOUT : part === "wall" ? WALL : WORK[part]);
 // The magazine's pages, front and back of each sheet. Two are plain red.
 const PAGES = Array.from({ length: 38 }, (_, i) => (i === 1 || i === 37 ? null : `m/${i}.webp`));
@@ -107,7 +108,7 @@ const LAPTOP = `<div class="main lap"><div class="body">
 /* Stickers that land one by one: place of the middle and turn, first on a wide slide, then on a high one, and the size of each. They are small files, so none is shown larger than it is. */
 const STICKERS = [["desk", 76, 32, 47, 9, 73, 28, 58], ["eye", 29, 25, 38, -11, 34, 22, 48], ["busy", 50, 47, 51, -5, 45, 47, 74], ["tetrix", 80, 70, 35, 8, 78, 66, 44], ["ears", 21, 56, 31, -9, 18, 65, 37], ["club", 62, 79, 31, 12, 80, 85, 34], ["drawer", 42, 80, 30, -8, 48, 71, 35]];
 const GOODS = `<div class="main goods">${STICKERS.map(([name, x, y, wide, turn, x2, y2, wide2], i) => `<img src="k/${name}.webp" alt="" data-at="${.1 + i * .45}" style="--x:${x}%;--y:${y}%;--w:${wide}cqmin;--x2:${x2}%;--y2:${y2}%;--w2:${wide2}cqmin;--r:${turn}deg;--far:${.5 + i * .4}">`).join("")}</div>`;
-const MAIN = { wall: Wall.panel, rybbon: LAPTOP, amplify: '<div class="pile"></div>', inkmation: GOODS, rove: PHONE };
+const MAIN = { wall: Wall.panel, rybbon: LAPTOP, amplify: '<div class="pile"></div>', inkmation: GOODS, rove: PHONE, ardent: Ardent.main };
 /** What a page starts with: its title, its facts and its pictures. */
 let turned = 0, gone = []; // counts the pages that were asked for; what fades the one that is left
 function opening(part) {
@@ -125,8 +126,7 @@ slides.innerHTML = '<section class="slide hero"><div><h1 class="greeting"><span>
   + NAMES.map((n, i) => `<section class="slide panel" aria-label="${WORK[n].name}" style="z-index: ${i + 1}"><div><p class="corner"><span>(${i + 1})</span> ${WORK[n].kinds.join(", ")}</p>${MAIN[n]}<div class="intro"><h2>${WORK[n].name}</h2><p>${WORK[n].short} <a href="#${n}">View project <svg viewBox="0 0 11 8" fill="none" stroke="currentColor" aria-hidden="true"><path d="M0 4h10M7 1l3 3-3 3"/></svg></a></p></div></div></section>`).join("")
   + `<section class="slide panel" aria-label="Wall" style="z-index: ${TOTAL + 1}"><div><p class="corner">All projects</p>${MAIN.wall}<div class="intro"><h2>Wall</h2><p>${WALL.about} <a href="#wall">See the wall <svg viewBox="0 0 11 8" fill="none" stroke="currentColor" aria-hidden="true"><path d="M0 4h10M7 1l3 3-3 3"/></svg></a></p></div></div></section>`;
 const all = [...slides.children], pile = find(".pile"), piled = [...slides.children].indexOf(pile.closest(".slide"));
-find(".list ol").innerHTML = NAMES.map((n, i) => `<li><a href="#${n}"><span>0${i + 1}</span>${WORK[n].name}<img src="bar-${n}.webp" alt="" loading="lazy" draggable="false"></a></li>`).join("")
-  + `<li class="soon"><a><span>0${TOTAL + 1}</span>Coming soon<i></i></a></li>`; // the place of the next project: take this line out when it is there
+find(".list ol").innerHTML = NAMES.map((n, i) => `<li><a href="#${n}"><span>0${i + 1}</span>${WORK[n].name}<img src="bar-${n}.webp" alt="" loading="lazy" draggable="false"></a></li>`).join("");
 /** The menu: a card for each page, see deck.js */
 const CARDS = [["home", "Home"], ...NAMES.map((n) => [n, WORK[n].name]), ["wall", "Wall"], ["about", "About"]];
 menu.innerHTML = `<nav class="shelf" aria-label="Pages">${CARDS.map(([n, name], i) => `<a class="card" href="#${n === "home" ? "" : n}"${n === "home" ? " data-home" : ""}><span class="held"><span class="look">${n === "about" ? `<span class="who"><span>${ABOUT.about}</span>${Object.entries(ABOUT.facts).map(([what, value]) => `<small>${what}</small><span>${value}</span>`).join("")}</span>` : i ? '<span class="view"></span>' : '<span class="reeled"></span><span class="says"></span>'}</span><span class="name"><b>${name}</b></span>${WORK[n] ? `<i>0${i}</i>` : ""}</span></a>`).join("")}</nav>`;
@@ -164,6 +164,7 @@ function lift(s) {
 const rises = all.map((s) => {
   if (s.querySelector(".lap")) return lift(s);
   if (s.querySelector(".cast")) return null;
+  if (s.querySelector(".ar-hang")) return Ardent.lower(s);
   const rise = s.querySelector(".main:not(.goods)")?.animate([{ transform: "translateY(30%)", opacity: 0 }, { opacity: 1, offset: .6 }, { transform: "none", opacity: 1 }], { duration: 1300, delay: 195, easing: SOFT, fill: "both" });
   rise?.pause();
   return rise;
@@ -254,6 +255,8 @@ const lives = CARDS.map(([n], i) => {
     const others = [...view.querySelectorAll(".goods img")].filter((img) => !img.src.includes("busy"));
     parts = others.map((img, k) => { const a = img.animate([{ opacity: 0, scale: .82 }, { opacity: 1, offset: .55 }, { opacity: 1, scale: 1 }], { duration: 910, delay: 100 + k * 80, easing: SOFT, fill: "both" }); if (quiet.matches) a.finish(); else a.pause(); return a; });
     return { card, fresh() { for (const a of parts) { a.pause(); a.currentTime = 0; } }, start() { for (const a of parts) if (a.playState !== "finished") a.play(); }, stop() { for (const a of parts) if (a.playState === "running") a.pause(); } };
+  } else if (n === "ardent") { // the two tags swing a little, each in its own time
+    parts = [...view.querySelectorAll(".ar-hang img")].map((img, i) => ever(img, Array.from({ length: 25 }, (_, k) => ({ transform: `rotate(${((i ? -1.7 : 1.9) * Math.sin(k / 12 * Math.PI)).toFixed(3)}deg)` })), 3600 + i * 500));
   } else { // the page goes down, the app is there, and the page comes up again
     const peep = view.querySelector(".peep > div");
     parts = [ever(peep, [{ transform: "none" }, { transform: "none", offset: .2, easing: eased }, { transform: "translateY(101%)", offset: .4 }, { transform: "translateY(101%)", offset: .7, easing: eased }, { transform: "none", offset: .9 }, { transform: "none" }], 5600)];
@@ -378,6 +381,8 @@ function mark() {
 }
 /** With more projects than fit, the list fades out where it goes on. */
 function ends() {
+  const over = list.scrollWidth - list.clientWidth; // on a phone they are a row
+  list.classList.toggle("before", over > 1 && list.scrollLeft > 2); list.classList.toggle("after", over > 1 && list.scrollLeft < over - 2);
   const more = list.scrollHeight - list.clientHeight;
   list.classList.toggle("above", more > 1 && list.scrollTop > 2); list.classList.toggle("below", more > 1 && list.scrollTop < more - 2);
 }
@@ -387,12 +392,13 @@ new ResizeObserver(ends).observe(list);
 let gliding = 0;
 function listed() {
   cancelAnimationFrame(gliding);
-  if (list.scrollHeight <= list.clientHeight + 1 || document.documentElement.dataset.moving) return;
-  const on = list.querySelector("[aria-current=true]"), from = list.scrollTop, way = Math.min(Math.max(on ? on.offsetTop + on.offsetHeight / 2 - list.clientHeight / 2 : 0, 0), list.scrollHeight - list.clientHeight) - from;
+  const row = list.scrollWidth > list.clientWidth + 1, [size, seen, start0, long, scroll] = row ? ["scrollWidth", "clientWidth", "offsetLeft", "offsetWidth", "scrollLeft"] : ["scrollHeight", "clientHeight", "offsetTop", "offsetHeight", "scrollTop"];
+  if (list[size] <= list[seen] + 1 || document.documentElement.dataset.moving) return;
+  const on = list.querySelector("[aria-current=true]"), from = list[scroll], way = Math.min(Math.max(on ? on[start0] + on[long] / 2 - list[seen] / 2 : 0, 0), list[size] - list[seen]) - from;
   if (Math.abs(way) < 1) return;
-  if (quiet.matches) { list.scrollTop = from + way; return; }
+  if (quiet.matches) { list[scroll] = from + way; return; }
   let start = 0;
-  const glide = (now) => { start ||= now; const t = Math.min(1, (now - start) / 600); list.scrollTop = from + way * soft(t); if (t < 1) gliding = requestAnimationFrame(glide); };
+  const glide = (now) => { start ||= now; const t = Math.min(1, (now - start) / 600); list[scroll] = from + way * soft(t); if (t < 1) gliding = requestAnimationFrame(glide); };
   gliding = requestAnimationFrame(glide);
 }
 for (const kind of ["wheel", "touchstart", "pointerdown"]) list.addEventListener(kind, () => cancelAnimationFrame(gliding), { passive: true });
@@ -443,7 +449,7 @@ function bring(to) {
   mark();
 }
 /** Open a project. The address says which one, so that Back works and a project can be sent to somebody. */
-const COLOUR = { rybbon: "#4fb9cf", amplify: "#e03a3a", inkmation: "#f08a2c", rove: "#a7f07e" }; // the light at the edge has the colour of where it leads
+const COLOUR = { rybbon: "#4fb9cf", amplify: "#e03a3a", inkmation: "#f08a2c", rove: "#a7f07e", ardent: "#a9b06a" }; // the light at the edge has the colour of where it leads
 /** The pictures further down come one after another once the page stands, so that a quick scroll finds them there. */
 async function ahead(pictures) {
   if (navigator.connection?.saveData) return;
@@ -510,6 +516,7 @@ function open(part, first = false, work = false, dark = false) {
       if (part === "amplify") Parts.climb(piece);
       if (part === "inkmation") Parts.stick(piece);
       if (part === "about") Parts.me(piece);
+      if (part === "ardent") { const rest = Ardent.live(piece), back = Prop(part, viewer), clear = calm ? () => {} : Roll(way, piece.querySelector(".shots img")); running = () => { rest(); back(); clear(); }; }
       const app = piece.querySelector(".window");
       if (app) { // it is loaded once the ring has opened, so that it does not hold it up
         const demo = run(app), back = Ball(app.querySelector("iframe"), viewer), rest = Grow(piece.querySelector(".tour")), later = calm && !quiet.matches && setTimeout(demo.load, 1000), clear = quiet.matches ? demo.load() : later ? () => clearTimeout(later) : Opening(demo.load);

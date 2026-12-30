@@ -18,7 +18,7 @@
 .wall h2 { position: absolute; left: 0; font-size: .9375rem; font-weight: 400; letter-spacing: inherit; } .wall h2 small { font-size: inherit; color: var(--grey); margin-left: .4em; }
 .heap { position: absolute; z-index: 40; display: flex; flex-direction: column; justify-content: flex-end; gap: 7px; } .wall:not(.heaped) .heap { display: none; }
 .heap b { font-weight: 400; font-size: clamp(20px, 2.1vw, 34px); line-height: 1; letter-spacing: var(--tight); text-transform: uppercase; } .heap small { font-size: .875rem; color: var(--grey); }
-.wall[data-fan=rybbon] > [data-of=rybbon], .wall[data-fan=amplify] > [data-of=amplify], .wall[data-fan=inkmation] > [data-of=inkmation], .wall[data-fan=rove] > [data-of=rove] { rotate: calc(var(--r) + var(--fan) * 3.6deg); translate: calc(var(--fan) * 9%) -3%; }
+.wall[data-fan=rybbon] > [data-of=rybbon], .wall[data-fan=amplify] > [data-of=amplify], .wall[data-fan=inkmation] > [data-of=inkmation], .wall[data-fan=rove] > [data-of=rove], .wall[data-fan=ardent] > [data-of=ardent] { rotate: calc(var(--r) + var(--fan) * 3.6deg); translate: calc(var(--fan) * 9%) -3%; }
 @media (hover: hover) { .orders button:hover { color: var(--paper); } }
 .near { border: 0; padding: 0; width: 100vw; height: 100dvh; max-width: none; max-height: none; background: var(--ink); color: var(--paper); overflow: hidden; } .near::backdrop { background: none; } .near.goes { background: none; } .near.goes footer { opacity: 0; }
 .near[open] { display: grid; grid-template-rows: minmax(0, 1fr) auto; } .near .spot { display: grid; place-items: center; min-height: 0; cursor: zoom-out; } .near img { border-radius: 4px; max-width: none; }

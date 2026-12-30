@@ -7,6 +7,7 @@ const HAND = { mouse: null }; // where the mouse was last, on any page
 addEventListener("pointermove", (e) => { HAND.mouse = e.pointerType === "mouse" && !matchMedia("(any-hover: none)").matches ? { x: e.clientX, y: e.clientY } : null; }, { capture: true, passive: true });
 
 const PROPS = {
+  ardent: '<span class="ar-putt"><img src="g/ball-small.webp" alt=""></span>',
   amplify: '<div class="issue"><img src="m/2.webp" alt=""><img src="m/0.webp" alt=""></div>', // a small copy that opens over what can be pressed
   rove: '<svg class="mark" viewBox="0 0 171 177" fill="#a7f07e"></svg>', // the sign from its logo, whose corner points the way
 };
@@ -17,7 +18,7 @@ function Prop(part, viewer) {
   const node = el("div", { className: `prop ${part}`, ariaHidden: "true", innerHTML: PROPS[part] });
   const mark = node.querySelector(".mark");
   if (mark) (sign ||= fetch("l/rove.svg").then((r) => r.text()).then((t) => t.match(/<path[^>]*>/)[0])).then((path) => { mark.innerHTML = path; }, () => { sign = null; stopAll(); }); // without it the usual cursor stays
-  let was = null, lean = 0, frame = 0;
+  let was = null, lean = 0, frame = 0, rolled = 0;
   function show() {
     const mouse = HAND.mouse;
     root.classList.toggle("faced", !!mouse);
@@ -27,6 +28,7 @@ function Prop(part, viewer) {
     node.style.translate = `${mouse.x}px ${mouse.y}px`;
     node.classList.toggle("over", !!document.elementFromPoint(mouse.x, mouse.y)?.closest("a, button:enabled, select, input, label, [role=button], .viewer img, .mag"));
     if (was && !calm.matches) { lean = Math.max(-16, Math.min(16, lean + (mouse.x - was.x) * .5)); frame ||= requestAnimationFrame(settle); }
+    if (was && part === "ardent" && !calm.matches) node.style.setProperty("--roll", `${(rolled += (mouse.x - was.x) * 1.5).toFixed(1)}deg`); // a ball rolls the way it goes
     was = mouse;
   }
   function settle() { lean *= .88; if (Math.abs(lean) < .1) lean = 0; node.style.setProperty("--lean", `${lean.toFixed(2)}deg`); frame = lean ? requestAnimationFrame(settle) : 0; } // it leans the way it goes
@@ -242,13 +244,30 @@ function Opening(then) {
   return clear;
 }
 
+/** Ardent Club: a golf ball as high as the page rolls over it. In front of it all is black, and behind it the page comes out of the black, softly. way: from which side it comes. */
+function Roll(way, picture) {
+  const side = way < 0 ? -1 : 1, node = el("div", { className: `roll${side < 0 ? " leftward" : ""}`, ariaHidden: "true", innerHTML: '<i></i><div><img src="g/ball-flat.webp" alt=""></div>' }), [dark, ball] = node.children;
+  document.body.append(node);
+  let stop = null, ended = false;
+  const go = () => {
+    if (ended || stop) return;
+    const W = node.clientWidth, R = ball.offsetWidth / 2, soft = dark.offsetWidth - 3 * W - 2 * R, from = side > 0 ? -R : W + R, to = side > 0 ? W + soft : -soft, how = { duration: 2000, delay: 140, easing: "cubic-bezier(.38, 0, .42, 1)", fill: "both" }; // it is there, then it rolls
+    const at = (x) => `translateX(${x}px)`;
+    stop = Steer([dark.animate({ transform: [at(side > 0 ? from : from - W), at(side > 0 ? to : to - W)] }, how), ball.animate({ transform: [at(from - R), at(to - R)] }, how), ball.firstChild.animate({ transform: ["rotate(0)", `rotate(${(to - from) / R}rad)`] }, how)]);
+    late = setTimeout(() => node.remove(), 2250);
+  };
+  const ready = (img) => img ? (img.loading = "eager", img.decode().catch(() => {})) : 0;
+  let late = setTimeout(go, 1500); // nobody waits longer than that
+  Promise.all([ready(ball.firstChild), ready(picture)]).then(() => { if (!stop) clearTimeout(late); go(); });
+  return () => { ended = true; clearTimeout(late); stop?.(); node.remove(); };
+}
 /** The ring is one picture, made once from the orbs themselves. It is fetched early, so that nothing is drawn when it is asked for. */
 Opening.drawn = null;
 Opening.early = () => (Opening.coming ||= (() => { const img = Object.assign(new Image(), { src: "ring.webp?v=103", alt: "", draggable: false }); return img.decode().then(() => { Opening.drawn = img; }, () => {}); })());
 
 /** The edges. next(way) says what lies on that side, as { part, name, colour }, or nothing; go(way) goes there. */
 function Edges(next, go) {
-  const PEEK = { rybbon: "", amplify: '<img src="m/0.webp" alt="">', inkmation: FACE, rove: "<u></u>" };
+  const PEEK = { rybbon: "", amplify: '<img src="m/0.webp" alt="">', inkmation: FACE, rove: "<u></u>", ardent: '<img src="g/ball-small.webp" alt="">' };
   const NEAR = 110, HOLD = 550, root = document.documentElement, wide = matchMedia("(min-width: 666px)"), calm = matchMedia("(prefers-reduced-motion: reduce)");
   const sides = [-1, 1].map((way) => {
     const peek = el("div", { className: "peek" }), name = document.createElement("b"), node = el("div", { className: `light edge ${way < 0 ? "left" : "right"}`, ariaHidden: "true" }, peek, name);

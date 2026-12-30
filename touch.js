@@ -98,9 +98,9 @@ function Ink() {
 
 /** The list of projects is a metro line. The train comes from the station one was at. */
 function Line(from) {
-  const body = document.body, stops = [...document.querySelectorAll(".list li:not(.soon)")], here = stops.at(-1), start = stops[Math.max(0, from)] || stops[0], list = document.querySelector(".list");
+  const body = document.body, stops = [...document.querySelectorAll(".list li")], here = stops.find((li) => li.querySelector('[href="#rove"]')), start = stops[Math.max(0, from)] || stops[0], list = document.querySelector(".list");
   list.style.setProperty("--trip", `${start.offsetLeft - here.offsetLeft}px, ${start.offsetTop - here.offsetTop}px`); // down the column, or along the row on a phone
-  list.style.setProperty("--time", `${.5 + .3 * (stops.length - 1 - stops.indexOf(start))}s`);
+  list.style.setProperty("--time", `${.5 + .3 * (Math.abs(stops.indexOf(here) - stops.indexOf(start)))}s`);
   body.classList.add("lined");
   return () => body.classList.remove("lined");
 }
