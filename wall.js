@@ -241,7 +241,7 @@ const Wall = (() => {
       return img;
     };
     const fly = (img, back) => { const a = of(at).getBoundingClientRect(), z = img.getBoundingClientRect(), there = { transform: `translate(${a.left + a.width / 2 - z.left - z.width / 2}px, ${a.top + a.height / 2 - z.top - z.height / 2}px) scale(${a.width / z.width}, ${a.height / z.height})` }; return img.animate(back ? [{ transform: "none" }, there] : [there, { transform: "none" }], { duration: 650, easing: EASE, fill: back ? "forwards" : "none" }); };
-    view.showModal();
+    view.showModal(); const opened = performance.now(), away = () => { if (performance.now() - opened > 450) close(); }; // not by the second half of a double click
     const img = show(at);
     if (!calm.matches) { fly(img); view.animate([{ backgroundColor: "rgb(14 13 13 / 0)" }, {}], 495); view.animate([{ transform: "translateX(100%)" }, { transform: "none" }], { duration: 650, easing: EASE, pseudoElement: "::before" }); foot.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: 280, fill: "backwards" }); }
     async function close() {
@@ -251,7 +251,7 @@ const Wall = (() => {
       if (!calm.matches) { of(at).style.visibility = "hidden"; view.classList.add("goes"); await fly(hold.firstChild, true).finished.catch(() => {}); of(at).style.visibility = ""; }
       view.close(); view.classList.remove("goes"); tile.focus({ preventScroll: true }); light(null, 450); // unless the mouse lies on a piece: that one says so itself, before
     }
-    prev.onclick = () => show(at - 1); next.onclick = () => show(at + 1); shut.onclick = hold.onclick = close; view.onclick = (e) => { if (e.target === view) close(); }; view.onwheel = (e) => e.preventDefault();
+    prev.onclick = () => show(at - 1); next.onclick = () => show(at + 1); shut.onclick = close; hold.onclick = away; view.onclick = (e) => { if (e.target === view) away(); }; view.onwheel = (e) => e.preventDefault();
     foot.onclick = (e) => { if (e.target.closest("a")) view.close(); };
     view.oncancel = (e) => { e.preventDefault(); close(); };
     view.onkeydown = (e) => { e.stopPropagation(); if (e.key === "ArrowRight") show(at + 1); if (e.key === "ArrowLeft") show(at - 1); };

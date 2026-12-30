@@ -32,6 +32,7 @@
 .ar-letter { position: relative; width: 58cqw; aspect-ratio: 1719 / 2000; } .ar-letter svg { position: absolute; left: 0; bottom: 0; width: 100%; height: auto; pointer-events: none; } .ar-letter > img { position: absolute; left: 50%; bottom: 14%; width: 9%; height: auto; translate: -50%; filter: brightness(0) opacity(.5); pointer-events: none; }
 .ar-letter button { position: absolute; left: 4%; width: 92%; bottom: 0; transition: transform 1.4s .1s cubic-bezier(.3, 0, .1, 1); } .ar-letter button img { display: block; width: 100%; height: auto; } .waiting .ar-letter button { transform: translateY(33%); } .ar-letter > div { position: absolute; inset: 0; clip-path: inset(-100% 0 0 0); } /* nothing of the letter shows under its envelope */
 .ar-row { display: flex; gap: var(--gap); } .ar-row button { flex: var(--as) 1 0; aspect-ratio: var(--as); }
+@media (max-width: 343px) { .piece:has(.ar-brand) h1.logo img { width: calc(100vw - 60px); height: auto; } } /* the script is wider than the smallest phones */
 @media (hover: none) { .ar-tags { touch-action: pan-y; } }
 @media (min-width: 1000px) {
   .shots:has(.ar-brand) > .part, .piece:has(.ar-brand) > header { grid-template-columns: minmax(0, 1fr) minmax(0, 2.4fr); column-gap: 30px; } .shots:has(.ar-brand) > .part p { padding-left: 0; }

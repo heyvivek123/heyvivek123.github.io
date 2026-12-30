@@ -3,6 +3,7 @@
    place on the page. They rest while out of sight. */
 
 const Parts = (() => {
+let shut = new AbortController(); // the page is closed: what listened beyond it lets go of it
 const within = (v, least, most) => Math.min(most, Math.max(least, v));
 const whenSeen = (node, seen, threshold = 0) => new IntersectionObserver((all) => seen(all.at(-1).isIntersecting), { threshold }).observe(node);
 
@@ -314,7 +315,7 @@ function orbit(node, { wide, deep, tilt, ...how }) {
     place();
   };
   new ResizeObserver(start).observe(node); // the first time once it is on the page
-  calm.addEventListener("change", start);
+  calm.addEventListener("change", start, { signal: shut.signal });
 }
 
 /** Whose camera it is, and where it is used. While it is used, the two are one. */
@@ -509,6 +510,6 @@ return {
   /** One small ball for each look, with its name. */
   balls(place, looks, named) { place.append(...looks.map((look, i) => el("li", {}, ball(5 + i * 7.3, look, place, true).node, named(look)))); },
   /** The page is closed: its balls are gone. */
-  end() { leave?.(); leave = null; for (const one of [...Orb.all]) if (one.remove) one.remove(); Orb.all = []; },
+  end() { shut.abort(); shut = new AbortController(); leave?.(); leave = null; for (const one of [...Orb.all]) if (one.remove) one.remove(); Orb.all = []; },
 };
 })();

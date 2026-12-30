@@ -45,7 +45,7 @@
 
 /* The card one makes with the stickers, and beside it what goes on it. */
 .maker { display: grid; align-items: stretch; grid-template-columns: min(50%, max(300px, (100vh - 150px) * .8)) minmax(0, 1fr); border: var(--thin); min-width: 0; -webkit-user-select: none; user-select: none; }
-.mk-card { --mark: #0e0d0d; position: relative; aspect-ratio: 4 / 5; background: var(--ink); transition: background-color .35s; } .mk-card.deep { --mark: #f5f1ea; }
+.mk-card { --mark: #0e0d0d; position: relative; width: 100%; align-self: start; aspect-ratio: 4 / 5; background: var(--ink); transition: background-color .35s; } .mk-card.deep { --mark: #f5f1ea; }
 .mk-sheet { isolation: isolate; position: absolute; inset: 0; overflow: hidden; touch-action: pan-y; } .mk-logo { position: absolute; left: 35%; bottom: 5.5%; width: 30%; height: auto; pointer-events: none; }
 .mk-one { position: absolute; display: block; padding: 0; translate: -50% -50%; touch-action: none; cursor: grab; -webkit-touch-callout: none; } .mk-one.inhand { cursor: grabbing; } .mk-one:focus-visible { outline: 0; }
 .mk-one img, .mk-fly img, .mk-tray img { display: block; pointer-events: none; -webkit-user-drag: none; } .mk-one img, .mk-fly img { width: 100%; height: auto; } .mk-one.on::after { content: ""; position: absolute; inset: 0; border: 1px solid var(--mark); }
@@ -54,7 +54,7 @@
 .mk-tools button { position: absolute; left: -13px; top: -13px; width: 26px; height: 26px; border: 1px solid #0e0d0d; pointer-events: auto; touch-action: none; } .mk-tools button::before { content: ""; position: absolute; inset: -9px; }
 .mk-tools .mk-off { background: #f5f1ea url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230e0d0d' stroke-width='1.6'%3E%3Cpath d='M7 7l10 10M17 7L7 17'/%3E%3C/svg%3E"); }
 .mk-tools .mk-turn { background: #f5f1ea url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230e0d0d' stroke-width='1.6'%3E%3Cpath d='M18 11.5a6 6 0 1 1-2-4.2M16.5 3.5v4.2h-4.2'/%3E%3C/svg%3E"); cursor: nwse-resize; }
-.mk-side { display: flex; flex-direction: column; min-width: 0; border-left: var(--thin); }
+.mk-side { display: flex; flex-direction: column; min-width: 0; height: 0; min-height: 100%; border-left: var(--thin); }
 .mk-name { display: flex; align-items: center; gap: 20px; padding: 0 20px; height: 64px; flex: none; border-bottom: var(--thin); } .mk-name span { flex: none; font-size: var(--label); letter-spacing: var(--wide); text-transform: uppercase; color: var(--grey); }
 .mk-name input { flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; border-radius: 0; background: none; color: var(--paper); font: inherit; font-size: 18px; outline: 0; -webkit-user-select: text; user-select: text; } .mk-name input::placeholder { color: var(--grey); opacity: 1; } .mk-name:focus-within { box-shadow: inset 0 -1px var(--paper); }
 .mk-inks { display: flex; flex: none; height: 52px; border-bottom: var(--thin); } .mk-inks button { position: relative; flex: 1; background: var(--ink); } .mk-inks [aria-pressed=true]::after { content: ""; position: absolute; left: 50%; top: 50%; width: 10px; height: 10px; margin: -5px; border-radius: 50%; background: #0e0d0d; } .mk-inks :is(:nth-child(2), :nth-child(4))[aria-pressed=true]::after { background: #f5f1ea; }

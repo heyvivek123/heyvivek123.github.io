@@ -51,7 +51,7 @@ return (place) => {
   // A press on a ball sends a wave through it, as in the app.
   Parts.balls(place.querySelector(".orbs"), GRADIENTS, upper);
   const mode = (light) => {
-    place.classList.toggle("light", light);
+    place.classList.toggle("bright", light);
     all(".bands li").forEach((node, i) => {
       const value = COLOURS[i][light ? 1 : 2], [colour, part] = value.split(" ");
       const button = node.firstChild, solid = !part || parseInt(part) > 45, [r, g, b] = [1, 3, 5].map((at) => parseInt(colour.slice(at, at + 2), 16));

@@ -90,7 +90,7 @@ Parts.stick = (piece) => {
     if (wide) {
       let held = [];
       const lay = () => { held.forEach((a) => a.cancel()); held = pile().map((from, i) => cards[i].animate([from, { transform: "none" }], { duration: 1100, delay: i * 35, easing: SOFT, fill: "backwards" })); held.forEach((a) => { a.pause(); a.currentTime = 0; }); };
-      const sized = new ResizeObserver(lay); sized.observe(box); signal.addEventListener("abort", () => sized.disconnect());
+      const sized = new ResizeObserver(lay); sized.observe(box); signal.addEventListener("abort", () => { sized.disconnect(); held.forEach((a) => a.cancel()); });
       once(box, .45, () => { sized.disconnect(); if (!held.length) lay(); held.forEach((a) => a.play()); });
     }
     const stuck = (img, i) => { img.classList.remove("unstuck"); img.animate([{ opacity: 0, scale: 1.22 }, { opacity: 1, scale: 1 }], { duration: 420, delay: i * 70, easing: "cubic-bezier(.3, 0, .2, 1)", fill: "backwards" }); };

@@ -472,7 +472,11 @@ function came() {
   if (history.state?.id) { place = history.state.id; spot = spots.get(place) || 0; return; }
   place = ++steps; spot = 0; history.replaceState({ ...history.state, id: place }, "");
 }
-addEventListener("pagehide", () => { history.scrollRestoration = "auto"; }); addEventListener("pageshow", () => { setTimeout(() => { history.scrollRestoration = "manual"; }, 1500); }); // a reload does so by itself
+// A reload keeps the place too. Left to itself, the browser looks for it before the page stands, and ends elsewhere.
+history.scrollRestoration = "manual";
+try { const [id, y] = JSON.parse(sessionStorage.getItem("spot")) || []; if (id && id === history.state?.id) spots.set(id, y); } catch {}
+const keep = () => { try { sessionStorage.setItem("spot", JSON.stringify([place, here ? Math.round(scrollY) : 0])); } catch {} };
+addEventListener("pagehide", keep); document.addEventListener("visibilitychange", () => { if (document.hidden) keep(); });
 addEventListener("scroll", () => { if (here && here === going && !body.classList.contains("open")) spots.set(place, scrollY); }, { passive: true });
 let going = ""; // the page that is asked for, which is not there yet while the old one fades
 let projects = false; // Work was pressed on the wall: then a project comes, and not the panel of the wall
@@ -542,7 +546,7 @@ function open(part, first = false, work = false, dark = false) {
     const low = piece.querySelector(".end"); if (low) { Pour(low); Rise(low); }
     scrollTo(0, 0);
     if (walls) running = Wall.open(piece); else if (part && Play.has(part)) running = Play.open(piece, part);
-    if (spot && part && !walls) scrollTo(0, spot);
+    if (spot && part) scrollTo(0, spot);
     if (closes) { lead = pile.querySelector(".leaf:last-child img"); lead.style.viewTransitionName = "lead"; }
     lying = false; Wall.from = null;
     tell();
@@ -603,12 +607,13 @@ function open(part, first = false, work = false, dark = false) {
 }
 
 /** A picture at a size where its words can be read, to be moved about. It opens at the place that was pressed. */
+let opened = 0; // when a picture was last pressed open
 const viewer = find(".viewer"), sheet = viewer.querySelector(".sheet");
 function enlarge(button, e) {
   const from = button.querySelector("img"), box = from.getBoundingClientRect();
   const x = e.detail ? (e.clientX - box.left) / box.width : .5, y = e.detail ? (e.clientY - box.top) / box.height : 0;
   sheet.innerHTML = `<img src="${from.src}" alt="${from.alt}">`;
-  viewer.showModal();
+  viewer.showModal(); opened = performance.now();
   // Three times as wide as on a phone, and never past what the picture holds
   const whole = button.closest(".posters, .passes, .rails, .event"), ratio = whole ? from.naturalHeight / from.naturalWidth : box.height / box.width; // these are seen whole
   const wide = whole ? Math.min(from.naturalWidth, sheet.clientWidth, sheet.clientHeight / ratio) : Math.min(from.naturalWidth || 2400, Math.max(sheet.clientWidth, Math.min(2400, box.width * 3)));
@@ -634,7 +639,7 @@ function unfold(button, e) {
   const from = button.querySelector("img"), box = from.getBoundingClientRect(), ratio = box.height / box.width;
   sheet.innerHTML = `<img src="${from.src}" alt="${from.alt}">`;
   viewer.classList.add("opens");
-  viewer.showModal();
+  viewer.showModal(); opened = performance.now();
   const img = sheet.firstChild, close = viewer.querySelector("button"), W = sheet.clientWidth, H = sheet.clientHeight;
   const most = from.naturalWidth || 2400, edge = wide.matches ? 60 : 0, w = Math.min(most, W - edge, (H - 60) / ratio); // both its sides, whole
   Object.assign(img.style, { width: `${w}px`, height: `${w * ratio}px`, visibility: "hidden" });
@@ -681,7 +686,7 @@ viewer.addEventListener("cancel", (e) => { if (shut) { e.preventDefault(); shut(
 viewer.addEventListener("wheel", (e) => { if (shut && wide.matches && viewer.classList.contains("opens")) e.preventDefault(); }, { passive: false }); // the page behind stays where it is
 piece.addEventListener("click", (e) => { const button = e.target.closest(".large"); if (button) (button.closest(".sheet") && !quiet.matches ? unfold : enlarge)(button, e); });
 piece.addEventListener("click", (e) => e.target.closest(".kit button")?.focus()); // Safari does not do this by itself, and a phone has no pointer to show a name with
-viewer.addEventListener("click", (e) => { if (nearer && e.target.closest("img")) nearer(e); else if (e.target.closest("img, button")) shut ? shut() : viewer.close(); });
+viewer.addEventListener("click", (e) => { if (performance.now() - opened < 450 && !e.target.closest("button")) return; /* the second half of a double click */ if (nearer && e.target.closest("img")) nearer(e); else if (e.target.closest("img, button")) shut ? shut() : viewer.close(); });
 viewer.addEventListener("close", () => { tidy?.(); sheet.replaceChildren(); });
 
 /** Slow, fast, slow: the curve of "ease-in-out". */
