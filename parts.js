@@ -468,24 +468,48 @@ const SKILLS = [
   ["Branding", "branding", "Inkmation, a creative event about illustration and animation.", "inkmation"],
   ["Typography", "typography", "Script against thin capitals, in the Amplify magazine.", "amplify"],
   ["Layout design", "layout", "A spread from Amplify, 38 pages about dressing loud.", "amplify"]];
-/** The skills in a large list. The one that is pointed at or pressed is lit, and its picture stands beside it. At rest none is. */
+/** The skills in a large list. They pass a dot that holds in the middle of the screen, and the one at the dot is lit and steps aside for it.
+    The dot goes to the one that is pointed at or chosen, and the picture of that one stands beside it. On a phone it opens under the name. */
 function skills(place) {
   place.innerHTML = SKILLS.map(([name, picture, about, from]) => `<li><button type="button">${name}</button><div class="proof"><div>${picture ? `<img src="s/${picture}.webp" width="720" height="720" decoding="async" alt="">` : ""}<p>${about}${from ? ` <a href="#${from}">View project</a>` : ""}</p></div></div></li>`).join("");
-  const all = [...place.children];
-  const go = (to) => {
+  const all = [...place.children], names = all.map((one) => one.firstChild), box = place.parentNode, dot = box.querySelector("i"), count = box.querySelector("b");
+  const small = matchMedia("(max-width: 665px)"), calm = matchMedia("(prefers-reduced-motion: reduce)"), two = (n) => String(n).padStart(2, "0");
+  let on = -1, by = "", from = 0, seen = "";
+  box.querySelector("small").textContent = two(all.length);
+  const go = (to, who = "") => {
+    on = to; by = who; from = scrollY;
     if (to >= 0) place.style.setProperty("--at", to);
-    place.classList.toggle("lit", to >= 0);
-    all.forEach((one, i) => { one.classList.toggle("on", i === to); one.firstChild.setAttribute("aria-expanded", i === to); });
+    box.classList.toggle("lit", to >= 0);
+    all.forEach((one, i) => { one.classList.toggle("on", i === to); names[i].setAttribute("aria-expanded", i === to); });
   };
-  all.forEach((one, i) => {
-    const name = one.firstChild;
-    name.onclick = (e) => go(e.pointerType !== "mouse" && one.classList.contains("on") ? -1 : i); // a second press closes it
-    name.onpointerenter = (e) => { if (e.pointerType === "mouse") go(i); };
-    name.onfocus = () => { if (name.matches(":focus-visible")) go(i); };
+  names.forEach((name, i) => {
+    name.onclick = (e) => go(e.pointerType !== "mouse" && on === i && by !== "key" ? -1 : i, "press"); // a second press closes it
+    name.onpointermove = (e) => { const at = `${e.screenX} ${e.screenY}`; if (e.pointerType === "mouse" && at !== seen && on !== i) go(i, "mouse"); seen = at; }; // a list that passes under a mouse at rest is not pointed at
+    name.onfocus = () => { if (name.matches(":focus-visible")) go(i, "key"); };
   });
-  place.onpointerleave = (e) => { if (e.pointerType === "mouse") go(-1); };
+  place.onpointerleave = (e) => { if (e.pointerType === "mouse" && by === "mouse") go(-1); };
   place.onfocusout = (e) => { if (!place.contains(e.relatedTarget) && !place.matches(":hover")) go(-1); };
   go(-1);
+
+  const lit = all.map(() => 0); let now = -1, away = 0, then = 0, awake = false;
+  const look = (time) => {
+    if (!awake || !place.isConnected) { then = 0; return; }
+    const keep = calm.matches ? 0 : Math.exp(-Math.min(50, time - (then || time - 16)) / 90); then = time;
+    if (on >= 0 && !small.matches && by !== "key" && Math.abs(scrollY - from) > 40) go(-1); // whoever scrolls on has the dot back in the middle
+    const spots = names.map((name) => { const { top, height } = name.getBoundingClientRect(); return top + height / 2; }), high = names[0].offsetHeight;
+    const own = dot.getBoundingClientRect(), rest = own.top + own.height / 2 - away, to = on >= 0 && !small.matches ? spots[on] - rest : 0;
+    away = to + (away - to) * keep; if (Math.abs(away - to) < .1) away = to;
+    dot.style.transform = away ? `translateY(${away.toFixed(2)}px)` : "";
+    const y = rest + away, reach = innerHeight * .1 + high / 2, far = small.matches ? 24 : 34, gaps = spots.map((spot) => Math.abs(spot - y)), next = gaps.indexOf(Math.min(...gaps));
+    if (next !== now) { now = next; count.textContent = two(now + 1); }
+    names.forEach((name, i) => {
+      const near = Math.max(0, 1 - gaps[i] / reach), up = near < .5 ? 2 * near * near : 1 - 2 * (1 - near) ** 2;
+      lit[i] = up + (lit[i] - up) * keep;
+      name.style.setProperty("--lit", lit[i].toFixed(3)); name.style.transform = `translateX(${(lit[i] * far).toFixed(2)}px)`;
+    });
+    requestAnimationFrame(look);
+  };
+  new IntersectionObserver(([e], me) => { if (!place.isConnected) { me.disconnect(); awake = false; return; } if (e.isIntersecting && !awake) { awake = true; requestAnimationFrame(look); } awake = e.isIntersecting; }, { rootMargin: "20%" }).observe(box);
 }
 
 return {

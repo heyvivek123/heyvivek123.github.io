@@ -479,18 +479,21 @@ ol, ul { list-style: none; } h1, h2, h3 { font-weight: 400; } img { display: blo
   .trip b { position: absolute; left: 0; top: 60px; opacity: 0; transition: opacity .3s; } .trip .on b { opacity: 1; } .trip li > div { position: absolute; left: 0; right: 0; top: 87px; grid-template-rows: 1fr; visibility: hidden; transition: opacity .3s, visibility 0s .3s; } .trip .on > div { visibility: visible; transition: opacity .3s; } .trip p { padding: 0; }
 }
 
-/* The skills: large names, a thin line that goes to the one that is on, and its picture beside them. See skills in parts.js. */
+/* The skills: large names that pass a dot in the middle of the screen, and the picture of the one that is pointed at. See skills in parts.js. */
 .skills, .likes { border-top: var(--thin); padding: 18px 0 60px; } .likes ul { display: flex; flex-wrap: wrap; gap: 9px 36px; margin-top: 24px; font-size: min(18px, 1.125rem); }
-.skills ul { --row: 56px; --at: 0; --pic: min(31cqw, 310px); --go: .5s cubic-bezier(.3, .8, .2, 1); position: relative; margin-top: 24px; }
-.skills ul::before { content: ""; position: absolute; top: 0; left: 0; width: 36%; height: 1px; background: var(--grey); translate: 0 calc(var(--at) * var(--row)); transition: translate var(--go), opacity .25s; }
-.skills li button { display: block; width: 36%; height: var(--row); text-align: left; font-size: clamp(26px, 4.2cqw, 36px); line-height: .87; letter-spacing: var(--tight); text-transform: uppercase; white-space: nowrap; color: #4c4844; transition: color .25s; } .skills .on button { color: var(--paper); } .skills ul:not(.lit) button { color: var(--grey); } .skills ul:not(.lit)::before { opacity: 0; }
-.proof { position: absolute; top: 0; right: 0; width: 60%; opacity: 0; visibility: hidden; translate: 0 calc(var(--at) * (6 * var(--row) - var(--pic)) / 5); transition: translate var(--go); } .on .proof { opacity: 1; visibility: visible; } /* the next one is there at once, and only its place moves */
-.proof > div { display: grid; grid-template-columns: var(--pic) minmax(0, 1fr); gap: 18px; min-height: var(--pic); } .proof img { width: var(--pic); height: var(--pic); object-fit: cover; } .proof p { grid-column: 2; font-size: 15px; line-height: 1.3; text-wrap: pretty; } .proof p:first-child { grid-column: 1 / -1; } .proof a { display: block; width: fit-content; margin-top: 12px; color: var(--grey); text-decoration: underline; text-underline-offset: 2px; }
+.skills { --row: 56px; --pic: min(31cqw, 260px); display: grid; grid-template-columns: 26% minmax(0, 1fr); padding: 60px 0 78px; } .skills > * { grid-row: 1; }
+.skills > :is(h2, b, i, small) { position: sticky; top: calc(50vh - var(--row) / 2); align-self: start; display: flex; align-items: center; height: var(--row); pointer-events: none; } .skills > :is(b, small) { font-size: var(--label); font-weight: inherit; line-height: 1; letter-spacing: var(--wide); font-variant-numeric: tabular-nums; }
+.skills > :is(h2, b) { grid-column: 1; } .skills > b { justify-self: end; margin-right: 42px; } .skills > :is(i, ul, small) { grid-column: 2; } .skills > small { justify-self: end; color: var(--grey); transition: opacity .3s; } .skills.lit > small { opacity: 0; }
+.skills > i::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: currentColor; }
+.skills ul { position: relative; --at: 0; } .skills li button { --lit: 0; display: block; height: var(--row); text-align: left; font-size: clamp(26px, 4.2cqw, 36px); line-height: .87; letter-spacing: var(--tight); text-transform: uppercase; white-space: nowrap; color: color-mix(in srgb, var(--paper) calc(var(--lit) * 100%), #6d6761); }
+.proof { position: absolute; top: 0; right: 0; width: var(--pic); opacity: 0; visibility: hidden; translate: 0 calc(var(--at) * (6 * var(--row) - var(--pic) - 64px) / 5); transition: translate .5s cubic-bezier(.3, .8, .2, 1); } .on .proof { opacity: 1; visibility: visible; } /* the next one is there at once, and only its place moves */
+.proof img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; margin-bottom: 14px; } .proof p { font-size: 15px; line-height: 1.3; text-wrap: pretty; } .proof a { color: var(--grey); text-decoration: underline; text-underline-offset: 2px; white-space: nowrap; }
 @media (hover: hover) { .proof a:hover { color: var(--paper); } }
 @media (max-width: 665px) { /* each opens under its name */
-  .skills, .likes { padding-bottom: 42px; } .skills ul { --pic: 132px; } .skills ul::before { display: none; } .skills li { border-bottom: var(--thin); } .skills li button { width: 100%; font-size: 28px; }
+  .skills, .likes { padding-bottom: 42px; } .skills { grid-template-columns: minmax(0, 1fr); padding-top: 18px; } .skills > h2 { position: static; height: auto; margin-bottom: 24px; } .skills > :is(b, small) { display: none; } .skills > :is(i, ul) { grid-column: 1; grid-row: 2; }
+  .skills li button { width: 100%; font-size: 28px; } .skills .on button { color: var(--paper); }
   .proof, .on .proof { position: static; width: auto; translate: none; display: grid; grid-template-rows: 0fr; transition: grid-template-rows .5s var(--smooth), opacity .3s, visibility 0s .5s; } .on .proof { grid-template-rows: 1fr; transition: grid-template-rows .5s var(--smooth), opacity .3s; }
-  .proof > div { min-height: 0; overflow: hidden; gap: 14px; } .proof > div::after { content: ""; grid-column: 1 / -1; height: 4px; } .proof p { font-size: 16px; } 
+  .proof > div { min-height: 0; overflow: hidden; display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 14px; padding-left: 24px; } .proof > div::after { content: ""; grid-column: 1 / -1; height: 4px; } .proof img { margin: 0; } .proof p { font-size: 16px; } .proof p:first-child { grid-column: 1 / -1; } .proof a { display: block; width: fit-content; margin-top: 12px; }
 }
 /* The place of the next project: an empty frame, not to be pressed. On a phone the bar has no room for it */
 .music { border-top: var(--thin); padding: 18px 0 60px; } .music h2 { font-size: var(--label); line-height: 1; letter-spacing: var(--wide); text-transform: uppercase; color: var(--grey); } .music iframe { display: block; max-width: 620px; margin-top: 24px; border: 0; color-scheme: normal; }
@@ -502,7 +505,6 @@ ol, ul { list-style: none; } h1, h2, h3 { font-weight: 400; } img { display: blo
 .ask { position: relative; --drawn: 1; color: var(--paper); } .portrait, .tools .kit { --drawn: .5; }
 .me-unframed, .me-unframed > a, .me-unframed > li { border-color: transparent !important; } .portrait.me-unframed, .tools .kit.me-unframed { color: var(--line); }
 .me-frame { position: absolute; inset: 0; overflow: visible; pointer-events: none; } .me-frame path { fill: none; stroke-dasharray: 1; }
-.skills li button { transition: color .45s; } .skills ul.me-nearing:not(.lit) button { color: #5c5752; } .skills ul.me-nearing:not(.lit) .me-near button { color: var(--paper); }
 :is(.holds, .leaves) > div > :is(.main, .pile) { visibility: hidden; } /* until the page has changed, see site.js */
 .mag .flat { position: absolute; inset: 0; pointer-events: none; }
 .wall { isolation: isolate; } /* its pieces lie on each other, but never on the bars */

@@ -1,6 +1,6 @@
 "use strict";
 /* How the page about the designer comes: its lines draw themselves, the text rises from behind them line by line, the
-   frames of the boxes are drawn and then filled, and in the list of skills the one in the middle of the screen is lit.
+   frames of the boxes are drawn and then filled, and the names of the skills rise. How these pass their dot is in parts.js.
    Each part does it once, as it comes into sight. When it is done, the page is as it was written. Without motion all of it simply stands there. */
 Parts.me = (piece) => {
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -65,12 +65,12 @@ Parts.me = (piece) => {
 
   // Until its turn each part is hidden, but has its place.
   const hide = (nodes) => nodes.forEach((node) => { node.style.visibility = "hidden"; });
-  const ask = one(".ask"), portrait = one(".portrait"), kit = one(".kit"), song = one(".music iframe"), names = all(".skills li button");
+  const ask = one(".ask"), portrait = one(".portrait"), kit = one(".kit"), song = one(".music iframe"), names = all(".skills li button"), marks = all(".skills > :is(b, i, small)");
   for (const who of all(".when span")) who.replaceChildren(el("b", { textContent: who.firstChild.textContent }), who.lastChild);
   const ruled = all(".lists section, .skills, .likes, .tools, .music");
   ruled.forEach((part) => part.classList.add("me-unruled"));
   [ask, portrait, kit].forEach((place) => place.classList.add("me-unframed"));
-  hide([...all(".me .facts > p, .me .ask a, .portrait > *, .lists h2, .skills h2, .likes h2, .tools h2, .music h2, .when small, .when b, .when i, .likes li, .kit img"), ...names, song]);
+  hide([...all(".me .facts > p, .me .ask a, .portrait > *, .lists h2, .skills h2, .likes h2, .tools h2, .music h2, .when small, .when b, .when i, .likes li, .kit img"), ...names, ...marks, song]);
 
   /** Each does its part once it is well in sight. */
   const turn = (node, act, share = .88) => {
@@ -104,7 +104,7 @@ Parts.me = (piece) => {
       const from = first + n * 160; top(part, from);
       all(".when", part).forEach((line, i) => { const at = from + 380 + i * 170; rise(one("small", line), at); rise(one("b", line), at); rise(line.lastElementChild.lastElementChild, at + 90); });
     }));
-    turn(one(".skills"), () => top(one(".skills"), first));
+    turn(one(".skills"), () => { const from = first; top(one(".skills"), from); marks.forEach((mark) => { mark.style.visibility = ""; move(mark, [{ opacity: 0 }, { opacity: 1 }], 700, from + 500, "linear").finished.then((m) => m.cancel(), () => {}); }); });
     names.forEach((name) => turn(name, () => rise(name, first ? first + 300 : 60), .92));
     turn(one(".likes"), () => { top(one(".likes")); all(".likes li").forEach((like, i) => rise(like, 380 + i * 130)); });
     turn(one(".tools"), () => {
@@ -115,15 +115,5 @@ Parts.me = (piece) => {
     });
     turn(one(".music"), () => { top(one(".music")); song.style.visibility = ""; move(song, [{ clipPath: "inset(0 0 100% 0 round 12px)" }, { clipPath: "inset(0 0 0% 0 round 12px)" }], 1200, 450).finished.then((m) => m.cancel(), () => {}); });
     first = 0;
-
-    // While one scrolls, the skill nearest to the middle of the screen is lit. A mouse on the list comes first.
-    const list = one(".skills ul"), rows = [...list.children]; let frame1 = 0;
-    const light = () => {
-      frame1 = 0;
-      const box = list.getBoundingClientRect(), middle = innerHeight * .5, near = box.top < middle + 40 && box.bottom > middle - 40;
-      const best = near ? rows.reduce((a, b) => (Math.abs(b.firstChild.getBoundingClientRect().top + 28 - middle) < Math.abs(a.firstChild.getBoundingClientRect().top + 28 - middle) ? b : a)) : null;
-      rows.forEach((row) => row.classList.toggle("me-near", row === best)); list.classList.toggle("me-nearing", near);
-    };
-    addEventListener("scroll", () => { frame1 ||= requestAnimationFrame(light); }, { signal, passive: true });
   }
 };
