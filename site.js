@@ -610,22 +610,25 @@ function open(part, first = false, work = false, dark = false) {
 let opened = 0; // when a picture was last pressed open
 const viewer = find(".viewer"), sheet = viewer.querySelector(".sheet");
 function enlarge(button, e) {
-  const from = button.querySelector("img"), box = from.getBoundingClientRect();
+  const from = button.querySelector("img"), covers = (r) => { if (!button.closest(".ar-club")) return r; const s = Math.max(r.width / from.naturalWidth, r.height / from.naturalHeight), width = from.naturalWidth * s, height = from.naturalHeight * s; return { left: r.left + (r.width - width) / 2, top: r.top + (r.height - height) * parseFloat(getComputedStyle(from).objectPosition.split(" ")[1]) / 100, width, height }; }, box = covers(from.getBoundingClientRect());
   const x = e.detail ? (e.clientX - box.left) / box.width : .5, y = e.detail ? (e.clientY - box.top) / box.height : 0;
   sheet.innerHTML = `<img src="${from.src}" alt="${from.alt}">`;
   viewer.showModal(); opened = performance.now();
   // Three times as wide as on a phone, and never past what the picture holds
-  const whole = button.closest(".posters, .passes, .rails, .event"), ratio = whole ? from.naturalHeight / from.naturalWidth : box.height / box.width; // these are seen whole
+  const whole = button.closest(".posters, .passes, .rails, .event, .ar-club"), ratio = whole ? from.naturalHeight / from.naturalWidth : box.height / box.width; // these are seen whole
   const wide = whole ? Math.min(from.naturalWidth, sheet.clientWidth, sheet.clientHeight / ratio) : Math.min(from.naturalWidth || 2400, Math.max(sheet.clientWidth, Math.min(2400, box.width * 3)));
   Object.assign(sheet.firstChild.style, { width: `${wide}px`, height: `${wide * ratio}px` });
   sheet.scrollTo(x * wide - sheet.clientWidth / 2, y * wide * ratio - sheet.clientHeight / 2);
   if (quiet.matches) return;
   // It grows out of its place, and goes back into it.
   const img = sheet.firstChild, close = viewer.querySelector("button"), black = "rgb(14 13 13)", clear = "rgb(14 13 13 / 0)"; let all = [];
+  // In the row of the club a picture is larger than its frame: it starts as what is seen of it there.
+  const frame = button.closest(".ar-club") && button.getBoundingClientRect();
+  const cut = (a) => frame ? { clipPath: a ? `inset(${[(frame.top - a.top) / a.height, (a.left + a.width - frame.right) / a.width, (a.top + a.height - frame.bottom) / a.height, (frame.left - a.left) / a.width].map((v) => `${(v * 100).toFixed(2)}%`).join(" ")})` : "inset(0)" } : {};
   const move = (direction) => {
     all.forEach((a) => a.cancel());
-    const a = from.getBoundingClientRect(), z = img.getBoundingClientRect(), go = (node, frames, more) => node.animate(frames, { duration: 715, easing: SOFT, fill: "both", direction, ...more });
-    all = [go(img, [{ transform: `translate(${a.left - z.left}px, ${a.top - z.top}px) scale(${a.width / z.width}, ${a.height / z.height})`, transformOrigin: "0 0" }, { transform: "none", transformOrigin: "0 0" }]), go(viewer, [{ backgroundColor: clear, borderColor: clear }, { backgroundColor: black, borderColor: black }], { easing: "ease" }), go(close, [{ opacity: 0 }, { opacity: 0, offset: .5 }, { opacity: 1 }])];
+    const a = covers(from.getBoundingClientRect()), z = img.getBoundingClientRect(), go = (node, frames, more) => node.animate(frames, { duration: 715, easing: SOFT, fill: "both", direction, ...more });
+    all = [go(img, [{ transform: `translate(${a.left - z.left}px, ${a.top - z.top}px) scale(${a.width / z.width}, ${a.height / z.height})`, transformOrigin: "0 0", ...cut(a) }, { transform: "none", transformOrigin: "0 0", ...cut() }]), go(viewer, [{ backgroundColor: clear, borderColor: clear }, { backgroundColor: black, borderColor: black }], { easing: "ease" }), go(close, [{ opacity: 0 }, { opacity: 0, offset: .5 }, { opacity: 1 }])];
     return Promise.all(all.map((a) => a.finished));
   };
   viewer.classList.add("grown"); from.style.visibility = "hidden";
