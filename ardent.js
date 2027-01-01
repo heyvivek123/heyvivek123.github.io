@@ -8,9 +8,7 @@ const Ardent = (() => {
   const TAGS = '<img src="g/tag-ivory.webp" width="900" height="2695" draggable="false" alt=""><img src="g/tag-moss.webp" width="900" height="2695" draggable="false" alt="">';
   /** The two tags of the slide and of the card in the menu. */
   const main = `<div class="main ar-hang">${TAGS}</div>`;
-  /** The pictures of the club: name, which height of it is seen, and what it shows. See carousel.js */
-  const CLUB = [["clubhouse", 82, "The clubhouse", "The clubhouse, with a golf bag in green and ivory"], ["signs", 50, "The signs", "A signpost: The Restaurant, The Golf Grounds, Club Ardent, Exit"], ["ball-moss", 42, "The ball", "A golf ball with Ardent on it"], ["cart", 62, "The golf cart", "A dark green golf cart with Ardent on its seat"], ["poster", 58, "The poster", "A poster on a green wall"], ["driver", 72, "The driver", "A driver in front of a ball with the name on it"], ["course", 36, "On the course", "Two golfers, seen from a golf cart"], ["loafers", 32, "On the green", "Loafers, a club and a ball on the green"]];
-  const club = (large) => `<div class="ar-club keen-slider" data-parallax-carousel data-drag-speed="0.502" role="group" aria-roledescription="carousel" aria-label="The club" tabindex="0">${CLUB.map(([n, y, name, about], i) => `<figure class="ar-card" role="group" aria-roledescription="slide" aria-label="${i + 1} of ${CLUB.length}">${large(`<span class="media" style="--y: ${y}%">${pic(n, about)}</span>`)}<figcaption>${name}</figcaption></figure>`).join("")}</div>`;
+  const row = (large, all) => `<div class="ar-row">${all.map(([n, about]) => large(pic(n, about)).replace("<button", `<button style="--as: ${(SIZE[n][0] / SIZE[n][1]).toFixed(3)}"`)).join("")}</div>`;
   const page = (part, large, told) => [
     `<figure>${large(pic("cover", "The Ardent Club logo over a golf course in the evening"))}</figure>`,
     told("The idea", { Inspiration: "The culture of private clubs, vintage golf and modern tailoring: refined athleticism, and elegance that does not shout.", Choice: "Elegant type, muted natural tones, cinematic pictures and very little branding.", Result: "An identity that feels timeless and selective, from a hang tag to the signs on the course." }),
@@ -26,8 +24,8 @@ const Ardent = (() => {
     `<div class="ar-tags">${pic("tag-ivory", "The hang tag in ivory")}${pic("tag-moss", "The hang tag in moss green")}</div>`,
     part("Print", "An invitation to the club, and the cover of the magazine."),
     `<div class="ar-print"><div class="ar-post"><div class="ar-letter"><svg viewBox="0 0 1719 1334" aria-hidden="true"><path fill="#e3e2ae" d="M0 639.6C9.7 585.4 35.2 473 59.2 456.700C89.300 436.300 780.400 1.900 828.300 0C876.300-1.900 1671.700 432.600 1697.100 456.700C1717.400 476 1720 586.700 1718.700 639.600V1334H0Z"/></svg><div>${large(pic("letter", "A letter from Ardent Club that invites its reader to the club"))}</div><svg viewBox="0 0 1717 1223" aria-hidden="true"><path fill="#f7f6df" stroke="#cfcea6" stroke-width="4" d="M.5.5H191L845 464 1535 .5H1716.500V1222.500H.5Z"/></svg><img src="g/mark.svg" loading="lazy" draggable="false" alt=""></div></div><div>${large(pic("magazine", "The magazine: a golf course by a lake, with Ardent in script across it"))}</div></div>`,
-    part("The club", 'The same calm voice on the course, in the clubhouse and on the way there.<span class="grab"> Drag to look around.</span>'),
-    club(large),
+    part("The club", "The same calm voice on the course, in the clubhouse and on the way there."),
+    `<div class="ar-club">${row(large, [["signs", "A signpost: The Restaurant, The Golf Grounds, Club Ardent, Exit"]])}${row(large, [["clubhouse", "The clubhouse, with a golf bag in green and ivory"], ["poster", "A poster on a green wall"], ["course", "Two golfers, seen from a golf cart"]])}${row(large, [["driver", "A driver in front of a ball with the name on it"], ["cart", "A dark green golf cart with Ardent on its seat"], ["ball-moss", "A golf ball with Ardent on it"], ["loafers", "Loafers, a club and a ball on the green"]])}</div>`,
   ];
 
   /** On its slide the tags are let down on their cords, and swing until they hang still. Going away they are pulled up again. The parts answer as one animation. */
@@ -69,8 +67,7 @@ const Ardent = (() => {
       place.addEventListener("pointerleave", () => { was = null; }, { signal });
       place.addEventListener("click", (e) => { const t = tags.find(({ node }) => node === e.target); if (t) { const r = t.node.getBoundingClientRect(); push(t, e.clientX < r.left + r.width / 2 ? -34 : 34); } }, { signal });
     }
-    const club = piece.querySelector(".ar-club"); if (!still) parallaxCarousel(club);
-    return () => { end.abort(); cancelAnimationFrame(frame); club.parallaxCarouselCleanup?.(); };
+    return () => { end.abort(); cancelAnimationFrame(frame); };
   }
   return { main, page, lower, live };
 })();
